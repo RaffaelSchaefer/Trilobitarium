@@ -204,8 +204,14 @@ test("custom columns keep identifiers, deduplicate choices and discard unknown k
   assert.deepEqual(readColumns(null), defaultColumns);
   assert.deepEqual(readColumns([]), ["code", "species"]);
   assert.deepEqual(
-    readColumns(["provenance", "bed", "bed", "unknown", "source"]),
+    readColumns(["provenance", "bed", "bed", "unknown", "source", "photoLink"]),
     ["code", "species", "bed", "provenance"],
   );
-  assert.deepEqual(new Set(allColumns), new Set([...importFields, "country"]));
+  assert.deepEqual(
+    new Set(allColumns),
+    new Set([
+      ...importFields.filter((field) => field !== "photoLink"),
+      "country",
+    ]),
+  );
 });

@@ -9,14 +9,16 @@ import geo from "./gazetteer/geonames.json.gz?url";
 
 // Der Index lebt nur für einen Durchlauf. Beim Verlassen der Vorschau wird
 // ein noch laufender Abgleich mitsamt den entpackten Ortsdaten freigegeben.
-export function useLocationScan(places: Place[]) {
+export function useLocationScan(places: Place[], enabled = true) {
   const [attempt, setAttempt] = useState(0);
   const [progress, setProgress] = useState<{
     rows?: Result[];
+    completed?: Place[];
     done?: number;
     error?: "start" | "directory";
   }>({});
   useEffect(() => {
+    if (!enabled || !places.length || progress.completed === places) return;
     let worker: Worker;
     function fail(error: "start" | "directory") {
       worker?.terminate();
@@ -32,6 +34,7 @@ export function useLocationScan(places: Place[]) {
         if ("done" in data) return setProgress(data);
         worker.terminate();
         setProgress({
+          completed: places,
           rows: places.map((place, i) => ({ place, match: data.matches[i] })),
         });
       };
@@ -46,9 +49,10 @@ export function useLocationScan(places: Place[]) {
     } catch {
       fail("start");
     }
-  }, [places, attempt]);
+  }, [places, enabled, attempt, progress.completed]);
   return {
-    ...progress,
+    rows: enabled && progress.completed === places ? progress.rows : undefined,
+    done: progress.done,
     error:
       progress.error === "directory"
         ? t(

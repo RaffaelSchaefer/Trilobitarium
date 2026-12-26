@@ -61,18 +61,40 @@ export function Facts({ entries }: { entries: Record<string, ReactNode> }) {
   );
 }
 // Erwerb und Wert liegen nie offen, sondern erst nach Klick auf „…“.
-export function Acquisition({
-  fields: f,
-  highlights,
-  convert,
-}: {
+type AcquisitionProps = {
   fields: Pick<Fields, "kind" | "source" | "year" | "cents" | "currency"> &
     Partial<Pick<Fields, "price">>;
   highlights: Highlights;
   convert?: boolean;
-}) {
+};
+
+export function AcquisitionFacts({
+  fields: f,
+  highlights,
+  convert,
+}: AcquisitionProps) {
   const kind = acquisitionKind(f.kind);
   const hits = highlights.acquisition(f.kind, f.source, f.year);
+  return (
+    <Facts
+      entries={{
+        [t("Erwerb", "Acquisition")]:
+          highlight(
+            kind,
+            kind === f.kind || !hits.kind.length
+              ? hits.kind
+              : [[0, kind.length]],
+          ) || t("Keine Angabe", "Not specified"),
+        [t("Quelle", "Source")]: highlight(f.source, hits.source),
+        [t("Jahr", "Year")]: highlight(f.year, hits.year),
+        [t("Preis", "Price")]: f.price,
+        [t("Wert", "Value")]: amount(f, convert),
+      }}
+    />
+  );
+}
+
+export function Acquisition(props: AcquisitionProps) {
   return (
     <Popover positioning="below-end" closeOnScroll>
       <PopoverTrigger disableButtonEnhancement>
@@ -89,21 +111,7 @@ export function Acquisition({
         tabIndex={-1}
       >
         <h2>{t("Erwerb und Wert", "Acquisition and value")}</h2>
-        <Facts
-          entries={{
-            [t("Erwerb", "Acquisition")]:
-              highlight(
-                kind,
-                kind === f.kind || !hits.kind.length
-                  ? hits.kind
-                  : [[0, kind.length]],
-              ) || t("Keine Angabe", "Not specified"),
-            [t("Quelle", "Source")]: highlight(f.source, hits.source),
-            [t("Jahr", "Year")]: highlight(f.year, hits.year),
-            [t("Preis", "Price")]: f.price,
-            [t("Wert", "Value")]: amount(f, convert),
-          }}
-        />
+        <AcquisitionFacts {...props} />
       </PopoverSurface>
     </Popover>
   );

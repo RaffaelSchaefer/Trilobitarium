@@ -1,0 +1,144 @@
+.paleobiology {
+  container-type: inline-size;
+}
+.pbdbBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.67fr) minmax(0, 1fr);
+  gap: var(--record-gap);
+}
+.taxonTree {
+  container-type: inline-size;
+}
+.taxonTree ol {
+  margin: 0.95em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.taxonTree li {
+  position: relative;
+}
+.taxonTree li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.34em;
+  left: 0.75em;
+  width: 1px;
+  height: 100%;
+  background: var(--colorNeutralStroke1);
+}
+.taxonLabel {
+  position: relative;
+  display: grid;
+  grid-template-columns: max(6.3em, 31%) minmax(0, 1fr);
+  gap: 0 0.5em;
+  width: 100%;
+  align-items: baseline;
+  padding: 0.62em 0.55em 0.62em 2em;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.taxonLabel::before {
+  content: "";
+  position: absolute;
+  top: calc(1.34em - 4px);
+  left: calc(0.75em - 3.5px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--base);
+  border: 1.5px solid var(--colorNeutralStrokeAccessible);
+}
+.taxonRank,
+.traitBasis,
+.pbdbSource,
+.pbdbFacts .recordSectionHead > span {
+  font-size: max(13px, 0.91em);
+  font-weight: 400;
+  color: var(--muted);
+}
+span.taxonLabel {
+  color: var(--muted);
+}
+button.taxonLabel {
+  cursor: pointer;
+}
+button.taxonLabel:hover {
+  background: var(--colorSubtleBackgroundHover);
+  color: var(--accent);
+}
+button.taxonLabel:focus-visible {
+  outline: 2px solid var(--accent);
+}
+button.taxonLabel[aria-pressed="true"] {
+  background: var(--chosen);
+  color: var(--colorBrandForeground2);
+  font-weight: 600;
+}
+button.taxonLabel[aria-pressed="true"]::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.taxonScope {
+  margin-bottom: 1.2em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.taxonScope strong {
+  color: var(--colorNeutralForeground1);
+}
+.taxonEcology {
+  margin-top: 1.5em;
+  border-top: 1px solid var(--line);
+  padding-top: 1.2em;
+}
+.recordPanel .taxonEcology dl {
+  margin-top: 1em;
+  gap: 0.85em;
+}
+.recordPanel .taxonEcology dl > div {
+  grid-template-columns: minmax(8em, 28%) 1fr auto;
+  align-items: baseline;
+}
+.traitBasis {
+  text-align: right;
+}
+.taxonEcology small {
+  display: block;
+  margin-top: 12px;
+}
+.pbdbSource {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--line);
+}
+@container (width < 19em) {
+  .taxonLabel {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0.45em;
+  }
+}
+@container (width < 43em) {
+  .pbdbBody {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5em;
+  }
+}
+@container (width < 52em) {
+  .recordPanel .taxonEcology dl > div {
+    grid-template-columns: 1fr 1.6fr;
+  }
+  .traitBasis {
+    grid-column: 2;
+    text-align: left;
+  }
+}

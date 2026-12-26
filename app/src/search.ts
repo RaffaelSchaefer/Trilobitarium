@@ -1,9 +1,9 @@
 import { t } from "./i18n.ts";
 
-import { fossilFields } from "./factFields.ts";
+import { specimenFields } from "./factFields.ts";
 const fieldLabels = {
   text: ["Volltext", "Full text"],
-  ...fossilFields,
+  ...specimenFields,
   country: ["Land", "Country"],
   kind: ["Erwerbsart", "Acquisition type"],
 } as const;

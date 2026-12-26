@@ -1,6 +1,6 @@
 import { t } from "./i18n.ts";
 import type { Meta, Prefs } from "./api";
-import { fossilFields } from "./factFields.ts";
+import { specimenFields } from "./factFields.ts";
 
 export const settingsTabs = [
   "Allgemein",
@@ -203,7 +203,7 @@ const groups: Section[] = [
           "Open the map from the sidebar or directly from a specimen.",
         ],
         keywords:
-          "Fundorterkennung Fundorte automatisch erkennen Position Koordinaten coordinates map location suggestions",
+          "Fundorterkennung Fundorte automatisch erkennen Position Koordinaten coordinates map location suggestions Topografie Höhenlinien relief terrain",
       },
       {
         id: "labelsEnabled",
@@ -234,12 +234,12 @@ const groups: Section[] = [
         id: "fossilFacts",
         title: ["Fossildaten anzeigen", "Show fossil details"],
         hint: [
-          "Wähle, welche Angaben zu Systematik, Stratigraphie und Maßen in der Detailansicht erscheinen.",
-          "Choose which taxonomy, stratigraphy and measurements appear in the detail view.",
+          "Zeige die Paläobiologie an und wähle die Felder für Systematik, Stratigraphie und Maße.",
+          "Show paleobiology and choose the taxonomy, stratigraphy and measurement fields in the detail view.",
         ],
         keywords:
-          "Fossil Kenndaten Systematik Stratigraphie Felder taxonomy stratigraphy fields " +
-          Object.values(fossilFields).flat().join(" "),
+          "Fossil Kenndaten Systematik Stratigraphie Felder taxonomy stratigraphy fields PBDB Paläobiologie Paleobiology " +
+          Object.values(specimenFields).flat().join(" "),
       },
       {
         id: "atlas",
@@ -261,8 +261,8 @@ const groups: Section[] = [
           "Offer locality suggestions on the map",
         ],
         hint: [
-          "Der lokale Abgleich mit Wikidata, GeoNames und OpenStreetMap startet auf Wunsch. Gespeicherte Positionen bleiben erhalten.",
-          "Start a local search of Wikidata, GeoNames and OpenStreetMap on demand. Saved positions stay in place.",
+          "Die App sucht Orte offline in Wikidata, GeoNames und OpenStreetMap. Bei einem Treffer zeigt sie das Relief der Umgebung. Du entscheidest, welche Koordinaten du speicherst.",
+          "The app looks up places offline in Wikidata, GeoNames and OpenStreetMap to show nearby terrain. You decide which coordinates to save.",
         ],
         keywords: "Fundorte automatisch erkennen suggest locations",
       },

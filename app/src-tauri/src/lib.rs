@@ -155,6 +155,9 @@ pub enum Request {
     OpenAtlas {
         url: String,
     },
+    OpenPbdb {
+        taxon: u32,
+    },
     OpenFeedback {
         kind: feedback::Kind,
     },
@@ -425,6 +428,15 @@ impl Store {
             }
             OpenAtlas { url } => {
                 atlas::open(&url)?;
+                Value::Null
+            }
+            OpenPbdb { taxon } => {
+                // Only send the public identifier selected in the chart.
+                let url = format!("https://paleobiodb.org/data1.2/taxa/single.json?id={taxon}&vocab=pbdb&show=parent,app,ecospace,taphonomy,etbasis&datainfo");
+                tauri_plugin_opener::open_url(url, None::<&str>).context(lang.t(
+                    "Die Paleobiology Database konnte nicht im Standardbrowser geöffnet werden.",
+                    "Could not open the Paleobiology Database in the default browser.",
+                ))?;
                 Value::Null
             }
             OpenFeedback { kind } => {

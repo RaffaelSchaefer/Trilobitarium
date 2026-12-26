@@ -1,5 +1,12 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Die neue Detailansicht trennt Übersicht und Paläobiologie. Die Importdaten findest du im Drei-Punkte-Menü. Ohne Foto entfällt die leere Bildfläche.
+- Das Fundortfeld zeigt offline berechnete Höhenlinien des heutigen Geländes. Ohne gespeicherte Koordinaten kann die App die Umgebung eines lokal erkannten Orts darstellen.
+- Die Detailansicht zeigt die Systematik, den Zeitraum dokumentierter Funde und Angaben zu Lebensweise und Hartteilen. Ein Klick auf eine übergeordnete Gruppe wechselt die Ansicht. Die Daten für Trilobita und Agnostida stehen offline zur Verfügung.
+- Fotolinks sind in der Liste, im Formular und in der Detailansicht ausgeblendet. Import, Fotoindex und Excel-Export behalten die Werte.
+
 ## 1.0.1
 
 Der orangefarbene Trilobit hat jetzt einen transparenten Hintergrund. Das neue Symbol erscheint in der Titelleiste, auf dem Startbildschirm und in den Installationspaketen. Das Update übernimmt die vorhandene Sammlung und alle Einstellungen.

@@ -8,7 +8,7 @@ import {
 import {
   EyeOff16Regular,
   ImageAdd20Regular,
-  ImageRegular,
+  Camera20Regular,
   LinkDismiss20Regular,
   MoreHorizontal20Regular,
   Star16Filled,
@@ -85,7 +85,8 @@ export function SpecimenPhotos({
   const addLabel = t("Foto hinzufügen", "Add photo");
   const addButton = (
     <Button
-      icon={<ImageAdd20Regular />}
+      appearance={active ? "secondary" : "subtle"}
+      icon={active ? <ImageAdd20Regular /> : <Camera20Regular />}
       onClick={add}
       aria-label={addLabel}
       title={addLabel}
@@ -94,24 +95,7 @@ export function SpecimenPhotos({
       <span>{addLabel}</span>
     </Button>
   );
-  if (!active)
-    return (
-      <div className="hero">
-        <div className="empty">
-          <ImageRegular />
-          <h2>{t("Kein Foto sichtbar", "No photo visible")}</h2>
-          {data.reference && (
-            <p>
-              {t(
-                "Zu diesem Fossil gibt es einen Fotoverweis aus der Tabelle.",
-                "The spreadsheet contains a photo reference for this specimen.",
-              )}
-            </p>
-          )}
-          {addButton}
-        </div>
-      </div>
-    );
+  if (!active) return addButton;
 
   const name = safeName(active.path) ?? title;
   return (

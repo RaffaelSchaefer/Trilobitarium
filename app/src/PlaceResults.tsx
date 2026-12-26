@@ -37,15 +37,23 @@ export function PlaceResults({
   place,
   country,
   related,
+  compact = false,
 }: {
+  compact?: boolean;
   place?: Place;
   country?: Country;
   related: (target: Place | string) => void;
 }) {
+  const appearance = compact ? "transparent" : "secondary";
+  const icon = compact ? undefined : <Location16Regular />;
   if (!place) {
     if (!country) return null;
     return (
-      <Button icon={<Globe16Regular />} onClick={() => related(country.name)}>
+      <Button
+        appearance={appearance}
+        icon={compact ? undefined : <Globe16Regular />}
+        onClick={() => related(country.name)}
+      >
         {specimens(country.count)} in {country.name}
       </Button>
     );
@@ -59,13 +67,14 @@ export function PlaceResults({
     children: showSpecimens(place.count),
   };
   if (!country || country.count === place.count)
-    return <Button icon={<Location16Regular />} {...action} />;
+    return <Button appearance={appearance} icon={icon} {...action} />;
   return (
     <Menu positioning="below-start">
       <MenuTrigger disableButtonEnhancement>
         {(props) => (
           <SplitButton
-            icon={<Location16Regular />}
+            appearance={appearance}
+            icon={icon}
             primaryActionButton={action}
             menuButton={{
               ...props,

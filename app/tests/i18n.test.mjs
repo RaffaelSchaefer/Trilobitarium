@@ -9,6 +9,7 @@ import {
   fieldLabel,
   importFields,
   fossilFields,
+  originalFields,
 } from "../src/factFields.ts";
 
 afterEach(() => setLanguage("de"));
@@ -112,4 +113,21 @@ test("all ODS headers and field names retain their order when switching language
     "matrixSize",
     "fossilLength",
   ]);
+});
+
+test("the detail view hides photo references without changing imported data", () => {
+  const original = Object.freeze({
+    Art: "Phacops rana",
+    Fotolink: "photo.jpg",
+  });
+  for (const code of ["de", "en"]) {
+    setLanguage(code);
+    const entries = originalFields(original);
+    assert.deepEqual(
+      Object.keys(entries),
+      importFields.filter((field) => field !== "photoLink").map(fieldLabel),
+    );
+    assert.equal(entries[fieldLabel("species")], original.Art);
+    assert.ok(!Object.values(entries).includes(original.Fotolink));
+  }
 });

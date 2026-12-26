@@ -35,7 +35,10 @@ export function pageEnabled(page: Page, features: Features) {
 export type ScrollPosition = Readonly<{ top: number; left: number }>;
 export const scrollOrigin: ScrollPosition = { top: 0, left: 0 };
 
+export type SpecimenTab = "overview" | "biology";
+
 export type Route = {
+  specimenTab?: SpecimenTab;
   settings?: SettingsView;
   review?: ReviewView;
   selection?: ReadonlySet<number>;

@@ -527,18 +527,11 @@ small {
   color: var(--muted);
   margin-top: 2px;
 }
-.detailActions {
-  margin: 16px 0 20px;
-}
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: start;
-}
-.columns.details {
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  gap: 24px;
 }
 .stack {
   display: flex;
@@ -584,8 +577,7 @@ details > summary {
   cursor: pointer;
   font-weight: 600;
 }
-details dl,
-.placeResults {
+details dl {
   margin-top: 12px;
 }
 .placeChoices .fui-MenuItem__secondaryContent {
@@ -886,9 +878,6 @@ button.areaRow strong {
   .collapsed nav .fui-CounterBadge {
     position: static;
   }
-  .columns.details {
-    gap: 16px;
-  }
   .mapLayout {
     gap: 12px;
   }
@@ -916,9 +905,6 @@ button.areaRow strong {
   .rowData > span,
   .grid.head > button.plain {
     padding-inline: 4px;
-  }
-  .columns.details {
-    grid-template-columns: 1fr 1fr;
   }
   .hero {
     aspect-ratio: 1;
@@ -1018,10 +1004,6 @@ button.areaRow strong {
 .trash tbody tr:hover {
   background: var(--colorNeutralBackground1Hover);
 }
-.detailActions .delete {
-  margin-left: auto;
-  color: var(--colorStatusDangerForeground1);
-}
 .detailNav {
   display: flex;
   align-items: center;
@@ -1029,10 +1011,6 @@ button.areaRow strong {
   flex-wrap: wrap;
   margin-bottom: 16px;
   gap: 8px;
-}
-.detailNav .crumb {
-  margin-bottom: 0;
-  overflow-wrap: anywhere;
 }
 .detailNav .tools {
   font-variant-numeric: tabular-nums;

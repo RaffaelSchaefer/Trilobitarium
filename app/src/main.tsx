@@ -71,6 +71,8 @@ import {
   type History,
 } from "./navigation";
 import { Specimen, Editor } from "./Specimen";
+import { useLocationScan } from "./useLocationScan";
+import { unlocated } from "./locationSelection";
 import { Confirm } from "./shared";
 import Settings from "./Settings";
 import Welcome from "./Welcome";
@@ -430,6 +432,15 @@ function App() {
   const standalone = setup || (!m && version === 0);
   const d = id ? detail.data : undefined;
   const place = d ? m?.places.find((p) => p.id === d.placeId) : undefined;
+  // One local pass also covers subsequent specimens. Matching never edits the collection.
+  const pendingPlaces = useMemo(() => unlocated(m?.places ?? []), [m]);
+  const { rows: regions } = useLocationScan(
+    pendingPlaces,
+    prefs.mapEnabled &&
+      prefs.locationSuggestions &&
+      place?.lat === null &&
+      !editing,
+  );
   const error = meta.error || (id ? detail.error : undefined);
   const results = useResults(
     filter,
@@ -457,7 +468,7 @@ function App() {
       tutorial ||
       pending ||
       updating ||
-      document.querySelector("dialog[open]")
+      document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')
     )
       return;
     if (event instanceof MouseEvent) {
@@ -485,7 +496,7 @@ function App() {
       if (
         event.target instanceof Element &&
         event.target.closest(
-          'input, textarea, select, [contenteditable], [role="menu"], [role="dialog"], [role="listbox"]',
+          'input, textarea, select, [contenteditable], [role="menu"], [role="dialog"], [role="listbox"], [role="tablist"], [role="region"][tabindex="0"]',
         )
       )
         return;
@@ -618,9 +629,17 @@ function App() {
         <Specimen
           key={d.id}
           data={d}
+          tab={history.current.specimenTab ?? "overview"}
+          selectTab={(specimenTab) =>
+            setHistory((previous) => ({
+              ...previous,
+              current: { ...previous.current, specimenTab },
+            }))
+          }
           search={filter}
           parent={pageTitle(page)}
           place={place}
+          region={regions?.find((row) => row.place === place)?.match}
           prefs={prefs}
           setFactFields={(factFields) =>
             setPrefs((p) => ({ ...p, factFields }))

@@ -1,3 +1,50 @@
+Paleobiology Database (PBDB), CC0 1.0, downloaded 2026-12-26
+https://paleobiodb.org/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The offline reference contains accepted names, selected name variants, parent
+relationships, outer occurrence bounds, counts, ecology, composition and the
+source groups for these traits. See scripts/build-pbdb.mjs for the queries
+for Trilobita and Agnostida. PBDB data are contributed by many researchers.
+https://paleobiodb.org/data1.2/taxa/list_doc.html
+
+Geological intervals, ages and colors from PBDB scale 1, reference 87596.
+Cohen, K. M., Finney, S. C., Gibbard, P. L. & Fan, J.-X., The ICS International
+Chronostratigraphic Chart, v2024/12. Names translated, colors adjusted for
+contrast. Equally sized rows show stages, not proportional durations.
+https://paleobiodb.org/data1.2/intervals/list.json?scale=1&vocab=pbdb&datainfo
+https://paleobiodb.org/data1.2/refs/single.json?id=87596
+
+NOAA National Centers for Environmental Information (2022). ETOPO 2022
+60 Arc-Second Global Relief Model, surface elevation. NOAA NCEI, CC0 1.0.
+https://doi.org/10.25921/fd45-gt74
+https://creativecommons.org/publicdomain/zero/1.0/
+Accessed 2026-12-26. Derived 3-arcminute land relief for display only.
+Averaged 3 x 3 cells, clipped negative values, quantized elevations,
+then smoothed local excerpts for contouring. See scripts/pack-terrain.py.
+
+D3 (d3-array, d3-contour, d3-geo, d3-hierarchy, d3-scale, d3-color,
+d3-format, d3-interpolate, d3-time, d3-time-format) and InternMap
+https://d3js.org/
+https://github.com/mbostock/internmap
+ISC License
+
+Copyright 2010-2026 Mike Bostock
+Copyright 2012-2026 Mike Bostock
+Copyright 2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
 Offline locality directories, extracted on 2026-12-21
 The directories contain selected public names, aliases, identifiers, coordinates
 and feature codes. Some names were transliterated and some regions assigned by

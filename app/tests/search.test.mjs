@@ -12,6 +12,7 @@ import {
   parseSearch,
   removeLast,
   searchFieldLabel,
+  searchFields,
 } from "../src/search.ts";
 
 const text = (value, exclude = false) => ({ field: "text", value, exclude });
@@ -210,4 +211,8 @@ test("a spaced numeric specimen suffix is not parsed as an exclusion", () => {
   assert.deepEqual(full.required, ["TR-A", "-1-2"]);
   assert.deepEqual(full.rules, [text("Devon", true)]);
   assert.deepEqual(parseSearch("TR-A -1982").rules, [text("1982", true)]);
+});
+
+test("collection filters omit the imported photo reference", () => {
+  assert.ok(!searchFields.includes("photoLink"));
 });

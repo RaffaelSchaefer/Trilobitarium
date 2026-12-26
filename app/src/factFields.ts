@@ -26,6 +26,17 @@ export const emptyFossil = Object.fromEntries(
   importFields.map((key) => [key, ""]),
 ) as Record<FossilField, string>;
 
+// Photo links stay in the imported record for indexing and exports.
+const { photoLink: _photoLink, ...specimenFields } = fossilFields;
+export { specimenFields };
+export type SpecimenField = keyof typeof specimenFields;
+
+export function originalFields(original: Record<string, string>) {
+  return Object.fromEntries(
+    Object.values(specimenFields).map(([de, en]) => [t(de, en), original[de]]),
+  );
+}
+
 export const fieldGroups = [
   [
     ["Systematik", "Taxonomy"],

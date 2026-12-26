@@ -1,6 +1,6 @@
-import type { FossilField } from "./factFields.ts";
+import type { SpecimenField } from "./factFields.ts";
 
-export type Column = FossilField | "country";
+export type Column = SpecimenField | "country";
 
 // The widths double as relative weights when more room is available.
 export const columnWidths: Record<Column, number> = {
@@ -20,7 +20,6 @@ export const columnWidths: Record<Column, number> = {
   fossilLength: 9,
   notes: 14,
   provenance: 10,
-  photoLink: 14,
 };
 
 export const allColumns = Object.keys(columnWidths) as Column[];

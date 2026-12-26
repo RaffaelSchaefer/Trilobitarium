@@ -1,3 +1,4 @@
+import { readGzip } from "./readGzip";
 import { createMatcher, type Match, type Reference } from "./locationMatch";
 import type { Place } from "./api";
 
@@ -10,21 +11,8 @@ export type Progress =
   | { matches: (Match | undefined)[] }
   | { error: "directory" };
 
-async function readFile(file: string): Promise<Reference[]> {
-  const response = await fetch(file);
-  if (!response.ok) throw new Error(response.statusText);
-  const data = await response.arrayBuffer();
-  // Ein lokaler Server kann den komprimierten Inhalt schon entpackt haben.
-  if (new Uint8Array(data)[0] !== 0x1f)
-    return JSON.parse(new TextDecoder().decode(data));
-  const stream = new Blob([data])
-    .stream()
-    .pipeThrough(new DecompressionStream("gzip"));
-  return new Response(stream).json();
-}
-
 async function scan({ files, places }: Scan) {
-  const refs = (await Promise.all(files.map(readFile))).flat();
+  const refs = (await Promise.all(files.map(readGzip<Reference[]>))).flat();
   const match = createMatcher(refs);
   const matches = places.map((place, i) => {
     if (i % 250 === 0) self.postMessage({ done: i });

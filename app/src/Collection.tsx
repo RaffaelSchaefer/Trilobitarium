@@ -25,7 +25,6 @@ import {
   ArrowDown16Regular,
   ChevronRight20Regular,
   Image16Regular,
-  Link16Regular,
   ImageMultipleRegular,
   BookOpen20Regular,
   Delete20Regular,
@@ -413,21 +412,6 @@ export default function Collection({
               <ImageMultipleRegular />
               <h2>{t("Keine Fotos sichtbar", "No photos visible")}</h2>
               <p>
-                {meta.refs > 0 && (
-                  <>
-                    {number(meta.refs)}{" "}
-                    {meta.refs === 1
-                      ? t(
-                          "Fossil hat einen Fotoverweis aus der Tabelle.",
-                          "specimen has a photo reference from the spreadsheet.",
-                        )
-                      : t(
-                          "Fossilien haben Fotoverweise aus der Tabelle.",
-                          "specimens have photo references from the spreadsheet.",
-                        )}
-                    <br />
-                  </>
-                )}
                 {!meta.count
                   ? t(
                       "Lege in der Sammlung ein Fossil an und füge ihm ein Foto hinzu.",
@@ -627,26 +611,14 @@ export default function Collection({
                         title={
                           row.photo
                             ? t("Foto verknüpft", "Photo linked")
-                            : row.reference
-                              ? t(
-                                  "Fotoverweis aus der Tabelle, keine Datei verknüpft",
-                                  "Photo reference from the spreadsheet, no file linked",
-                                )
-                              : ""
+                            : undefined
                         }
                       >
-                        {row.photo ? (
+                        {row.photo !== null && (
                           <Image16Regular
                             aria-label={t("Foto verknüpft", "Photo linked")}
                           />
-                        ) : row.reference ? (
-                          <Link16Regular
-                            aria-label={t(
-                              "Nur Fotoverweis",
-                              "Photo reference only",
-                            )}
-                          />
-                        ) : null}
+                        )}
                       </span>
                       {columns.map((key) => (
                         <span key={key} data-field={key} title={row[key]}>

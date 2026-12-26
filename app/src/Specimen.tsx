@@ -1,4 +1,11 @@
-import { useMemo, useState, type SyntheticEvent } from "react";
+import {
+  lazy,
+  Suspense,
+  useMemo,
+  useRef,
+  useState,
+  type SyntheticEvent,
+} from "react";
 import {
   Button,
   Field,
@@ -6,13 +13,33 @@ import {
   RadioGroup,
   Radio,
   Textarea,
-  Badge,
+  Menu,
+  MenuTrigger,
+  MenuPopover,
+  MenuList,
+  MenuItem,
+  MenuDivider,
+  Dialog,
+  DialogSurface,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  DialogBody,
+  TabList,
+  Tab,
+  Spinner,
   MessageBar,
   MessageBarBody,
 } from "@fluentui/react-components";
 import {
   Add20Regular,
   ImageAdd20Regular,
+  BarcodeScanner20Regular,
+  ArrowLeft20Regular,
+  MoreHorizontal20Regular,
+  Map20Regular,
+  Wallet20Regular,
+  TableSimple20Regular,
   Edit20Regular,
   Delete20Regular,
   ChevronLeft20Regular,
@@ -35,15 +62,15 @@ import {
   type Place,
   type Prefs,
 } from "./api";
-import { Acquisition, Confirm, Crumb, Facts } from "./shared";
+import { AcquisitionFacts, Confirm, Crumb, Facts } from "./shared";
 import { t } from "./i18n.ts";
 import { PlaceAtlas } from "./Atlas";
 import {
   emptyFossil,
-  fossilFields,
   fieldGroups,
+  type FactField,
   fieldLabel,
-  importFields,
+  originalFields,
 } from "./factFields";
 import FactFieldPicker from "./FactFieldPicker";
 import type { SuggestionField } from "./suggestions";
@@ -67,23 +94,24 @@ import {
 } from "./search";
 import { createHighlights } from "./Highlight";
 import type { Country } from "./countries";
+import type { Match } from "./locationMatch";
+import { splitAuthority, specimenTabs, terrainCenter } from "./specimenView";
+import type { SpecimenTab } from "./navigation";
 import "./reference.css";
+import "./specimen.css";
 import "./firstSpecimen.css";
 
-function originalFields(original: Record<string, string>) {
-  return Object.fromEntries(
-    importFields.map((field) => [
-      fieldLabel(field),
-      original[fossilFields[field][0]],
-    ]),
-  );
-}
+const Terrain = lazy(() => import("./terrain/Terrain"));
+const Paleobiology = lazy(() => import("./fossils/Paleobiology"));
 
 type DetailProps = {
+  tab: SpecimenTab;
+  selectTab: (tab: SpecimenTab) => void;
   data: Detail;
   search: Search;
   parent: string;
   place?: Place;
+  region?: Match;
   prefs: Prefs;
   setFactFields: (fields: Prefs["factFields"]) => void;
   back: () => void;
@@ -100,11 +128,14 @@ type DetailProps = {
   refresh: () => void;
 };
 export function Specimen({
+  tab,
+  selectTab,
   data,
   search,
   parent,
   back,
   place,
+  region,
   prefs,
   setFactFields,
   position,
@@ -119,8 +150,17 @@ export function Specimen({
   notify,
   refresh,
 }: DetailProps) {
-  const [deleting, setDeleting] = useState(false);
+  const [dialog, setDialog] = useState<"delete" | "acquisition" | "original">();
+  const actionButton = useRef<HTMLButtonElement>(null);
+  function closeDialog() {
+    setDialog(undefined);
+    // The menu item that opened the dialog is no longer mounted.
+    requestAnimationFrame(() =>
+      actionButton.current?.focus({ preventScroll: true }),
+    );
+  }
   const { fields: f, original } = data;
+  const { tabs, active } = specimenTabs(tab, prefs.fossilFacts);
   const title =
     f.species || f.code || t("Ohne Artangabe", "Species unspecified");
   const identifier = title + (f.code && f.species ? ` (${f.code})` : "");
@@ -128,217 +168,367 @@ export function Specimen({
     () => createHighlights(conditions(search)),
     [search],
   );
-  const species = highlights.field("species", f.species);
+  const { name, authority } = splitAuthority(f.species);
   const code = highlights.field("code", f.code);
   const site = highlights.field("place", f.place, data.placeId);
   const country = highlights.field("country", data.country);
-  const lastComma = f.place.lastIndexOf(",");
+  const comma = f.place.lastIndexOf(",");
   const includesCountry =
-    !!data.country && f.place.slice(lastComma + 1).trim() === data.country;
+    !!data.country && f.place.slice(comma + 1).trim() === data.country;
   const locality =
-    includesCountry && lastComma > 0
+    includesCountry && comma > 0
       ? highlights.field(
           "place",
-          f.place.slice(0, lastComma).trimEnd(),
+          f.place.slice(0, comma).trimEnd(),
           data.placeId,
         )
       : site;
+  const showRelated =
+    place && (place.count > 1 || (countryTotal?.count ?? 0) > 1);
+  const showMap = prefs.mapEnabled && place;
+  const center = showMap ? terrainCenter(showMap, region) : undefined;
+  const terrainLabel =
+    center &&
+    (center.near
+      ? t(
+          `Höhenlinien der Umgebung von ${center.near} (Ortsvorschlag) · NOAA ETOPO 2022`,
+          `Contours around ${center.near} (suggested locality) · NOAA ETOPO 2022`,
+        )
+      : t(
+          "Höhenlinien um den gespeicherten Fundort · NOAA ETOPO 2022",
+          "Contours around the saved locality · NOAA ETOPO 2022",
+        ));
+  const showLocation = locality || country || place;
+  const photo = (
+    <SpecimenPhotos
+      data={data}
+      title={title}
+      notify={notify}
+      refresh={refresh}
+    />
+  );
+  const illustrated = data.photos.length > 0;
+  const [systematics, stratigraphy, dimensions] = fieldGroups;
+  function entriesFor(keys: readonly FactField[]) {
+    if (!prefs.fossilFacts) return {};
+    return Object.fromEntries(
+      keys
+        .filter((key) => prefs.factFields.includes(key))
+        .map((key) => [fieldLabel(key), highlights.field(key, f[key])]),
+    );
+  }
+  function section([heading, keys]: (typeof fieldGroups)[number]) {
+    const entries = entriesFor(keys);
+    if (!Object.values(entries).some(Boolean)) return null;
+    return (
+      <section className="recordGroup" data-field={keys[0]}>
+        <h2>{t(heading[0], heading[1])}</h2>
+        <Facts entries={entries} />
+      </section>
+    );
+  }
+  const specimenEntries = {
+    [fieldLabel("notes")]: highlights.field("notes", f.notes),
+    [fieldLabel("provenance")]: highlights.field("provenance", f.provenance),
+    ...entriesFor(dimensions[1]),
+    [t("Dosengröße", "Box size")]:
+      prefs.labelsEnabled && data.label?.size && sizeText(data.label.size),
+  };
+  const hasEntries = Object.values(specimenEntries).some(Boolean);
+  const tabNames = {
+    overview: t("Übersicht", "Overview"),
+    biology: t("Paläobiologie", "Paleobiology"),
+  };
+  const specimen = (!illustrated || hasEntries) && (
+    <section className="recordSpecimen">
+      <div className="recordSectionHead">
+        <h2>{t("Exemplar", "Specimen")}</h2>
+        {!illustrated && photo}
+      </div>
+      {hasEntries ? (
+        <Facts entries={specimenEntries} />
+      ) : (
+        <p className="recordHint">
+          {t(
+            "Über „Bearbeiten“ kannst du Maße und Besonderheiten eintragen.",
+            "Choose Edit to add measurements and notes.",
+          )}
+        </p>
+      )}
+    </section>
+  );
+  const location = showLocation && (
+    <section className="recordSite" title={terrainLabel}>
+      {center && terrainLabel && (
+        <Suspense fallback={null}>
+          <Terrain lat={center.lat} lon={center.lon} label={terrainLabel} />
+        </Suspense>
+      )}
+      <div className="recordSectionHead">
+        <h2>
+          <Location20Regular />
+          {searchFieldLabel("place")}
+        </h2>
+        {prefs.atlas && place && <PlaceAtlas place={place} notify={notify} />}
+      </div>
+      <div className="siteText">
+        <strong>{locality || country}</strong>
+        {locality && country && !(includesCountry && comma < 0) && (
+          <span>{country}</span>
+        )}
+        {place?.lat != null && place.lon != null && (
+          <small>{coordinateLabel(place.lat, place.lon)}</small>
+        )}
+      </div>
+      {(showMap || showRelated) && (
+        <div className="siteLinks">
+          {showMap && (
+            <Button
+              icon={<Map20Regular />}
+              appearance="transparent"
+              onClick={map}
+            >
+              {place.lat === null
+                ? t("Fundort verorten", "Locate on map")
+                : t("Auf Karte zeigen", "Show on map")}
+            </Button>
+          )}
+          {showRelated && (
+            <PlaceResults
+              compact
+              place={place.count > 1 ? place : undefined}
+              country={countryTotal}
+              related={related}
+            />
+          )}
+        </div>
+      )}
+    </section>
+  );
+  const taxonomy = section(systematics);
+  const strata = section(stratigraphy);
+  const acquisition = t("Erwerb und Wert", "Acquisition and value");
+  const importRecord = dialog === "original" ? original : null;
   return (
-    <section className="sheet">
-      <div className="detailNav">
-        <Crumb parent={parent} title={title} back={back} />
-        {position >= 0 && (
-          <div className="tools">
-            <Button
-              icon={<ChevronLeft20Regular />}
-              disabled={position === 0}
-              title={t("Vorheriges Fossil (←)", "Previous specimen (←)")}
-              aria-label={t("Vorheriges Fossil", "Previous specimen")}
-              aria-keyshortcuts="ArrowLeft ArrowUp"
-              onClick={() => step(-1)}
-            />
-            <span aria-live="polite">
-              {number(position + 1)} {t("von", "of")} {number(total)}
-            </span>
-            <Button
-              icon={<ChevronRight20Regular />}
-              disabled={position === total - 1}
-              title={t("Nächstes Fossil (→)", "Next specimen (→)")}
-              aria-label={t("Nächstes Fossil", "Next specimen")}
-              aria-keyshortcuts="ArrowRight ArrowDown"
-              onClick={() => step(1)}
-            />
-          </div>
-        )}
-      </div>
-      <div className="title">
-        <h1>{species || code || title}</h1>
-        {f.code && f.species && (
-          <Badge
-            appearance="tint"
-            color="informative"
-            size="large"
-            shape="rounded"
-          >
-            {code}
-          </Badge>
-        )}
-      </div>
-      <div className="sub">
-        {site}
-        {site && country && !includesCountry && " · "}
-        {!includesCountry && country}
-      </div>
-      <div className="tools detailActions">
-        <Button icon={<Edit20Regular />} onClick={edit}>
-          {t("Bearbeiten", "Edit")}
-        </Button>
-        {prefs.labelsEnabled && (
-          <Button appearance="subtle" icon={<Tag20Regular />} onClick={labels}>
-            {t("Zur Etikettenliste", "Add to label list")}
-          </Button>
-        )}
-        {prefs.mapEnabled && place && (
+    <section className="sheet specimenSheet">
+      <div className="recordBody">
+        <div className="detailNav">
           <Button
-            appearance="subtle"
-            icon={<Location20Regular />}
-            onClick={map}
+            className="recordBack"
+            appearance="transparent"
+            icon={<ArrowLeft20Regular />}
+            onClick={back}
           >
-            {place.lat === null
-              ? t("Fundort verorten", "Locate on map")
-              : t("Auf Karte zeigen", "Show on map")}
+            {parent}
           </Button>
-        )}
-        <Acquisition
-          fields={f}
-          highlights={highlights}
-          convert={prefs.convert}
-        />
-        <Button
-          appearance="subtle"
-          className="delete"
-          icon={<Delete20Regular />}
-          onClick={() => setDeleting(true)}
-        >
-          {t("Löschen", "Delete")}
-        </Button>
-      </div>
-      <div className="columns details">
-        <div className="stack">
-          <SpecimenPhotos
-            data={data}
-            title={title}
-            notify={notify}
-            refresh={refresh}
-          />
-          <article>
-            <div className="detailHeading">
-              <h2>{searchFieldLabel("place")}</h2>
-              {prefs.atlas && place && (
-                <PlaceAtlas place={place} notify={notify} />
-              )}
+          {position >= 0 && (
+            <div className="tools">
+              <Button
+                appearance="subtle"
+                icon={<ChevronLeft20Regular />}
+                disabled={position === 0}
+                title={t("Vorheriges Fossil (←)", "Previous specimen (←)")}
+                aria-label={t("Vorheriges Fossil", "Previous specimen")}
+                aria-keyshortcuts="ArrowLeft ArrowUp"
+                onClick={() => step(-1)}
+              />
+              <span aria-live="polite">
+                {number(position + 1)} {t("von", "of")} {number(total)}
+              </span>
+              <Button
+                appearance="subtle"
+                icon={<ChevronRight20Regular />}
+                disabled={position === total - 1}
+                title={t("Nächstes Fossil (→)", "Next specimen (→)")}
+                aria-label={t("Nächstes Fossil", "Next specimen")}
+                aria-keyshortcuts="ArrowRight ArrowDown"
+                onClick={() => step(1)}
+              />
             </div>
-            <Facts
-              entries={{
-                [t("Fundstelle", "Site")]:
-                  locality || t("Unbekannt", "Unknown"),
-                [searchFieldLabel("country")]:
-                  includesCountry && lastComma < 0 ? undefined : country,
-                [t("Koordinaten", "Coordinates")]:
-                  place?.lat != null && place.lon != null
-                    ? coordinateLabel(place.lat, place.lon)
-                    : undefined,
-              }}
-            />
-            {place && (place.count > 1 || (countryTotal?.count ?? 0) > 1) && (
-              <div className="placeResults">
-                <PlaceResults
-                  place={place.count > 1 ? place : undefined}
-                  country={countryTotal}
-                  related={related}
-                />
+          )}
+        </div>
+        <div className="recordHeading">
+          <div className="recordIdentity">
+            <h1>
+              {f.species ? (
+                <>
+                  {highlights.field("species", name)}
+                  {authority && (
+                    <>
+                      {" "}
+                      <span className="recordAuthority">
+                        {highlights.field("species", authority)}
+                      </span>
+                    </>
+                  )}
+                </>
+              ) : (
+                code || title
+              )}
+            </h1>
+            {f.species && code && (
+              <div className="recordNumber">
+                <BarcodeScanner20Regular aria-label={fieldLabel("code")} />
+                {code}
               </div>
             )}
-          </article>
-          {(f.photoLink || data.photoTargets.length > 0) && (
-            <article>
-              <details>
-                <summary>{fieldLabel("photoLink")}</summary>
-                <Facts
-                  entries={{
-                    [t("Beschriftung", "Link text")]: highlights.field(
-                      "photoLink",
-                      f.photoLink,
-                    ),
-                    [t("Dateinamen", "File names")]:
-                      data.photoTargets.join("\n"),
-                  }}
+          </div>
+          <div className="recordActions">
+            <Button
+              appearance="primary"
+              icon={<Edit20Regular />}
+              onClick={edit}
+            >
+              {t("Bearbeiten", "Edit")}
+            </Button>
+            <Menu positioning="below-end">
+              <MenuTrigger disableButtonEnhancement>
+                <Button
+                  appearance="subtle"
+                  ref={actionButton}
+                  icon={<MoreHorizontal20Regular />}
+                  aria-label={t("Weitere Aktionen", "More actions")}
+                  title={t("Weitere Aktionen", "More actions")}
                 />
-              </details>
-            </article>
-          )}
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  {prefs.labelsEnabled && (
+                    <MenuItem icon={<Tag20Regular />} onClick={labels}>
+                      {t("Zur Etikettenliste", "Add to label list")}
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    icon={<Wallet20Regular />}
+                    onClick={() => setDialog("acquisition")}
+                  >
+                    {acquisition}
+                  </MenuItem>
+                  {original && (
+                    <MenuItem
+                      icon={<TableSimple20Regular />}
+                      onClick={() => setDialog("original")}
+                    >
+                      {t("Importdaten", "Import data")}
+                    </MenuItem>
+                  )}
+                  <MenuDivider />
+                  <MenuItem
+                    icon={<Delete20Regular />}
+                    onClick={() => setDialog("delete")}
+                  >
+                    {t("Löschen …", "Delete…")}
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
+          </div>
         </div>
-        <div className="stack">
-          <article>
-            <div className="detailHeading">
-              <h2>{t("Fossil", "Specimen")}</h2>
-              {prefs.fossilFacts && (
-                <FactFieldPicker
-                  compact
-                  fields={prefs.factFields}
-                  save={setFactFields}
+        {tabs.length > 1 && (
+          <div className="recordSwitcher">
+            <TabList
+              aria-label={t("Ansicht des Fossils", "Specimen view")}
+              selectedValue={active}
+              onTabSelect={(_, { value }) => selectTab(value as SpecimenTab)}
+            >
+              {tabs.map((key) => (
+                <Tab
+                  key={key}
+                  id={"record-" + key}
+                  value={key}
+                  aria-controls="specimen-panel"
+                >
+                  {tabNames[key]}
+                </Tab>
+              ))}
+            </TabList>
+            {prefs.fossilFacts && active === "overview" && (
+              <FactFieldPicker
+                compact
+                fields={prefs.factFields}
+                save={setFactFields}
+              />
+            )}
+          </div>
+        )}
+        <div
+          id="specimen-panel"
+          role={tabs.length > 1 ? "tabpanel" : undefined}
+          aria-labelledby={tabs.length > 1 ? "record-" + active : undefined}
+          className="recordPanel"
+        >
+          {active === "overview" &&
+            (illustrated ? (
+              <div className="recordColumns withGallery">
+                <div>
+                  {photo}
+                  {specimen}
+                </div>
+                <div>
+                  {location}
+                  {taxonomy}
+                  {strata}
+                </div>
+              </div>
+            ) : (
+              <div className="recordColumns">
+                {specimen}
+                {location}
+                {taxonomy}
+                {strata}
+              </div>
+            ))}
+          {active === "biology" && (
+            <Suspense
+              fallback={
+                <Spinner
+                  label={t(
+                    "Paläobiologie wird geladen …",
+                    "Loading paleobiology…",
+                  )}
                 />
-              )}
-            </div>
-            <Facts
-              entries={{
-                [fieldLabel("species")]:
-                  species || t("Ohne Artangabe", "Species unspecified"),
-                [fieldLabel("code")]: code,
-                [fieldLabel("notes")]: highlights.field("notes", f.notes),
-                [fieldLabel("provenance")]: highlights.field(
-                  "provenance",
-                  f.provenance,
-                ),
-                [t("Dosengröße", "Box size")]:
-                  prefs.labelsEnabled &&
-                  data.label?.size &&
-                  sizeText(data.label.size),
-              }}
-            />
-            {prefs.fossilFacts &&
-              fieldGroups.map(([heading, keys]) => {
-                const visible = keys.filter((key) =>
-                  prefs.factFields.includes(key),
-                );
-                const entries = Object.fromEntries(
-                  visible.map((key) => [
-                    fieldLabel(key),
-                    highlights.field(key, f[key]),
-                  ]),
-                );
-                if (!Object.values(entries).some(Boolean)) return null;
-                return (
-                  <div key={heading[0]} className="fossilGroup">
-                    <h3>{t(heading[0], heading[1])}</h3>
-                    <Facts entries={entries} />
-                  </div>
-                );
-              })}
-          </article>
-          {original && (
-            <article>
-              <details>
-                <summary>
-                  {t("Originaldaten des Imports", "Original import data")}
-                </summary>
-                <Facts entries={originalFields(original)} />
-              </details>
-            </article>
+              }
+            >
+              <Paleobiology fields={f} notify={notify} />
+            </Suspense>
           )}
         </div>
       </div>
-      {deleting && (
+      {(dialog === "acquisition" || importRecord) && (
+        <Dialog
+          open
+          onOpenChange={(_, state) => {
+            if (!state.open) closeDialog();
+          }}
+        >
+          <DialogSurface>
+            <DialogBody>
+              <DialogTitle>
+                {importRecord
+                  ? t("Originaldaten des Imports", "Original import data")
+                  : acquisition}
+              </DialogTitle>
+              {importRecord ? (
+                <DialogContent className="recordOriginal" tabIndex={0}>
+                  <Facts entries={originalFields(importRecord)} />
+                </DialogContent>
+              ) : (
+                <DialogContent>
+                  <AcquisitionFacts
+                    fields={f}
+                    highlights={highlights}
+                    convert={prefs.convert}
+                  />
+                </DialogContent>
+              )}
+              <DialogActions>
+                <Button onClick={closeDialog}>{t("Schließen", "Close")}</Button>
+              </DialogActions>
+            </DialogBody>
+          </DialogSurface>
+        </Dialog>
+      )}
+      {dialog === "delete" && (
         <Confirm
           title={t("Fossil löschen?", "Delete specimen?")}
           text={t(
@@ -346,7 +536,7 @@ export function Specimen({
             `Move “${identifier}” to Trash? The specimen will be permanently deleted after three months. Your photo files will be kept.`,
           )}
           action={t("In den Papierkorb", "Move to Trash")}
-          cancel={() => setDeleting(false)}
+          cancel={closeDialog}
           accept={moveToTrash}
         />
       )}
@@ -603,22 +793,6 @@ export function Editor({
       {suggested("provenance")}
     </>
   );
-  const photoLink = (
-    <Field
-      label={fieldLabel("photoLink")}
-      hint={t(
-        "Der Fotoindex sucht nach diesen Dateinamen im gewählten Ordner.",
-        "The photo index looks for these file names in your selected folder.",
-      )}
-    >
-      <Textarea
-        resize="vertical"
-        rows={2}
-        value={f.photoLink}
-        onChange={(_, d) => field("photoLink")(d.value)}
-      />
-    </Field>
-  );
   const acquisition = (
     <>
       <Field label={t("Erwerbsart", "Acquisition type")}>
@@ -808,10 +982,7 @@ export function Editor({
                     "Measurements, notes and provenance",
                   )}
                 </summary>
-                <div className="form">
-                  {description}
-                  {photoLink}
-                </div>
+                <div className="form">{description}</div>
               </details>
               <details onToggle={revealFields}>
                 <summary>
@@ -853,7 +1024,6 @@ export function Editor({
               </article>
               <article className="form">
                 <h2>{t("Fotos", "Photos")}</h2>
-                {photoLink}
                 {addPhotos}
                 {photoFiles}
               </article>
