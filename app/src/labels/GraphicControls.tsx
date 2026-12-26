@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import trilobite from "../trilobit.svg?raw";
+import trilobite from "../../public/trilobitarium.svg?raw";
 import { Button, Spinner } from "@fluentui/react-components";
 import {
   Add20Regular,

@@ -1,4 +1,4 @@
-<img alt="Orangefarbener Trilobit auf schwarzem Grund" src="app/public/trilobitarium.svg" width="92">
+<img alt="Orangefarbener Trilobit ohne Hintergrund" src="app/public/trilobitarium.svg" width="92">
 
 # Trilobitarium
 

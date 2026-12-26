@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 128 128">
-  <title>Trilobitarium</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="10 10 108 108">
+  <title>Trilobitarium · Trilobit</title>
   <defs>
-    <linearGradient id="stone" x1="0" y1="0" x2=".28" y2="1">
-      <stop stop-color="#343434"/>
-      <stop offset="1" stop-color="#161615"/>
-    </linearGradient>
     <linearGradient id="shell" x1="0" y1="14" x2="0" y2="116" gradientUnits="userSpaceOnUse">
       <stop stop-color="#ffb452"/>
       <stop offset=".46" stop-color="#ff8124"/>
@@ -21,8 +17,6 @@
       <path d="M54 86Q45 86 39 92L44 99Q48 95 56 94Z"/>
     </g>
   </defs>
-  <rect x="1" y="1" width="126" height="126" rx="29" fill="url(#stone)"/>
-  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
   <!-- Head shield and genal spines -->
   <path fill="url(#shell)" fill-rule="evenodd" d="M64 13C38 13 19 30 19 59Q19 70 22 74Q24 47 50 46C46 29 53 20 64 20C75 20 82 29 78 46Q104 47 106 74Q109 70 109 59C109 30 90 13 64 13Z
       M42 31Q35 33 33 41Q32 46 37 44Q43 41 45 34Q45 30 42 31Z

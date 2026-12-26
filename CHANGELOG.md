@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.1
+
+Der orangefarbene Trilobit hat jetzt einen transparenten Hintergrund. Das neue Symbol erscheint in der Titelleiste, auf dem Startbildschirm und in den Installationspaketen. Das Update übernimmt die vorhandene Sammlung und alle Einstellungen.
+
 ## 1.0.0
 
 Erste eigenständige Version von Trilobitarium für Windows x64, macOS auf Apple Silicon und Linux x86-64.
