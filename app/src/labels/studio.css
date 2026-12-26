@@ -415,11 +415,11 @@ button.sheetLink.plain {
 }
 .labelTarget:hover,
 .labelTarget.selected {
-  stroke: #0f6cbd;
+  stroke: #b64a00;
   stroke-width: 2px;
 }
 .labelTarget:hover {
-  fill: #0f6cbd14;
+  fill: #b64a0014;
 }
 .labelSummary {
   padding: 8px 14px;
@@ -737,8 +737,8 @@ button.sheetLocator.plain {
   fill: #edf1f6;
 }
 .sheetLocator rect[data-current] {
-  fill: #0f6cbd;
-  stroke: #0f6cbd;
+  fill: #b64a00;
+  stroke: #b64a00;
 }
 .sheetLocator > span {
   position: absolute;

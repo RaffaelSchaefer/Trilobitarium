@@ -56,12 +56,12 @@ test("long text wraps at words and even a single long word fits inside its box",
 
 test("an empty or framed blank template prints no data until fields are enabled", () => {
   const design = createDesign("Leere Fläche");
-  const row = { mineral: "Quarz", code: "M-001", place: "  " };
+  const row = { species: "Quarz", code: "M-001", place: "  " };
   assert.deepEqual(render(design, row), { marks: [], empty: true });
   design.frame = "double";
   assert.ok(render(design, row).empty);
   for (const item of design.items)
-    item.visible = item.field === "mineral" || item.field === "place";
+    item.visible = item.field === "species" || item.field === "place";
   const { marks, empty } = render(design, row);
   assert.equal(empty, false);
   assert.deepEqual(
@@ -77,19 +77,19 @@ test("a QR code depends only on the specimen number and skips missing numbers", 
   const qr = render(design, { code: "A1" });
   assert.equal(qr.empty, false);
   assert.ok(qr.marks.every((m) => m.kind === "path" && m.d && m.scale > 0));
-  assert.deepEqual(render(design, { code: "A1", mineral: "Quarz" }), qr);
+  assert.deepEqual(render(design, { code: "A1", species: "Quarz" }), qr);
   assert.notDeepEqual(render(design, { code: "A2" }), qr);
 });
 
 test("even with all fields enabled, private acquisition details never reach the label", () => {
   const row = {
-    mineral: "Quarz",
+    species: "Quarz",
     code: "A1",
     place: "Schneeberg",
     country: "Deutschland",
-    formula: "SiO₂",
-    form: "Druse",
-    companions: "Calcit",
+    formation: "Wheeler Shale",
+    notes: "Druse",
+    family: "Calcit",
     year: "1979",
   };
   const full = {
@@ -107,12 +107,12 @@ test("even with all fields enabled, private acquisition details never reach the 
 });
 
 const sample = {
-  mineral: "Traumit",
-  companions: "Funkelit, Wolkit",
+  species: "Elrathia kingii",
+  family: "Alokistocaridae",
   code: "MUSTER-X",
   place: "Grube Regenbogen, Sternental, Traumland",
   country: "Traumland",
-  form: "ex. coll. Musterarchiv",
+  notes: "ex. coll. Musterarchiv",
 };
 
 function printedText(design, row = sample) {
@@ -122,14 +122,14 @@ function printedText(design, row = sample) {
     .join(" ");
 }
 
-test("Sammlungsdose combines mineral and companions in the title only once", () => {
+test("Sammlungsdose combines species and family in the title only once", () => {
   const design = createDesign("Sammlungsdose");
-  assert.ok(printedText(design).includes("Traumit Funkelit Wolkit"));
-  design.items.find((i) => i.field === "companions").visible = true;
-  assert.equal(printedText(design).match(/Funkelit/g)?.length, 1);
+  assert.ok(printedText(design).includes("Elrathia kingii (Alokistocaridae)"));
+  design.items.find((i) => i.field === "family").visible = true;
+  assert.equal(printedText(design).match(/Alokistocaridae/g)?.length, 1);
 });
 
-test("Sammlungsdose prints only manually entered provenance, even when the form says ex. coll.", () => {
+test("Sammlungsdose keeps provenance opt-in and does not infer a collection from the notes", () => {
   const design = createDesign("Sammlungsdose");
   const item = design.items.find((i) => i.field === "provenance");
   const row = {
@@ -138,6 +138,12 @@ test("Sammlungsdose prints only manually entered provenance, even when the form 
     kind: "Kauf",
     cents: 12345,
   };
+  assert.equal(item.visible, false);
+  assert.doesNotMatch(
+    printedText(design, { ...row, provenance: "Privatarchiv" }),
+    /Privatarchiv/,
+  );
+  item.visible = true;
   item.text = "ex. coll. Wunscharchiv";
   assert.match(printedText(design, row), /ex\. coll\. Wunscharchiv/);
   assert.doesNotMatch(

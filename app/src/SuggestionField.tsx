@@ -11,7 +11,6 @@ import { t } from "./i18n.ts";
 import { correction } from "./spelling";
 import {
   contextFor,
-  currentEntry,
   rankSuggestions,
   type Suggestion,
   type SuggestionField,
@@ -31,37 +30,33 @@ type Props = {
 export function SuggestedInput(props: Props) {
   if (!props.first) return <WithSuggestions {...props} />;
 
-  // Bei der ersten Stufe gibt es noch keine Vorschläge aus der Sammlung.
+  // Beim ersten Fossil gibt es noch keine Vorschläge aus der Sammlung.
   const { field, fields, label, change } = props;
-  const mineral = field === "mineral";
+  const species = field === "species";
   return (
     <Field
       label={label}
-      required={mineral}
       hint={
-        mineral
+        species
           ? t(
-              "Der Mineralname reicht. Alles Weitere kannst du später ergänzen.",
-              "Only the mineral name is required. You can add the rest later.",
+              "Zum Speichern genügt die Art oder die Nummer.",
+              "Enter a species or number to save the specimen.",
             )
           : undefined
       }
     >
       <Input
         // oxlint-disable-next-line jsx-a11y/no-autofocus -- The user explicitly opens the first entry form.
-        autoFocus={mineral}
+        autoFocus={species}
         autoComplete="off"
         value={fields[field]}
         placeholder={
-          mineral
-            ? t("z. B. Quarz", "e.g. Quartz")
+          species
+            ? t("z. B. Elrathia kingii", "e.g. Elrathia kingii")
             : field === "place"
-              ? t(
-                  "z. B. Grube Clara, Schwarzwald",
-                  "e.g. Clara Mine, Black Forest",
-                )
-              : field === "companions"
-                ? t("z. B. Quarz, Calcit", "e.g. quartz, calcite")
+              ? t("z. B. Utah, USA", "e.g. Utah, USA")
+              : field === "family"
+                ? t("z. B. Phacopidae", "e.g. Phacopidae")
                 : undefined
         }
         onChange={(_, d) => change(d.value)}
@@ -82,8 +77,7 @@ function WithSuggestions({
   const [context, setContext] = useState<ReturnType<typeof contextFor>>();
   const [expanded, setExpanded] = useState(false);
   const value = fields[field];
-  const entry = useMemo(() => currentEntry(field, value), [field, value]);
-  const query = entry.text.toLowerCase();
+  const query = value.trim().toLowerCase();
   const lookup = context && (!known || Object.values(context).some(Boolean));
   const suggestions = useQuery<Suggestion[]>(
     "suggestions",
@@ -96,17 +90,16 @@ function WithSuggestions({
     [ready, suggestions.data, known],
   );
   const names = useMemo(() => ranked.map(([name]) => name), [ranked]);
-  const count = known?.get(entry.text);
+  const count = known?.get(value.trim());
   const isNew = !count && value !== original?.fields[field];
   const alternative = useMemo(
     () => (isNew ? correction(query, names) : undefined),
     [isNew, query, names],
   );
-  const replace = (name: string) => change(entry.replace(name));
   const options = [];
   for (const [name] of expanded ? ranked : []) {
     const key = name.toLowerCase();
-    if (entry.entered.has(key) || !key.includes(query)) continue;
+    if (!key.includes(query)) continue;
     options.push(
       <Option key={name} text={name} value={name} checkIcon={null}>
         {name}
@@ -114,28 +107,24 @@ function WithSuggestions({
     );
     if (options.length === 25) break;
   }
-  const offer = alternative && !entry.entered.has(alternative.toLowerCase());
-  const open = expanded && (!!options.length || !!offer);
+  const open = expanded && (!!options.length || !!alternative);
   return (
     <Field
       label={label}
-      required={field === "mineral"}
       hint={
-        offer && !open ? (
+        alternative && !open ? (
           <>
             {t("Meintest du", "Did you mean")}{" "}
-            <Link
-              as="button"
-              type="button"
-              onClick={() => replace(alternative)}
-            >
+            <Link as="button" type="button" onClick={() => change(alternative)}>
               {t(`„${alternative}“`, `“${alternative}”`)}
             </Link>
             ?
           </>
         ) : count ? (
           number(count) +
-          (count === 1 ? t(" Stufe", " specimen") : t(" Stufen", " specimens"))
+          (count === 1
+            ? t(" Fossil", " specimen")
+            : t(" Fossilien", " specimens"))
         ) : suggestions.error ? (
           t(
             "Vorschläge sind gerade nicht verfügbar.",
@@ -159,8 +148,8 @@ function WithSuggestions({
               ),
         }}
         placeholder={
-          field === "companions"
-            ? t("z. B. Quarz, Calcit", "e.g. quartz, calcite")
+          field === "family"
+            ? t("z. B. Phacopidae", "e.g. Phacopidae")
             : undefined
         }
         positioning={{ autoSize: false, fallbackPositions: ["above"] }}
@@ -179,10 +168,10 @@ function WithSuggestions({
         onOptionSelect={(e, d) => {
           // Fluent markiert beim Tippen den ersten Treffer. Tab lässt Freitext stehen.
           if ("key" in e && e.key === "Tab") return;
-          if (d.optionValue) replace(d.optionValue);
+          if (d.optionValue) change(d.optionValue);
         }}
       >
-        {offer && (
+        {alternative && (
           <Option value={alternative} text={alternative} checkIcon={null}>
             <span>
               {t("Meintest du", "Did you mean")}{" "}

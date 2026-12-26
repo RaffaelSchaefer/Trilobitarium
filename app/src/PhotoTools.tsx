@@ -172,7 +172,7 @@ export function PhotoViewer({
         )}
         {open && (
           <Button size="small" onClick={open}>
-            {t("Stufe öffnen", "Open specimen")}
+            {t("Fossil öffnen", "Open specimen")}
           </Button>
         )}
       </div>

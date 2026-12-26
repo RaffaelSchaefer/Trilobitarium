@@ -20,8 +20,7 @@ export function priceCents(input: string) {
   return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
-// In der ODS-Sammlung liegen 99,9 % der expliziten mm-Angaben bei höchstens
-// 220 mm. Kleine Kristalle von 0,1 mm kommen ebenfalls vor.
+// Der Hinweis auf große Maße ist unverbindlich. Auch größere Stücke sind zulässig.
 const largeSizeMm = 300;
 const amount = /[-−]?(?:\d+(?:[.,]\d+)?|[.,]\d+)/.source;
 const unit = /mm|cm|m/.source;
@@ -34,9 +33,9 @@ const dimensions = new RegExp(
 );
 const axis = new RegExp(String.raw`(${amount})\s*(${unit})?`, "gi");
 
-export function measurementWarning(form: string): string | undefined {
+export function measurementWarning(notes: string): string | undefined {
   // In Alttexten stehen auch „Fundjahr 2020,29 mm“ und Bereiche wie „1 -2 mm“.
-  const text = form
+  const text = notes
     .replace(/(?:jahr|year)\s+\d{4},/gi, " ")
     .replace(/(\d)\s+-(?=\d)/g, "$1–");
   for (const [, chain, lastUnit] of text.matchAll(dimensions)) {

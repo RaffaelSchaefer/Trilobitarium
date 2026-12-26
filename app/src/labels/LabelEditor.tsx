@@ -321,7 +321,7 @@ export default function LabelEditor({
         >
           <h2>{t("Größen vergleichen", "Compare sizes")}</h2>
           <p>
-            {entry.mineral} · {entry.code}
+            {entry.species} · {entry.code}
           </p>
           <div className="sizePreviews">
             {boxSizes.map(([width, height]) => {
@@ -458,7 +458,7 @@ export default function LabelEditor({
             <div role="alert" className="empty">
               {loadError ||
                 t(
-                  "Die Stufe wurde entfernt.",
+                  "Das Fossil wurde entfernt.",
                   "The specimen has been removed.",
                 )}
             </div>
@@ -496,7 +496,7 @@ export default function LabelEditor({
                 ? t("Beispielstufe", "Sample specimen")
                 : entry && (
                     <strong>
-                      {entry.mineral} {entry.code}
+                      {entry.species} {entry.code}
                     </strong>
                   )}
             </span>
@@ -504,7 +504,7 @@ export default function LabelEditor({
               <Pager
                 page={row}
                 count={ids.length}
-                label={t("Stufe", "Specimen")}
+                label={t("Fossil", "Specimen")}
                 go={setRow}
               />
             )}

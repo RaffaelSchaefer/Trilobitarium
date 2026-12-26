@@ -2,10 +2,10 @@
 mod labels;
 
 use anyhow::Context;
-use crystal_journey::{files, Language, Request, Store};
 use std::sync::{Arc, Mutex};
 use tauri::{Manager, State};
 use tauri_plugin_updater::UpdaterExt;
+use trilobitarium::{files, Language, Request, Store};
 type Database = Arc<Mutex<Store>>;
 
 #[tauri::command]
@@ -78,7 +78,7 @@ fn update_error(error: tauri_plugin_updater::Error) -> String {
 /// Muss vor Fenster, Einzelinstanz und `Store` laufen. Der Ordner entspricht `app_local_data_dir`.
 fn serve_mcp(identifier: &str) -> anyhow::Result<()> {
     let folder = dirs::data_local_dir().context("Kein Datenordner gefunden.")?;
-    crystal_journey::mcp::serve(folder.join(identifier))
+    trilobitarium::mcp::serve(folder.join(identifier))
 }
 
 fn main() {
@@ -112,5 +112,5 @@ fn main() {
             install_update
         ])
         .run(context)
-        .expect("Crystal journey konnte nicht gestartet werden");
+        .expect("Trilobitarium konnte nicht gestartet werden");
 }

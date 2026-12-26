@@ -29,7 +29,7 @@ export type Layout = {
     bold?: boolean;
     color?: string;
     align?: Item["align"];
-    with_companions?: boolean;
+    with_family?: boolean;
   }[];
 };
 
@@ -54,7 +54,7 @@ export function proposedDesign(
       align: item.align ?? base.align,
       color: item.color ?? design.ink ?? base.color,
       box: item.box,
-      withCompanions: item.with_companions ?? base.withCompanions,
+      withFamily: item.with_family ?? base.withFamily,
     };
   });
   const template = {

@@ -42,18 +42,17 @@ test("search across tabs accepts German spellings, case and synonyms", () => {
   assert.deepEqual(ids("backup laden"), ["restore"]);
   assert.deepEqual(new Set(ids("Sicherung")), new Set(["backup", "restore"]));
   assert.ok(ids("etikett").includes("labelsEnabled"));
-  for (const word of ["Dosengröße", "Blattprofil", "previous owner", "QR-Code"])
+  for (const word of ["Dosengröße", "Blattprofil", "QR-Code"])
     assert.deepEqual(ids(word), ["labelsEnabled"], word);
   for (const word of [
-    "Lapis",
-    "Raumgruppe",
-    "Härte",
-    "Kristallsystem",
-    "Strunz 9",
-    "Zusammensetzung",
-    "Massenanteil",
+    "Unterordnung",
+    "Größe Matrix",
+    "Stratigraphie",
+    "Fossil length",
+    "Familie",
+    "Systematik",
   ])
-    assert.deepEqual(ids(word), ["mineralFacts"], word);
+    assert.deepEqual(ids(word), ["fossilFacts"], word);
 });
 
 test("all search words must match the same setting", () => {

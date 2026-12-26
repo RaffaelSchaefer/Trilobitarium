@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { updaterManifest } from "../scripts/updater-manifest.mjs";
 
 const exe = {
-  name: "Crystal-journey_0.2.0_x64-setup.exe",
+  name: "Trilobitarium_0.2.0_x64-setup.exe",
   signature: "win\n",
 };
-const app = { name: "Crystal-journey.app.tar.gz", signature: "mac" };
-const dmg = { name: "Crystal-journey_0.2.0_aarch64.dmg", signature: "dmg" };
+const app = { name: "Trilobitarium.app.tar.gz", signature: "mac" };
+const dmg = { name: "Trilobitarium_0.2.0_aarch64.dmg", signature: "dmg" };
 const appImage = {
-  name: "Crystal-journey_0.2.0_amd64.AppImage",
+  name: "Trilobitarium_0.2.0_amd64.AppImage",
   signature: "linux\n",
 };
 
@@ -23,15 +23,15 @@ test("updater manifest maps bundles to platform keys", () => {
   assert.equal(manifest.version, "0.2.0");
   const windows = {
     signature: "win",
-    url: "https://github.com/o/r/releases/download/v0.2.0/Crystal-journey_0.2.0_x64-setup.exe",
+    url: "https://github.com/o/r/releases/download/v0.2.0/Trilobitarium_0.2.0_x64-setup.exe",
   };
   const mac = {
     signature: "mac",
-    url: "https://github.com/o/r/releases/download/v0.2.0/Crystal-journey.app.tar.gz",
+    url: "https://github.com/o/r/releases/download/v0.2.0/Trilobitarium.app.tar.gz",
   };
   const linux = {
     signature: "linux",
-    url: "https://github.com/o/r/releases/download/v0.2.0/Crystal-journey_0.2.0_amd64.AppImage",
+    url: "https://github.com/o/r/releases/download/v0.2.0/Trilobitarium_0.2.0_amd64.AppImage",
   };
   assert.deepEqual(manifest.platforms, {
     "windows-x86_64-nsis": windows,

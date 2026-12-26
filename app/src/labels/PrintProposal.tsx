@@ -59,10 +59,10 @@ export default function PrintProposal({ job }: { job: PrintJob }) {
     data &&
     (data.length !== rows.length ||
       data.some(
-        ({ id, code, mineral }, i) =>
+        ({ id, code, species }, i) =>
           id !== rows[i].id ||
           code !== rows[i].code ||
-          mineral !== rows[i].mineral,
+          species !== rows[i].species,
       ));
   const labels = useMemo(() => {
     if (!template || !metrics || !data || changed) return [];
@@ -82,8 +82,8 @@ export default function PrintProposal({ job }: { job: PrintJob }) {
     return (
       <p role="alert">
         {t(
-          "Mindestens eine Stufe fehlt oder hat eine andere Nummer oder einen anderen Mineralnamen. Bitte deinen Assistenten um einen neuen Druckauftrag.",
-          "A specimen is missing or its number or mineral has changed. Ask your assistant for a new print job.",
+          "Mindestens ein Fossil fehlt oder hat eine andere Nummer oder Art. Bitte deinen Assistenten um einen neuen Druckauftrag.",
+          "A specimen is missing or its number or species has changed. Ask your assistant for a new print job.",
         )}
       </p>
     );
@@ -125,8 +125,8 @@ export default function PrintProposal({ job }: { job: PrintJob }) {
           {" · "}
           {number(sheet.copies)}{" "}
           {sheet.copies === 1
-            ? t("Kopie pro Stufe", "copy per specimen")
-            : t("Kopien pro Stufe", "copies per specimen")}
+            ? t("Kopie pro Fossil", "copy per specimen")
+            : t("Kopien pro Fossil", "copies per specimen")}
         </p>
       </div>
       <div className="tools">
@@ -170,7 +170,7 @@ export default function PrintProposal({ job }: { job: PrintJob }) {
           <Pager
             page={single ? active : index}
             count={single ? ids.length : layout.pages}
-            label={single ? t("Stufe", "Specimen") : t("Blatt", "Sheet")}
+            label={single ? t("Fossil", "Specimen") : t("Blatt", "Sheet")}
             go={(n) => {
               if (single) focus(n);
               else {
@@ -204,7 +204,7 @@ export default function PrintProposal({ job }: { job: PrintJob }) {
         )}
         <div className="labelSummary" aria-live="polite">
           <strong>
-            {rows[active].mineral} {rows[active].code}
+            {rows[active].species} {rows[active].code}
           </strong>
           <span>
             {mm(size.width)} × {mm(size.height)} mm

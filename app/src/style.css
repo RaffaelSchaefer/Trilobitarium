@@ -54,13 +54,13 @@ strong {
   font-weight: 600;
 }
 .app mark {
-  color: #382600;
-  background: #ffe486;
+  color: #482000;
+  background: #ffcc95;
   border-radius: 2px;
 }
 .app.dark mark {
-  color: #fff5cc;
-  background: #785609;
+  color: #fff7eb;
+  background: #8e3b00;
 }
 button.plain {
   font: inherit;
@@ -100,7 +100,7 @@ header::before {
   width: 24px;
   height: 24px;
   margin-right: 8px;
-  background: url("/crystal-journey.svg") center / contain no-repeat;
+  background: url("/trilobitarium.svg") center / contain no-repeat;
 }
 header button.plain {
   display: grid;
@@ -237,39 +237,52 @@ main > .fui-MessageBar {
   overscroll-behavior: contain;
 }
 .table {
-  --table-width: 884px;
+  --column-unit: 1em;
   --selection-width: 48px;
+  --photo-width: 36px;
+  --value-width: 52px;
+  --end-padding: 8px;
   margin-top: 8px;
   position: relative;
 }
 .grid,
 .table .spacer {
-  min-width: var(--table-width);
-}
-.size2 .table {
-  --table-width: 1050px;
+  min-width: calc(
+    var(--columns-size) * var(--column-unit) + var(--selection-width) +
+      var(--photo-width) + var(--value-width) + var(--end-padding)
+  );
 }
 .grid {
   display: grid;
-  grid-template-columns:
-    var(--selection-width) 36px minmax(122px, 1.4fr) minmax(112px, 1.3fr)
-    minmax(128px, 1.55fr) minmax(138px, 2fr) minmax(155px, 2fr)
-    minmax(84px, 1fr) 52px;
+  grid-template-columns: var(--selection-width) var(--photo-width) var(
+      --field-layout
+    ) var(--value-width);
   align-items: center;
   border-bottom: 1px solid var(--line);
-  padding-right: 8px;
+  padding-right: var(--end-padding);
 }
-/* Allow for “Associated minerals”, the sort arrow and cell padding. */
-.table:lang(en) .grid {
-  --sort-space: 36px;
-  grid-template-columns:
-    var(--selection-width) 36px
-    minmax(calc(4em + var(--sort-space)), 1.4fr)
-    minmax(calc(3.75em + var(--sort-space)), 1.3fr)
-    minmax(calc(10em + var(--sort-space)), 1.55fr)
-    minmax(calc(2.75em + var(--sort-space)), 1.4fr)
-    minmax(calc(4em + var(--sort-space)), 2fr)
-    minmax(calc(4em + var(--sort-space)), 1fr) 52px;
+.columnPicker {
+  max-width: min(94vw, 480px);
+  max-height: 85vh;
+  overflow: auto;
+}
+.columnPicker h2 {
+  font-size: 1.15em;
+}
+.columnPicker p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.columnOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.columnSort {
+  max-height: 75vh;
+  overflow: auto;
 }
 .grid.head {
   position: sticky;
@@ -301,6 +314,16 @@ main > .fui-MessageBar {
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 0 8px;
+}
+.rowData > span:not(:first-child) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rowData > span:nth-child(3) {
+  font-weight: 500;
 }
 .table.noSelection {
   --selection-width: 0px;
@@ -458,6 +481,10 @@ small {
 }
 .crumb button:hover {
   text-decoration: underline;
+}
+.sheet .title {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 .sheet h1 {
   font-size: 28px;
@@ -709,7 +736,7 @@ button.plain.thumb[aria-pressed="true"] {
   font: 650 12px var(--fontFamilyBase);
   color: white;
   padding: 0;
-  background: #176fc0;
+  background: #b44800;
   border: 2px solid white;
   border-radius: 50%;
   box-shadow: 0 1px 4px #0003;
@@ -720,7 +747,7 @@ button.plain.thumb[aria-pressed="true"] {
   background: #00756b;
 }
 .dark .pin {
-  background: #63b0fb;
+  background: #ffa557;
   border-color: #171717;
   color: #0a0a0a;
 }
@@ -734,7 +761,7 @@ button.plain.thumb[aria-pressed="true"] {
   outline-offset: 2px;
 }
 .pin.combined {
-  box-shadow: 0 0 0 3px #176fc046;
+  box-shadow: 0 0 0 3px #b4480046;
 }
 .pin span {
   position: absolute;
@@ -837,21 +864,24 @@ button.areaRow strong {
   }
 }
 @media (max-width: 960px) {
+  .collection {
+    gap: 12px;
+    padding-top: 16px;
+  }
+  .collectionTitle .actions {
+    gap: 2px;
+    order: 2;
+    width: 100%;
+  }
+  .collectionTitle .actions .fui-Button {
+    padding-inline: 10px;
+  }
   .table {
-    --table-width: 708px;
+    --column-unit: 0.77em;
     --selection-width: 36px;
-  }
-  .table:lang(en) .grid {
-    --sort-space: 28px;
-  }
-  .grid {
-    grid-template-columns:
-      var(--selection-width) 32px 1.1fr 1fr minmax(112px, 1.25fr) minmax(
-        113px,
-        1.4fr
-      )
-      1.4fr 0.8fr 42px;
-    padding-right: 4px;
+    --photo-width: 30px;
+    --value-width: 38px;
+    --end-padding: 4px;
   }
   .rowData > span,
   .grid.head > button.plain {

@@ -293,7 +293,7 @@ export function PlacePosition({
         <Confirm
           title={t("Position entfernen?", "Remove position?")}
           text={t(
-            "Die Fundortangabe bleibt für alle zugehörigen Stufen erhalten.",
+            "Die Fundortangabe bleibt für alle zugehörigen Fossilien erhalten.",
             "All associated specimens will keep their locality information.",
           )}
           action={t("Position entfernen", "Remove position")}

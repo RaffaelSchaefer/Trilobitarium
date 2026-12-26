@@ -1,13 +1,13 @@
 use anyhow::Result;
-use crystal_journey::{catalog::*, import};
 use rusqlite::Connection;
 use serde_json::json;
 use std::path::Path;
+use trilobitarium::catalog::*;
 
 fn collection() -> Result<Connection> {
     let mut db = open(Path::new(":memory:"))?;
     let tx = db.transaction()?;
-    for (code, mineral, place, kind, companions) in [
+    for (code, species, place, kind, family) in [
         ("A-1", "Quecksilber", "", "", ""),
         ("A-2", "Gold", "Harz", "Kauf", "Quarz"),
         ("A-10", "Silber", "Rhein Main, Hessen", "Tausch", "Gold"),
@@ -20,10 +20,10 @@ fn collection() -> Result<Connection> {
             None,
             &Fields {
                 code: code.into(),
-                mineral: mineral.into(),
+                species: species.into(),
                 place: place.into(),
                 kind: kind.into(),
-                companions: companions.into(),
+                family: family.into(),
                 currency: "EUR".into(),
                 ..Default::default()
             },
@@ -94,12 +94,12 @@ fn mixed_trigrams_short_terms_and_literals() -> Result<()> {
 fn exact_values_missing_fields_and_place_ids() -> Result<()> {
     let db = collection()?;
     let query = |rules| find(&db, serde_json::from_value(json!({"rules": rules}))?);
-    let mineral = json!({"field":"mineral", "value":"Silber"});
-    let gold = json!({"field":"mineral", "value":"Gold"});
+    let species = json!({"field":"species", "value":"Silber"});
+    let gold = json!({"field":"species", "value":"Gold"});
     let germany = json!({"field":"country", "value":"Deutschland"});
     let no_purchase = json!({"field":"kind", "value":"Kauf", "exclude":true});
-    assert_eq!(query(json!([mineral]))?, [3, 4]);
-    assert_eq!(query(json!([mineral, gold, germany, no_purchase]))?, [3, 4]);
+    assert_eq!(query(json!([species]))?, [3, 4]);
+    assert_eq!(query(json!([species, gold, germany, no_purchase]))?, [3, 4]);
     assert_eq!(
         query(json!([germany, {"field":"country","value":"Schweiz"}]))?,
         [2, 3, 4, 6]
@@ -109,7 +109,7 @@ fn exact_values_missing_fields_and_place_ids() -> Result<()> {
         [1, 5, 6]
     );
     assert_eq!(query(json!([{"field":"country","value":""}]))?, [1, 5]);
-    assert_eq!(query(json!([{"field":"mineral","value":""}]))?, [6]);
+    assert_eq!(query(json!([{"field":"species","value":""}]))?, [6]);
     assert_eq!(
         query(json!([{"field":"kind","value":"","exclude":true}]))?,
         [2, 3, 4, 5]
@@ -171,25 +171,52 @@ fn photo_sort_keeps_all_results_and_only_the_gallery_filters_by_photo() -> Resul
 }
 
 #[test]
-fn local_search_counts() -> Result<()> {
-    let path = Path::new("../../dataset/Mineraliensammlung 047 2026.ods");
-    if !path.exists() {
-        return Ok(());
-    }
+fn fossil_fields_support_scoped_filters_and_full_text() -> Result<()> {
     let mut db = open(Path::new(":memory:"))?;
-    import::read(path)?.import(&mut db, false, None)?;
-    let metals = &["Silber", "Gold"];
-    assert_eq!(search(&db, &[], &["Silber"], &[])?.len(), 1156);
-    assert_eq!(search(&db, &[], metals, &[])?.len(), 1880);
-    assert_eq!(search(&db, &[], metals, &["Quarz"])?.len(), 1759);
-    assert_eq!(search(&db, metals, &[], &[])?.len(), 6);
-    let exact = serde_json::from_value(json!({"rules":[
-        {"field":"mineral","value":"Silber"}, {"field":"mineral","value":"Gold"},
-        {"field":"country","value":"Deutschland","exclude":true}
-    ]}))?;
-    // Sieben zusätzliche Treffer aus Sachsen-Anhalt, Niedersachsen und
-    // Baden-Würtemberg werden über die gemeinsamen Kartennamen erkannt.
-    assert_eq!(find(&db, exact)?.len(), 468);
+    let f = Fields {
+        code: "TR-10".into(),
+        species: "Phacops".into(),
+        order: "Phacopida".into(),
+        suborder: "Phacopina".into(),
+        family: "Phacopidae".into(),
+        epoch: "Devon".into(),
+        age: "390 Mio.".into(),
+        group: "Gruppe A".into(),
+        formation: "Eifel-Formation".into(),
+        bed: "Lage B".into(),
+        place: "Deutschland".into(),
+        matrix_size: "40 × 50".into(),
+        fossil_length: "27 mm".into(),
+        notes: "eingerollt".into(),
+        provenance: "Sammlung A".into(),
+        photo_link: "Feldbild.jpg".into(),
+        currency: "EUR".into(),
+        ..Default::default()
+    };
+    let id = save(&mut db, None, f.clone(), false, &[])?;
+    save(
+        &mut db,
+        None,
+        Fields {
+            code: "TR-11".into(),
+            currency: "EUR".into(),
+            ..Default::default()
+        },
+        false,
+        &[],
+    )?;
+    for (field, value) in json!(f).as_object().unwrap() {
+        if value.as_str().unwrap_or("").is_empty() || field == "currency" {
+            continue;
+        }
+        let term = value.as_str().unwrap();
+        assert_eq!(search(&db, &[term], &[], &[])?, [id], "{field}");
+        if matches!(field.as_str(), "place" | "code") {
+            continue;
+        }
+        let filter = serde_json::from_value(json!({"rules":[{"field":field,"value":term}]}))?;
+        assert_eq!(find(&db, filter)?, [id], "{field}");
+    }
     Ok(())
 }
 
@@ -197,7 +224,7 @@ fn local_search_counts() -> Result<()> {
 fn description_filters_match_only_their_own_column() -> Result<()> {
     let mut db = open(Path::new(":memory:"))?;
     let tx = db.transaction()?;
-    for (code, companions, form) in [
+    for (code, family, notes) in [
         ("A", "Baryt, Hämatit", "kleine Zwillinge"),
         ("B", "Quarz", "Hämatit 10 %"),
         ("C", "Hämatit", "Würfel"),
@@ -208,9 +235,9 @@ fn description_filters_match_only_their_own_column() -> Result<()> {
             None,
             &Fields {
                 code: code.into(),
-                mineral: "Hämatit".into(),
-                companions: companions.into(),
-                form: form.into(),
+                species: "Hämatit".into(),
+                family: family.into(),
+                notes: notes.into(),
                 currency: "EUR".into(),
                 ..Default::default()
             },
@@ -220,11 +247,11 @@ fn description_filters_match_only_their_own_column() -> Result<()> {
     }
     tx.commit()?;
     let run = |filter| find(&db, serde_json::from_value(filter)?);
-    let hematite = json!({"field":"companions","value":"HÄMATIT"});
-    let quartz = json!({"field":"companions","value":"quarz"});
-    let twins = json!({"field":"form","value":"zwilling"});
-    let no_twins = json!({"field":"form","value":"Zwilling","exclude":true});
-    let missing = json!({"field":"form","value":""});
+    let hematite = json!({"field":"family","value":"HÄMATIT"});
+    let quartz = json!({"field":"family","value":"quarz"});
+    let twins = json!({"field":"notes","value":"zwilling"});
+    let no_twins = json!({"field":"notes","value":"Zwilling","exclude":true});
+    let missing = json!({"field":"notes","value":""});
     assert_eq!(run(json!({"rules":[hematite]}))?, [1, 3]);
     assert_eq!(run(json!({"rules":[hematite, quartz]}))?, [1, 2, 3]);
     assert_eq!(run(json!({"rules":[hematite, twins]}))?, [1]);
@@ -232,27 +259,27 @@ fn description_filters_match_only_their_own_column() -> Result<()> {
     assert_eq!(run(json!({"rules":[twins, no_twins]}))?, [2, 3, 4]);
     assert_eq!(run(json!({"rules":[missing, twins]}))?, [1, 4]);
     assert_eq!(
-        run(json!({"rules":[{"field":"companions","value":"","exclude":true}]}))?,
+        run(json!({"rules":[{"field":"family","value":"","exclude":true}]}))?,
         [1, 2, 3]
     );
     assert_eq!(
         run(json!({"required":["WÜRFEL"],"rules":[hematite],"sort":"rank"}))?,
         [3]
     );
-    assert_eq!(run(json!({"rules":[{"field":"form","value":"%"}]}))?, [2]);
+    assert_eq!(run(json!({"rules":[{"field":"notes","value":"%"}]}))?, [2]);
     assert_eq!(
-        filter_values(&db, FilterField::Companions, "HÄM")?,
+        filter_values(&db, FilterField::Family, "HÄM")?,
         ["Baryt, Hämatit", "Hämatit"]
     );
     assert_eq!(
-        filter_values(&db, FilterField::Form, "ZWILL")?,
+        filter_values(&db, FilterField::Notes, "ZWILL")?,
         ["kleine Zwillinge"]
     );
-    assert_eq!(run(json!({"sort":"companions"}))?, [4, 1, 3, 2]);
-    assert_eq!(run(json!({"sort":"form","desc":true}))?, [3, 1, 2, 4]);
+    assert_eq!(run(json!({"sort":"family"}))?, [4, 1, 3, 2]);
+    assert_eq!(run(json!({"sort":"notes","desc":true}))?, [3, 1, 2, 4]);
     let row = &rows(&db, vec![1])?[0];
     let detail = detail(&db, 1)?;
-    for key in ["form", "companions", "year"] {
+    for key in ["notes", "family", "year"] {
         assert_eq!(row[key], detail["fields"][key]);
     }
     Ok(())
@@ -280,7 +307,7 @@ fn country_links_include_regions_aliases_and_exact_locations_but_skip_trash() ->
             None,
             &Fields {
                 code: i.to_string(),
-                mineral: "Quarz".into(),
+                species: "Quarz".into(),
                 place: name.to_string(),
                 currency: "EUR".into(),
                 ..Default::default()
@@ -306,7 +333,7 @@ fn country_links_include_regions_aliases_and_exact_locations_but_skip_trash() ->
     assert_eq!(by_country("Türkei")?, [8]);
     assert_eq!(detail(&db, 2)?["country"], "USA");
     assert_eq!(rows(&db, vec![3])?[0]["country"], "USA");
-    crystal_journey::trash::move_to_trash(&db, 2)?;
+    trilobitarium::trash::move_to_trash(&db, 2)?;
     assert_eq!(by_country("USA")?, [1, 3]);
     let count: u64 = meta(&db)?["places"]
         .as_array()

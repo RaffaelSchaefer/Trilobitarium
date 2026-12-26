@@ -173,7 +173,7 @@ function AtlasDialog({
           {place.count > 1 && (
             <span>
               {t(
-                `Die Änderung gilt für alle ${number(place.count)} Stufen dieses Fundorts.`,
+                `Die Änderung gilt für alle ${number(place.count)} Fossilien dieses Fundorts.`,
                 `This change applies to all ${number(place.count)} specimens from this locality.`,
               )}
             </span>

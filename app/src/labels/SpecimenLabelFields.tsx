@@ -25,7 +25,6 @@ export function labelInput(label?: SpecimenLabel | null) {
   return {
     width: label?.size ? lengthText(label.size.width) : "",
     height: label?.size ? lengthText(label.size.height) : "",
-    provenance: label?.provenance ?? "",
     enqueue: false,
   };
 }
@@ -33,12 +32,12 @@ export function labelInput(label?: SpecimenLabel | null) {
 type Entry = ReturnType<typeof labelInput>;
 
 export function labelValue(input: Entry) {
-  const { provenance, enqueue } = input;
-  if (!input.width && !input.height) return { size: null, provenance, enqueue };
+  const { enqueue } = input;
+  if (!input.width && !input.height) return { size: null, enqueue };
   const width = parseMm(input.width),
     height = parseMm(input.height);
   if (!width || !height) return;
-  return { size: { width, height }, provenance, enqueue };
+  return { size: { width, height }, enqueue };
 }
 
 export function SpecimenLabelFields({
@@ -111,20 +110,6 @@ export function SpecimenLabelFields({
           ))}
         </div>
       )}
-      <Field
-        label={t("Vorbesitz für Etiketten", "Previous owner for labels")}
-        hint={t(
-          "Nur eintragen, wenn der Name auf dem Etikett erscheinen darf.",
-          "Only enter a name that may appear on the label.",
-        )}
-      >
-        <Input
-          value={value.provenance}
-          maxLength={500}
-          placeholder={t("z. B. ex. coll. …", "e.g. ex coll. …")}
-          onChange={(_, data) => change({ ...value, provenance: data.value })}
-        />
-      </Field>
       {isNew && (
         <Checkbox
           checked={value.enqueue}

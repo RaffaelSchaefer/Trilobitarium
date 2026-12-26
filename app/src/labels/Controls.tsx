@@ -226,7 +226,7 @@ export function PaperControls({
         <h2>{t("Druck", "Printing")}</h2>
         <div className="labelPair">
           {manual && size("start", t("Startposition", "Starting position"), "")}
-          {size("copies", t("Kopien je Stufe", "Copies per specimen"), "")}
+          {size("copies", t("Kopien je Fossil", "Copies per specimen"), "")}
         </div>
         <Checkbox
           label={t("Schnittmarken", "Crop marks")}
@@ -345,7 +345,7 @@ export function BoxControls({ design, update }: EditProps) {
             <label key={field}>
               {field === "caption"
                 ? t("Fußzeile", "Footer")
-                : t("Vorbesitz für alle", "Owner on all labels")}
+                : t("Provenienz für alle", "Provenance on all labels")}
               <input
                 className="labelText"
                 maxLength={500}
@@ -353,7 +353,7 @@ export function BoxControls({ design, update }: EditProps) {
                 placeholder={
                   field === "provenance"
                     ? t(
-                        "Leer lassen für Angabe je Stufe",
+                        "Leer lassen für Angabe je Fossil",
                         "Leave blank to use each specimen’s entry",
                       )
                     : t("Sammlung ✦ Ort", "Collection ✦ Location")
@@ -481,23 +481,21 @@ export function FieldTools({
   if (!item?.visible) return null;
   const edit = (values: Partial<Item>) => update(selection, values);
   const { field } = item;
-  const separate = design.items.some(
-    (i) => i.visible && i.field === "companions",
-  );
-  const settings = ["mineral", "text", "caption", "provenance"].includes(
+  const separate = design.items.some((i) => i.visible && i.field === "family");
+  const settings = ["species", "text", "caption", "provenance"].includes(
     field,
   ) && (
     <>
-      {field === "mineral" && (
+      {field === "species" && (
         <Checkbox
-          label={t("Mit Paragenese", "Include associated minerals")}
-          checked={!!item.withCompanions && !separate}
+          label={t("Mit Familie", "Include family")}
+          checked={!!item.withFamily && !separate}
           onChange={(_, data) => {
             patch({
               items: design.items.map((entry) => {
                 if (entry === item)
-                  return { ...entry, withCompanions: !!data.checked };
-                if (entry.field === "companions")
+                  return { ...entry, withFamily: !!data.checked };
+                if (entry.field === "family")
                   return { ...entry, visible: false };
                 return entry;
               }),
@@ -515,7 +513,7 @@ export function FieldTools({
           placeholder={
             field === "provenance"
               ? t(
-                  "Leer lassen für Angabe je Stufe",
+                  "Leer lassen für Angabe je Fossil",
                   "Leave blank to use each specimen’s entry",
                 )
               : undefined
@@ -523,8 +521,8 @@ export function FieldTools({
           title={
             field === "provenance"
               ? t(
-                  "Dieser Text ersetzt den Vorbesitz jeder Stufe.",
-                  "This text replaces each specimen’s previous owner.",
+                  "Dieser Text ersetzt die Provenienz auf allen Etiketten.",
+                  "This text replaces the provenance on each label.",
                 )
               : field === "caption"
                 ? t(
@@ -544,10 +542,10 @@ export function FieldTools({
     <>
       {settings && (
         <div className="fieldContent">
-          {field !== "mineral" && (
+          {field !== "species" && (
             <h2>
               {field === "provenance"
-                ? t("Vorbesitz für alle", "Owner on all labels")
+                ? t("Provenienz für alle", "Provenance on all labels")
                 : t("Inhalt", "Content")}
             </h2>
           )}
@@ -555,7 +553,7 @@ export function FieldTools({
           {field === "provenance" && (
             <small>
               {t(
-                "Leer lassen, um die Angabe jeder Stufe zu verwenden.",
+                "Leer lassen, um die Angabe jedes Fossils zu verwenden.",
                 "Leave blank to use each specimen’s entry.",
               )}
             </small>

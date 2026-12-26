@@ -1,7 +1,19 @@
 import { locale } from "./i18n.ts";
 import type { Fields } from "./api";
 
-export type SuggestionField = "mineral" | "place" | "companions" | "source";
+export type SuggestionField =
+  | "species"
+  | "place"
+  | "family"
+  | "source"
+  | "order"
+  | "suborder"
+  | "epoch"
+  | "age"
+  | "group"
+  | "formation"
+  | "bed"
+  | "provenance";
 export type Suggestion = [name: string, matches: number, count: number];
 
 export function contextFor(
@@ -9,14 +21,22 @@ export function contextFor(
   f: Fields,
   defaults?: Fields,
 ) {
-  // A-Codes wie „AV-Fluorit-2-1-3“ haben oft ein gemeinsames Präfix.
-  const codePrefix = f.code.trim().match(/^(.+-)\d+-\d+-\d+$/)?.[1] ?? "";
+  // Nummern wie „TR-Elrathia-1-2“ teilen sich ein Präfix.
+  const codePrefix = f.code.trim().match(/^(.+?-)(?:\d+-){1,2}\d+$/)?.[1] ?? "";
   return {
     codePrefix,
-    mineral: f.mineral.trim(),
+    species: f.species.trim(),
     place: f.place.trim(),
-    companions: f.companions.trim(),
-    form: f.form.trim(),
+    family: f.family.trim(),
+    order: f.order.trim(),
+    suborder: f.suborder.trim(),
+    epoch: f.epoch.trim(),
+    age: f.age.trim(),
+    group: f.group.trim(),
+    formation: f.formation.trim(),
+    bed: f.bed.trim(),
+    provenance: f.provenance.trim(),
+    notes: f.notes.trim(),
     source: f.source.trim(),
     kind: f.kind === defaults?.kind ? "" : f.kind,
     year: f.year === defaults?.year ? "" : f.year,
@@ -39,24 +59,4 @@ export function rankSuggestions(
   return candidates.sort(
     (a, b) => b[1] - a[1] || b[2] - a[2] || alphabet.compare(a[0], b[0]),
   );
-}
-
-// Bei der Paragenese nur das letzte Mineral ersetzen. Trennzeichen bleiben erhalten.
-export function currentEntry(field: SuggestionField, value: string) {
-  const end =
-    field === "companions"
-      ? Math.max(value.lastIndexOf(","), value.lastIndexOf(";")) + 1
-      : 0;
-  const prefix = value.slice(0, end);
-  const rest = value.slice(end);
-  const entered = new Set(
-    prefix.split(/[,;]/).map((part) => part.trim().toLowerCase()),
-  );
-  return {
-    text: rest.trim(),
-    entered,
-    replace(name: string) {
-      return prefix + (prefix ? rest.match(/^\s*/)?.[0] || " " : "") + name;
-    },
-  };
 }

@@ -79,7 +79,7 @@ export function travel(history: History, direction: -1 | 1): History {
     from.at(-1) ??
     (direction < 0 && current.id ? { ...current, id: undefined } : undefined);
   if (!next) return history;
-  // Die zuletzt angesehene Stufe soll auch nach dem Blättern sichtbar sein.
+  // Das zuletzt angesehene Fossil soll auch nach dem Blättern sichtbar sein.
   const target =
     current.id && !next.id && current.filter === next.filter
       ? { ...next, anchor: current.id }

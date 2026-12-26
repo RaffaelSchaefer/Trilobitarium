@@ -29,7 +29,7 @@ function draw(template, code) {
 }
 
 test("a fixed link needs no specimen number and rescales for each label", () => {
-  const link = "https://museum.example/collection?show=all#minerals";
+  const link = "https://museum.example/collection?show=all#species";
   const template = qrOnly("  " + link + "  ");
   const first = draw(template, "");
   assert.deepEqual(first, draw(qrOnly(), link));
@@ -134,7 +134,7 @@ test("link preflight checks expanded UTF-8 length, missing IDs and physical modu
     [1, 2, 3],
   );
   assert.ok(missing.blocked && long.blocked && !small.blocked);
-  assert.match(missing.reasons.join(" "), /Stufennummer/);
+  assert.match(missing.reasons.join(" "), /Sammlungsnummer/);
   assert.match(long.reasons.join(" "), /Link ist zu lang/);
   assert.match(small.reasons.join(" "), /Kleiner QR-Code/);
   for (const [i, row] of rows.entries()) {

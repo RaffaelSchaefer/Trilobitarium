@@ -31,7 +31,7 @@ const { serverInfo } = await request(1, "initialize", {
   capabilities: {},
   clientInfo: { name: "test", version: "1" },
 });
-assert.equal(serverInfo.name, "crystal-journey");
+assert.equal(serverInfo.name, "trilobitarium");
 send({ method: "notifications/initialized" });
 const { tools } = await request(2, "tools/list", {});
 for (const name of [

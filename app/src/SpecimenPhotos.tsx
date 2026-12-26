@@ -103,7 +103,7 @@ export function SpecimenPhotos({
           {data.reference && (
             <p>
               {t(
-                "Zu dieser Stufe gibt es einen Fotoverweis aus der Tabelle.",
+                "Zu diesem Fossil gibt es einen Fotoverweis aus der Tabelle.",
                 "The spreadsheet contains a photo reference for this specimen.",
               )}
             </p>
@@ -147,7 +147,7 @@ export function SpecimenPhotos({
               )}
               onClick={(event) => {
                 // In WebKit bleibt der Fokus sonst außerhalb der Bildleiste.
-                // Die nächste Pfeiltaste würde die ganze Stufe wechseln.
+                // Die nächste Pfeiltaste würde das ganze Fossil wechseln.
                 event.currentTarget.focus({ preventScroll: true });
                 select(p.path);
               }}
@@ -247,7 +247,7 @@ export function SpecimenPhotos({
         <Confirm
           title={t("Verknüpfung entfernen?", "Unlink photo?")}
           text={t(
-            `„${name}“ wird von dieser Stufe gelöst. Die Fotodatei bleibt auf dem Rechner.`,
+            `„${name}“ wird von diesem Fossil gelöst. Die Fotodatei bleibt auf dem Rechner.`,
             `“${name}” will be unlinked from this specimen. The photo file will stay on your computer.`,
           )}
           action={t("Verknüpfung entfernen", "Unlink photo")}

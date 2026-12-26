@@ -7,7 +7,7 @@ import { locale, t } from "./i18n.ts";
 type Entry = {
   id: number;
   code: string;
-  mineral: string;
+  species: string;
   place: string;
   deletedAt: number;
   expiresAt: number;
@@ -32,7 +32,7 @@ export default function Trash({
     setBusy(true);
     try {
       await request("recover", { id: entry.id });
-      const name = entry.mineral || entry.code || t("Ohne Namen", "Unnamed");
+      const name = entry.species || entry.code || t("Ohne Namen", "Unnamed");
       notify(
         t(`„${name}“ wurde wiederhergestellt.`, `“${name}” was restored.`),
       );
@@ -52,14 +52,14 @@ export default function Trash({
           <span className="count">
             {number(entries.length)}{" "}
             {entries.length === 1
-              ? t("Stufe", "specimen")
-              : t("Stufen", "specimens")}
+              ? t("Fossil", "specimen")
+              : t("Fossilien", "specimens")}
           </span>
         )}
       </div>
       <p>
         {t(
-          "Nach drei Monaten werden Stufen automatisch endgültig gelöscht. Die Fotodateien bleiben erhalten.",
+          "Nach drei Monaten werden Fossilien automatisch endgültig gelöscht. Die Fotodateien bleiben erhalten.",
           "Specimens are permanently deleted after three months. Your photo files are kept.",
         )}
       </p>
@@ -72,7 +72,7 @@ export default function Trash({
           <table>
             <thead>
               <tr>
-                <th>{t("Stufe", "Specimen")}</th>
+                <th>{t("Fossil", "Specimen")}</th>
                 <th>{t("Fundort", "Locality")}</th>
                 <th>{t("Gelöscht am", "Deleted on")}</th>
                 <th>{t("Endgültig gelöscht am", "Scheduled for deletion")}</th>
@@ -84,7 +84,7 @@ export default function Trash({
                 <tr key={entry.id}>
                   <td>
                     <strong>
-                      {entry.mineral || t("Ohne Namen", "Unnamed")}
+                      {entry.species || t("Ohne Namen", "Unnamed")}
                     </strong>
                     <small>{entry.code}</small>
                   </td>

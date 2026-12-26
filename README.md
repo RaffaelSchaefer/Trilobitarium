@@ -1,257 +1,97 @@
-# <img src="app/public/crystal-journey.svg" width="40" alt=""> Crystal journey
+<img alt="Orangefarbener Trilobit auf schwarzem Grund" src="app/public/trilobitarium.svg" width="92">
 
-Crystal journey verwaltet deine Mineraliensammlung lokal auf deinem Rechner. Auf der [Projektseite](https://raffaelschaefer.github.io/mineralDB/) kannst du dir die App ansehen und [Crystal journey für Windows (x64), macOS (Apple Silicon) und Linux (x86_64) herunterladen](https://raffaelschaefer.github.io/mineralDB/#download). Die Dateien findest du auch unter [Releases](https://github.com/RaffaelSchaefer/mineralDB/releases/latest). Die App sucht beim Start nach einer neuen Version und spielt sie auf Knopfdruck ein. Die Programme enthalten weder die Sammlungsdatei noch Beispielbilder.
+# Trilobitarium
 
-**Sprache / Language** – Beim ersten Start oder unter **Einstellungen → Allgemein → Darstellung → Sprache** wählst du Deutsch oder Englisch. Die Auswahl gilt sofort und bleibt auf diesem Gerät gespeichert. Deine Einträge und eigenen Etikettentexte bleiben unverändert.
+Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du kannst eine vorhandene ODS-Tabelle einlesen, Fotos zuordnen, Fundorte auf der Karte ansehen und Etiketten für deine Sammlungsdosen drucken. Die Oberfläche gibt es auf Deutsch und Englisch.
 
-[Explore the app and download Crystal journey in English](https://raffaelschaefer.github.io/mineralDB/en/). To switch to English, select **English** on the welcome screen or search for **Language** in **Einstellungen** (Settings). The setting also applies to the guided tour and Excel column headings.
+[**Aktuelle Version herunterladen**](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest) · [Windows-Kurzanleitung](app/Start-Windows.txt) · [Änderungen](CHANGELOG.md)
 
-[Was ist neu in Crystal journey?](CHANGELOG.md)
+![Sammlung mit frei wählbaren Spalten und fiktiven Beispieldaten](docs/sammlung.png)
 
-## Ausprobieren
+## Installation
 
-Wähle beim ersten Start **Erste Stufe anlegen**, gib unter **Mineral** zum Beispiel „Fluorit“ ein und speichere die Stufe. Nur der Mineralname ist erforderlich. Nummer, Fundort und Fotos kannst du sofort oder später ergänzen. Direkt ausgewählte Fotos dürfen beliebige Dateinamen haben.
+| System | Datei im Downloadbereich |
+| --- | --- |
+| Windows, 64 Bit (x64) | `…_x64-setup.exe` |
+| macOS, Apple Silicon | `…_aarch64.dmg` |
+| Linux, 64 Bit (x86-64) | `…_amd64.AppImage`, nach dem Download ausführbar machen |
 
-Mit **Rundgang starten** lernst du die App auf Wunsch zuerst kennen. **Überspringen** öffnet die leere Sammlung.
+Windows und macOS können beim ersten Öffnen auf einen unbekannten Herausgeber hinweisen. Der Windows-Installer hat kein Code-Signing-Zertifikat. Die macOS-App ist lokal signiert und nicht von Apple notarisiert. Trilobitarium prüft die Signatur seiner Updates mit einem eigenen Schlüssel.
 
-Auf Windows den Installer (`…-setup.exe`) ausführen. Er ist unsigniert, SmartScreen fragt deshalb nach („Weitere Informationen“, „Trotzdem ausführen“), und lädt WebView2 bei Bedarf nach. Auf dem Mac die App aus der DMG nach „Programme“ ziehen. Sie ist nur ad-hoc signiert und nicht notarisiert: Beim ersten Start blockiert macOS sie, freigeben geht unter Systemeinstellungen, Datenschutz & Sicherheit, „Trotzdem öffnen“. Die Version 0.1.0 (ZIP bzw. kopierte App) kann sich noch nicht selbst aktualisieren, sie wird einmal von Hand durch ein Release ersetzt. Die Sammlung bleibt dabei erhalten.
+Trilobitarium basiert auf [Crystal Journey](https://github.com/RaffaelSchaefer/mineralDB). Beide Programme lassen sich nebeneinander installieren. Jedes hat seine eigene Datenbank, eigene Einstellungen und eigene Updates.
 
-**Linux (x86_64)** – Speichere das AppImage in einem Ordner, in dem du Schreibrechte hast, damit die App sich aktualisieren kann. Erlaube in den Dateieigenschaften die Ausführung als Programm und öffne die Datei per Doppelklick. Die [Anleitung zum Start im Terminal](https://raffaelschaefer.github.io/mineralDB/#linux-start) enthält die Befehle für die aktuelle Version. Bei einer FUSE-Fehlermeldung hilft die [AppImage-Dokumentation](https://docs.appimage.org/user-guide/troubleshooting/fuse.html).
+## Erste Schritte
 
-**Umstieg auf Crystal journey** – Die App öffnet die bisherige Sammlung automatisch. Unter Windows kann die alte Version installiert bleiben. Starte künftig **Crystal journey** über das Startmenü. Wenn du die alte Version deinstallierst, behalte die App-Daten, da beide Versionen dieselbe Sammlung verwenden. Auf dem Mac kann die aktualisierte App im Finder noch den alten Dateinamen tragen.
+1. Wähle **ODS-Tabelle importieren** oder **Erstes Fossil anlegen**. Beim Anlegen genügt die Nummer oder die Art. Ein Rundgang zeigt die wichtigsten Funktionen.
+2. Prüfe vor dem Import die Anzahl der Fossilien und die gefundenen Fotos. Falls der Fotoordner umgezogen ist, wähle **Verschobenen Fotoordner verwenden**. Du kannst die Bilder auch später zuordnen.
+3. Klicke auf **Sammlung importieren**. Die ODS-Datei bleibt unverändert. Später findest du den Import unter **Einstellungen → Daten & Sicherung**, solange die Sammlung leer ist.
+4. Erstelle mit **Jetzt sichern** eine Sicherung und bewahre die Fotos separat auf.
 
-**Sammlung auf einen neuen Rechner übertragen.** Erstelle auf dem bisherigen Rechner unter **Einstellungen → Daten & Sicherung → Jetzt sichern** eine SQLite-Sicherung. Wähle auf dem Zielgerät beim ersten Start **Sammlung aus Sicherung öffnen** oder später **Einstellungen → Daten & Sicherung → Wiederherstellen**. Kopiere die Fotos separat.
+## ODS-Format
 
-**ODS importieren.** Der Import ist nur bei leerer Sammlung unter **Einstellungen → Daten & Sicherung → ODS importieren** verfügbar. Wähle dafür beim ersten Start **Überspringen**. Das erste Tabellenblatt muss dem ursprünglichen Sammlungsformat entsprechen. Unter **Alle 13 Spalten im Überblick** findest du die erforderlichen Überschriften in der richtigen Reihenfolge. Spalte K bleibt leer.
+Die erste ausgefüllte Zeile des ersten befüllten Tabellenblatts enthält die deutschen Überschriften in dieser Reihenfolge. Die Überschrift in P darf leer bleiben. Die Werte darunter werden als **Provenienz** eingelesen.
 
-Wähle **ODS-Datei auswählen …** und prüfe die Anzahl der Stufen und Fotoverweise in der Vorschau. Erst **Sammlung importieren** schreibt die Daten. Unter **Originaldaten des Imports** bleiben die ursprünglichen Angaben jeder Stufe auch nach späteren Änderungen erhalten.
+| Spalten | Überschriften von links nach rechts |
+| --- | --- |
+| A–B | Nummer · Fotolink |
+| C–F | Ordnung · Unterordnung/Superfamilie · Familie · Art |
+| G–K | Epoche · Alter · Gruppe · Formation · Schicht |
+| L–N | Fundort · Größe Matrix · Länge Fossil |
+| O–P | Besonderheiten · Provenienz |
 
-**Fotos beim Import.** Mit **Pfade aus der Tabelle verwenden** prüft die App relative und absolute lokale Pfade sowie `file:`-Links. Die Vorschau zeigt, wie viele Fotos erreichbar sind. Liegt der frühere Ordner `Fotodatenbank` jetzt woanders, wähle **Verschobenen Fotoordner verwenden** und gib seinen neuen Speicherort an. Die Unterordner müssen gleich geblieben sein. Bei Auswahl von `D:\Fotos` sucht die App etwa `../../Fotodatenbank/Quarz/A1.jpg` unter `D:\Fotos\Quarz\A1.jpg`. Mit **Fotoverweise überspringen** bleiben die Pfade nur in den Originaldaten erhalten.
+Eine Zeile entspricht einem Fossil. Nummern, Maße, Altersangaben und Provenienz sind Textfelder. So lassen sich etwa `TR-0042a`, `22 × 35 mm` und `Sammlung A, 1994` erfassen. Der Import entfernt äußere Leerzeichen in den bearbeitbaren Feldern. Die ursprünglichen Zelltexte bleiben in der Detailansicht erhalten.
 
-Der [Fotoindex](#fotoindex) ist unabhängig von den Verweisen in der Tabelle und zunächst ausgeschaltet. Beginnen deine Dateinamen mit der Stufennummer, etwa `M-2043 Fluorit.jpg` für die Stufe `M-2043`, kannst du **Fotos über Dateinamen zuordnen (optional)** aktivieren. Dann durchsucht die App nach dem Import den gewählten Ordner samt Unterordnern. Wenn die Zuordnung fehlschlägt, bleiben die Stufen erhalten. Unter **Einstellungen → Fotos** kannst du den Lauf erneut starten.
+## Fotos zuordnen
 
-Es gibt keinen Abgleich zwischen Geräten. Bearbeite die Sammlung immer auf einem Hauptrechner. Sichere die Datenbank und die Fotodateien regelmäßig auf einem anderen Laufwerk. Sicherungen enthalten private Sammlungsdaten im Klartext.
+- Der Import liest die lokalen Hyperlinks aus **Fotolink**. Mehrere Bilder pro Fossil und ein gemeinsames Bild für mehrere Fossilien sind möglich.
+- Bei verschobenen Verzeichnissen kannst du den neuen Ordner `Fotodatenbank` oder den gleichnamigen Unterordner deiner Sammlung wählen.
+- Bei geänderter Ordnerstruktur wähle unter **Einstellungen → Fotos** den neuen Fotoordner. Die automatische Zuordnung durchsucht auch Unterordner nach JPG, PNG und WebP. Sie prüft zuerst die hinterlegten Dateinamen und den Fotolink, dann die Nummer am Dateianfang. So passt `TR-42 Elrathia.jpg` zur Nummer `TR-42`.
+- Bei mehrfach vergebenen Nummern helfen weitere Angaben wie Art, Familie und Fundort. Offene Zuordnungen kannst du als Excel-Liste speichern. Einzelfotos lassen sich direkt am Fossil auswählen.
 
-## Bedienung
+Die App speichert Verknüpfungen zu deinen Dateien. Bei einem neuen Suchlauf kann sie Verknüpfungen zu inzwischen fehlenden Dateien entfernen. Schließe externe Fotolaufwerke daher vor dem Suchlauf an.
 
-Bei leerer Sammlung erklärt der Rundgang, wie du Stufen anlegst, Fotos hinzufügst und deine Daten sicherst. Sobald du Stufen gespeichert hast, zeigt er dir auch die Suche, den Excel-Export, die Fundstellenkarte und den Etikettendruck. Ausgeschaltete Funktionen überspringt er. Mit **Esc** kannst du ihn beenden und über **Einstellungen → Allgemein → Rundgang starten** jederzeit wiederholen.
+## Mit der Sammlung arbeiten
 
-- **Sammlung und Fotos durchsuchen.** Strg+F bzw. ⌘F springt zur Suche. Sie durchsucht Nummer, Mineral, Paragenese, Fundort, Ausprägung und Erwerb (Art, Quelle, Jahr), auch nach Wortteilen. Bei `Silber Gold` müssen beide Wörter vorkommen. Für die Relevanz zählt die Reihenfolge der genannten Felder. Innerhalb eines Felds steht das ganze Wort vor dem Wortanfang und dem Wortteil. Die App hebt die passenden Textstellen in der Trefferliste und in den Details hervor.
-- **Ein- und ausschließen.** Gib `+ Silber + Gold - Quarz` ein und drücke Enter. So findest du Stufen mit Silber oder Gold, die keinen Treffer für Quarz enthalten. `- Grube Clara` schließt die ganze Wortgruppe aus. Bindestriche innerhalb einer Nummer bleiben erhalten. Für wörtliche Eingaben mit abgesetzten Vorzeichen verwende Anführungszeichen, etwa `"Hst-Ag-5 -1-1"`.
-- **Filter hinzufügen.** Wähle neben einem Vorschlag **+ Einschließen** oder **− Ausschließen**. „Volltext enthält Silber“ findet auch „Quecksilber“. „Mineral ist Silber“ trifft nur den genauen Namen. Mehrere Plus-Werte im selben Feld sind Alternativen, verschiedene Felder gelten gemeinsam. Klicke auf das Vorzeichen zum Wechseln, auf den Wert zum Bearbeiten oder auf × zum Entfernen.
-- **Paragenese und Ausprägung** stehen in der Tabelle und in den Details. Unter **Filter hinzufügen** kannst du für beide Felder einen Text eingeben, einen Vorschlag wählen oder nach „Ohne Angabe“ filtern. „Paragenese enthält Quarz“ findet zum Beispiel „Pyrit, Quarz“ und „Rauchquarz“. Die Ausprägung entspricht der Spalte „Ausbildung“ in der ODS- und der Excel-Datei.
-- **Sortieren und exportieren.** Die Überschriften sortieren die Liste, ohne Suche zuerst nach Nummer in natürlicher Reihenfolge. „Nach Relevanz sortieren“ hinter dem „…“ der Kopfzeile führt zur Relevanz zurück. Erwerb und Wert liegen nicht offen, sondern in der Liste und in der Stufe hinter „…“. Das „…“ in der Kopfzeile sortiert danach. Wähle die gewünschten Stufen über die Kästchen aus und klicke auf **Auswahl als Excel**. Ohne Auswahl speichert **Treffer als Excel** alle Treffer in der aktuellen Reihenfolge. Die Excel-Datei (`.xlsx`) hat Filter und eine fixierte Kopfzeile und Nummernspalte. Über **Einstellungen → Daten & Sicherung** kannst du die gesamte Sammlung exportieren. Verwende für einen Umzug die SQLite-Sicherung.
-- **Nach Fotos sortieren.** Klicke in der Kopfzeile auf das Fotosymbol, um Stufen mit sichtbaren Bildern zuerst zu sehen. Ein zweiter Klick zeigt die Stufen ohne Bild zuerst. Alle Treffer und Häkchen bleiben erhalten. Innerhalb beider Gruppen gilt die natürliche Nummernfolge. Ein alter Fotoverweis allein zählt als „Ohne Foto“.
-- **Durch Treffer blättern.** In den Details führen → und ↓ zur nächsten Stufe, ← und ↑ zur vorherigen. Die Reihenfolge folgt der gefilterten und sortierten Tabelle oder Fotogalerie. Über die seitlichen Maustasten oder Alt+← und Alt+→ wechselst du zwischen besuchten Ansichten. Zurück führt aus den Details direkt zur Trefferliste.
-- **Stufen löschen.** Öffne die Stufe, wähle **Löschen** und bestätige mit **In den Papierkorb**. Dort siehst du das Löschdatum und kannst die Stufe mit allen Originaldaten und Fotoverknüpfungen wiederherstellen. Nach drei Kalendermonaten entfernt die App sie endgültig. Sie prüft die Fristen beim Start, beim Öffnen des Papierkorbs, nach dem Einspielen einer Sicherung und im laufenden Betrieb stündlich. Die Fotodateien bleiben erhalten.
-- **Neue Stufe** benötigt einen Mineralnamen. Ist die Nummer (A-Code) schon vergeben, steht die zugehörige Stufe direkt unter dem Feld. Mit „Trotzdem speichern“ kannst du die Nummer erneut verwenden. Beide Stufen bleiben getrennt. Beim Bearbeiten einer historischen Dublette darf die Nummer unverändert bleiben. Neue Werte sind in Euro, Altwerte in DM. Die zusätzliche Euro-Anzeige ist abschaltbar.
-- **Vorschläge beim Anlegen und Bearbeiten** kommen aus deiner Sammlung. Für Mineral, Fundort, Paragenese und Quelle beginnt die Liste alphabetisch. Sobald weitere Angaben zu gespeicherten Stufen passen, stehen die häufigsten Werte aus den am besten passenden Stufen oben. Ein Klick auf „Meintest du …?“ übernimmt die Schreibweise. Bei mehreren Mineralen in der Paragenese ersetzt die App nur den letzten Eintrag nach Komma oder Semikolon. Mit Tab bleibt die eigene Eingabe stehen.
-- **Hinweise im Formular** markieren ein Jahr in der Zukunft, ungewöhnlich hohe Werte und auffällige Maße in „Ausprägung“. Bei Angaben wie „51 mm × 22 mm“ oder „4 × 3 cm“ prüft die App jedes Maß. Sie weist auf Werte über 30 cm sowie auf null und negative Maße hin. Für den Wert der Stufe braucht die App mindestens 20 positive Vergleichswerte. Sie rechnet DM in Euro um und warnt oberhalb des Zehnfachen des 95. Perzentils. Du kannst die Stufe trotz dieser Hinweise speichern.
-- **Fotos** zeigt alle Stufen mit sichtbaren Bildern. Wähle beim Anlegen einer Stufe **Fotos hinzufügen** oder öffne eine gespeicherte Stufe und wähle **Foto hinzufügen**. Du kannst JPEG-, PNG- und WebP-Dateien mit beliebigen Namen verknüpfen. Die App speichert den absoluten Pfad. Entfernst du eine Verknüpfung, bleibt die Datei erhalten. Ändert sich der Pfad, musst du das Foto neu verknüpfen. In der Tabelle steht das Fotosymbol für sichtbare Bilder und das Kettensymbol für einen Fotoverweis ohne sichtbares Bild. Für ganze Ordner gibt es den optionalen [Fotoindex](#fotoindex).
-- **Foto auswählen und vergrößern.** Die kleinen Bilder unter der Vorschau wechseln das Foto. Wenn die Bildleiste den Fokus hat, geht das auch mit ← und →. Ein Klick auf das große Vorschaubild oder ein Bild in der Galerie öffnet die Großansicht. Dort blätterst du mit ← und → durch die Fotos der Stufe. Esc oder ein Klick auf den Hintergrund schließt die Ansicht. Zum Öffnen der Stufe klicke in der Galerie auf den Namen unter dem Bild oder in der Großansicht auf „Stufe öffnen“.
-- **Dateipfad und Verknüpfung.** Unter der Vorschau stehen Dateiname und Bildnummer. Über „…“ neben dem Augensymbol siehst du den ganzen Pfad und kannst die Verknüpfung nach Bestätigung entfernen.
-- **Favoriten.** Mit dem Stern markierst du ein Foto als Favorit. Favoriten stehen in der Stufe vorn. Die Galerie zeigt Stufen mit Favoriten zuerst und verwendet jeweils den ersten sichtbaren Favoriten als Vorschaubild.
-- **Fotos ausblenden.** Über das Augensymbol blendest du ein Foto aus. Die Fotosortierung und der Excel-Export berücksichtigen nur sichtbare Bilder. Unter **Einstellungen → Fotos → Ausgeblendete Fotos anzeigen** kannst du alle Bilder auf diesem Gerät anzeigen und einzelne über „Einblenden“ wieder dauerhaft sichtbar machen. Die Sicherung enthält alle Verknüpfungen samt Markierungen. Die Originaldateien bleiben unverändert.
-- **Stufen am Fundort oder im Land anzeigen.** In den Details und auf der Karte öffnet „Stufen anzeigen“ die Sammlung am gewählten Fundort. Hat das Land weitere Stufen, kannst du sie über den Pfeil daneben aufrufen. Unter **Fundstellenkarte → Länder** siehst du die Zahl der Fundorte und Stufen je Land. Suche ein Land und klicke auf die Zeile, um alle zugehörigen Stufen in der Sammlung zu sehen.
-- **Fundstellenkarte** zeigt die Zahl der Stufen pro Punkt. Blaue Kreise stehen für die ungefähre Lage von Fundgebieten, grüne für gespeicherte Fundorte. Bei wenig Platz zeigt ein Kreis die Summe mehrerer Punkte. Ein Klick zoomt hinein und öffnet die zugehörigen Fundorte rechts.
-- In den **Einstellungen** durchsucht **Strg+F** oder **⌘F** alle Bereiche. Gib zum Beispiel „Etiketten“, „Schriftgröße“ oder „Backup“ ein. Du kannst Einstellungen direkt im Suchergebnis ändern. Mit **Esc** im Suchfeld kehrst du zum vorherigen Bereich zurück.
-- Direkt über **Einstellungen** in der Seitenleiste findest du **Fehler melden** und **Funktionswunsch**. Beide öffnen den passenden GitHub-Entwurf im Standardbrowser. Bei Fehlern trägt die App ihre Version ein. Deine Sammlung bleibt lokal. Prüfe Text und Bilder vor dem Absenden auf private Angaben, denn das GitHub-Issue ist öffentlich.
-- Unter **Einstellungen → Funktionen** kannst du Fotogalerie, Fundstellenkarte, Etiketten und die Excel-Schaltfläche in der Sammlung einzeln ein- und ausschalten. Alle vier Funktionen sind anfangs aktiv. Deine Daten und Designs bleiben erhalten. Die vollständige Excel-Ausgabe unter **Einstellungen → Daten & Sicherung** bleibt verfügbar.
-- Unter **Einstellungen → Allgemein** änderst du Farbschema, Schriftgröße und Währungsanzeige. Unter **Daten & Sicherung** kannst du deine Sammlung sichern und wiederherstellen. Die Wiederherstellung überprüft die gewählte Sicherung und legt vorher eine Sicherheitskopie neben der aktiven Datenbank an. Die Einstellung der Anzeige bleibt pro Gerät lokal. Strg bzw. ⌘ und Plus oder Minus ändern die Schriftgröße.
+**Liste und Suche.** Unter **Spalten** wählst du die sichtbaren Felder. Nummer und Art bleiben eingeblendet. Die Auswahl wird auf dem Gerät gespeichert. Klicke auf einen Spaltentitel zum Sortieren oder kombiniere die Suche mit Filtern, etwa für Epoche und Fundort. **Treffer als Excel** exportiert die gefundenen Fossilien mit allen Feldern, auch den ausgeblendeten. Prüfe vor dem Weitergeben insbesondere Provenienz, Erwerbsdaten, Werte und Fotopfade.
 
-## Etiketten für Sammlungsdosen
+**Fundstellen.** Du kannst Fundorte auf der Karte setzen, lokale Ortsvorschläge prüfen und passende Verweise auf den Mineralienatlas hinterlegen.
 
-### Stufen sammeln und Dosengrößen zuweisen
+**Etiketten.** Wähle Fossilien aus, passe das Dosenformat an und ordne die gewünschten Felder an. Der Designer kann unter anderem Epoche, Formation und Provenienz aus der Sammlung übernehmen. Für helle Etiketten gibt es den [orangefarbenen Trilobiten mit transparentem Hintergrund](docs/Trilobit.png). Prüfe vor dem Druck die Vorschau und drucke die PDF in Originalgröße.
 
-1. Markiere in der **Sammlung** die gewünschten Stufen oder grenze die Treffer ein. **Zur Etikettenliste** hängt die Auswahl in Listenreihenfolge an. Ohne Markierung werden nur eingegrenzte Treffer hinzugefügt. Wenn alle Stufen zu sehen sind, öffnet **Etiketten** die bestehende Liste. Eine Stufe kommt höchstens einmal darin vor.
-2. Auch in der Detailansicht kannst du eine Stufe hinzufügen. Beim Anlegen einer Stufe findest du unter **Etikett** die Option **Beim Speichern zur Etikettenliste hinzufügen**. Dort kannst du auch die Dosengröße und den Vorbesitz eintragen. Der Vorbesitz wird ausschließlich aus deinen Angaben übernommen.
-3. Direkt unter **Etiketten** kannst du mit **Stufen auswählen** oder **Hinzufügen** die Sammlung durchsuchen. Häkchen bleiben auch über mehrere Suchanfragen hinweg gesetzt. Bereits aufgenommene Stufen erkennst du an **Im Auftrag**. Über **In Sammlung filtern** erreichst du die weiteren Filter.
-4. Bei einer vorhandenen Liste öffnet **Etiketten** direkt den **Druckauftrag**. Suche dort nach Mineral oder Nummer. Mit der Eingabetaste springst du zum ersten Treffer. Die Suche und die Markierungen helfen beim Bearbeiten. Gedruckt wird der ganze Auftrag. Entferne einzelne Stufen mit dem Kreuz oder mehrere markierte Stufen mit dem Papierkorbsymbol. Die Sammlung bleibt dabei erhalten. Löschst du dagegen eine Stufe aus der Sammlung, verschwindet sie auch aus dem Auftrag.
-5. Klicke neben einer Stufe auf ihre Maße oder markiere mehrere Stufen und wähle **Größe**. Mit Fokus auf einer Markierung oder Stufe wählst du mit **1**, **2** und **3** die Formate **25 × 25**, **40 × 30** und **55 × 37 mm**. Ohne Markierung gilt die Taste für die fokussierte Stufe. Eigene Maße kannst du unter **Standardgröße** als Dosenformat speichern.
-6. Individuell zugewiesene Größen bleiben an der Stufe gespeichert, auch wenn sie gerade der Standardgröße entsprechen. Zurücksetzen löscht die Zuordnung. Anschließend gilt die Standardgröße des jeweiligen Druckauftrags. Unter **…** in der Kopfzeile der Liste kannst du alle Größen zurücksetzen oder die Liste leeren.
+![Etikettendesigner mit einem fiktiven Beispiel und eingeblendeter Provenienz](docs/etiketten.png)
 
-### Designs anlegen und verwalten
+## Daten und Sicherungen
 
-Öffne **Etiketten → Designs** in der Seitenleiste. **Neues Design** startet mit einer leeren Fläche. Alternativ kannst du eine der vier Vorlagen anpassen. Die Vorschauen verwenden die aktuelle Stufe deines Auftrags oder eine Beispielstufe. Mit **Verwenden** übernimmst du ein Design für den Auftrag.
+Die SQLite-Sicherung enthält Fossilien, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. **Sichere die Bilddateien separat.** Bei der Wiederherstellung legt die App zuerst eine Sicherung des bisherigen Datenbestands an. Eine Excel-Datei dient dem Austausch und enthält nur die exportierten Tabellenwerte.
 
-- **Sammlungsdose** setzt Mineral, Paragenese, Fundort und Nummer in einen Doppelrahmen. Wenn das Feld **Vorbesitz** sichtbar und sein Text leer ist, verwendet es den Eintrag der jeweiligen Stufe. Ein fester Text im Design gilt für alle Stufen. Kontrolliere ihn und die Fußzeile im Druckauftrag.
-- **Systematik** kann Formel, Kristallsystem, Strunz 9 und Lapis aus dem eingebauten Mineralienverzeichnis anzeigen. Unter **Freitext** fügt das Plus Platzhalter wie `Nr. {Nummer}` ein. Deutsche und englische Platzhalter funktionieren unabhängig von der Sprache der App.
-- **QR-Code** enthält standardmäßig die Stufennummer. Unter **Link** gibst du eine Webadresse mit `https://` oder `http://` ein. Für einen eigenen Link je Stufe setzt du mit **Nummer einfügen** den Platzhalter in die Adresse, etwa `https://beispiel.de/stufen/{Nummer}`. **Beim Scannen** zeigt die fertige Adresse einschließlich kodierter Sonderzeichen. Ohne Platzhalter ist der Link für alle Stufen gleich. Die App ruft ihn nicht auf.
-- **Logo oder Bild** fügt ein verschiebbares Bildfeld ein. Wähle im Feld **Logo** eine eigene Bilddatei oder das eingebaute Kristallsymbol. Unter **Hintergrund & Rahmen** lädst du unabhängig davon ein Hintergrundbild. **Ausfüllen** beschneidet bei Bedarf die Ränder, **Einpassen** zeigt das ganze Bild. Beide Varianten erhalten das Seitenverhältnis.
-- Für Logo und Hintergrund kannst du die **Deckkraft** unabhängig von 0 bis 100 % regeln. Transparente Bereiche bleiben erhalten. Die App bettet PNG, JPEG, WebP, GIF und SVG lokal als Standbild ein. Für Rasterbilder gelten höchstens 15 MB und 50 Megapixel, für eigenständige SVG-Dateien 1 MB.
-- Wähle ein Feld auf dem Etikett oder in der Feldliste. Die Eigenschaften zeigen die passenden Einstellungen für Schrift, Farbe, Position und Größe. Bei schmalem Fenster wechselst du zwischen **Felder** und **Eigenschaften**. Mit **Vorschau** siehst du das Druckbild ohne Hilfslinien oder Griffe.
-- Ziehe ein Feld an die gewünschte Stelle und ändere seine Größe an einer der vier Ecken. Position und Größe kannst du auch in Millimetern eingeben. Pfeiltasten verschieben um 0,1 mm, mit **Umschalt** um 1 mm. **Alt** setzt beim Ziehen das Einrasten aus. **Esc** hebt die Feldauswahl auf, **Entf** blendet das Feld aus. **Strg/⌘ + Z** macht Änderungen rückgängig, **Strg/⌘ + Y** oder **Strg/⌘ + Umschalt + Z** stellt sie wieder her. **Strg/⌘ + S** speichert das Design.
-- Über **Vergleichen** prüfst du alle drei Standardformate nebeneinander. Die Schrift passt sich dem verfügbaren Platz an. Für schmale Felder steht DejaVu Sans Condensed zur Wahl.
-- **Design speichern** legt das Design in der Sammlung ab. Der Stern bestimmt den Standard. Unter **…** kannst du eigene Designs umbenennen, duplizieren, löschen oder als JSON exportieren. **Importieren** behält gleichnamige Designs und vergibt für die Kopie einen neuen Namen. Prüfe Texte, Links und eingebettete Bilder, bevor du ein Design weitergibst.
+| System | Standardpfad der Datenbank |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\de.trilobitarium.sammlung\Trilobitarium.sqlite` |
+| macOS | `~/Library/Application Support/de.trilobitarium.sammlung/Trilobitarium.sqlite` |
+| Linux | `~/.local/share/de.trilobitarium.sammlung/Trilobitarium.sqlite` oder entsprechend unter `$XDG_DATA_HOME` |
 
-### Druckauftrag prüfen und ausgeben
+Die Sammlung liegt lokal. Für den Kartenhintergrund bezieht die App Kartenkacheln von OpenFreeMap. Die Updatesuche nutzt GitHub. Informationen zu den verwendeten Karten-, Orts- und Schriftdaten stehen in den [Dritthinweisen](app/THIRD-PARTY-NOTICES.txt).
 
-1. **Gerade Schnitte** ordnet die Etiketten in Reihen an. **Papier sparen** probiert zusätzlich gedrehte Etiketten aus. Ein Klick in die automatische Bogenvorschau wählt eine Stufe aus. Ein Doppelklick oder **Etikett** zeigt sie vergrößert. Die kleine Blattübersicht markiert, wo sie gedruckt wird. Bei schmalem Fenster wechselst du zwischen **Stufen** und **Einstellungen**.
-2. Unter **Blatt & Druck** stellst du Papierformat (DIN A3 bis A6 oder eigene Maße), Ränder, Abstände, Kopien und Schnittmarken ein. Der Abstand beträgt anfangs 3 mm. Bei 0 mm genügt ein gemeinsamer Schnitt. Die letzten gültigen Einstellungen, benannte Blattprofile und eigene Standardgrößen bleiben auf diesem Gerät gespeichert.
-3. Für **Vorgestanzter Bogen** verwendest du ein einheitliches Raster. Bei abweichenden Dosengrößen lässt sich das Rastermaß nur für diesen Bogen anwenden. Klicke auf Blatt 1 den ersten freien Platz an. Bei einem Neustart beginnt die App wieder mit Platz 1.
-4. Unter dem Bogen siehst du Hinweise zum aktuellen Blatt. **Prüfen** untersucht den gesamten Auftrag. Klicke auf einen Hinweis, um das betroffene Etikett zu öffnen. Über den Mineralnamen unter dem Etikett kannst du die Stufendaten korrigieren. Kleine Schrift, fehlende Zeichen und kleine oder fehlende QR-Codes lösen Hinweise aus. Leere Etiketten musst du vor der Ausgabe korrigieren. **PDF speichern** und **Drucken …** führen diese Prüfung automatisch durch.
-5. Auf macOS und Windows öffnet **Drucken …** den Systemdialog. Unter Linux oder wenn der Windows-Druckdialog nicht verfügbar ist, öffnet sich das PDF-Programm. Wähle das passende Papierformat und **Tatsächliche Größe** oder **100 %**. Für einen Probedruck auf Normalpapier kannst du den **50-mm-Kontrollstrich** einschalten. Miss die Strecke zwischen den beiden äußeren Querstrichen nach. Dafür muss ein ausreichend langer Blattrand mindestens 9 mm breit sein.
+### Optionaler KI-Zugriff
 
-## Kenndaten und Mineralienatlas
-
-Unter **Einstellungen → Funktionen → Nachschlagen** schaltest du die einzelnen Funktionen unabhängig voneinander ein oder aus. Die Auswahl gilt für dieses Gerät.
-
-- **Kenndaten anzeigen** ist anfangs eingeschaltet. In einer Stufe öffnest du **Kenndaten → Felder**. Wähle die gewünschten Angaben und bestätige mit **Übernehmen**. Diese Auswahl gilt für alle Stufen auf diesem Gerät. Sie ändert keine Sammlungsdaten. Über die Einstellungssuche gelangst du mit „Lapis“ oder „Kristallsystem“ zu **Felder wählen**, auch wenn gerade keine Stufe geöffnet ist.
-- **Standard** stellt die Grundansicht mit Formel, Kristallsystem, Mohs-Härte, Lapis-Systematik, Strunz 9, Dana 8 und Zusammensetzung wieder her. Du kannst unter anderem Dichte, Farbe, Glanz, IMA-Status und Gitterparameter ergänzen. **Lapis-Gruppe** kennzeichnet eine Gruppenangabe ohne bekannte laufende Mineralnummer.
-- Unter **Zusammensetzung** kannst du zwischen Massen- und Atomanteilen wechseln. Die App berechnet sie aus der hinterlegten Idealformel. Bei uneindeutiger Zusammensetzung entfällt die Berechnung.
-- Die App schlägt deutsche und englische Mineralnamen und eindeutige Synonyme offline nach. Einzelne Beschreibungen bleiben auch in der englischen Ansicht im deutschen Original. Fehlende Angaben lässt sie weg. Bei einem unbekannten oder mehrdeutigen Namen entfällt der Abschnitt. Das **Infosymbol** zeigt den zugeordneten Namen, die Wikidata-Kennung und die Quellen. Einzelne Stufen können von den Werten der Mineralart abweichen.
-- **Links zum Mineralienatlas anzeigen** ist anfangs ausgeschaltet. Bei einem einzelnen Mineralnamen öffnet **Mineralienatlas ↗** neben **Beschreibung** den entsprechenden Eintrag im Standardbrowser. Bei seltenen Schreibweisen kann der Atlas den Namen eventuell nicht zuordnen.
-
-Für einen Fundort wählst du in den Stufendetails oder auf der Fundstellenkarte **Atlas-Link hinzufügen**. Über **Mineralienatlas öffnen** gelangst du ohne Übermittlung des Fundortnamens zur Startseite. Suche dort die richtige Fundstelle, kopiere die HTTPS-Adresse aus dem Lexikon oder den Kurzlink wie `https://www.mineralienatlas.de/?l=40242` und füge ihn in den Dialog ein. Nach dem Speichern ist der Link für alle Stufen dieses Fundorts verfügbar. Über das Symbol daneben kannst du ihn ändern oder entfernen. Die Koordinaten bleiben erhalten.
-
-Erst ein Klick auf einen externen Link öffnet die Seite im Browser. Dabei wird der Mineralname oder die gespeicherte Adresse verwendet. Die App lädt keine Atlas-Inhalte im Hintergrund. Das Ausschalten blendet die Links aus und behält gespeicherte Adressen für später.
-
-## Fundorte verorten
-
-Bei fehlenden Koordinaten erkennt die App Fundgebiete, Bundesstaaten, Provinzen und Länder anhand des Fundorttexts und der Länderangabe. So erhalten 54.154 der 55.671 Stufen aus der ODS-Tabelle eine ungefähre Position in 224 Gebieten in 109 Ländern. Die blauen Gebietsmarkierungen bleiben eine Anzeigehilfe. Gespeicherte Koordinaten haben Vorrang.
-
-Die Positionen für [Länder](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) und ausgewählte [Verwaltungsgebiete](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) stammen aus Natural Earth 1:10m, Version 5.1.1. Die benötigten Daten sind in der App enthalten.
-
-### Fundorte automatisch erkennen
-
-Auf der **Fundstellenkarte** startet **Fundorte automatisch erkennen** einen lokalen Abgleich aller Fundorte ohne gespeicherte Position. Unter **Einstellungen → Funktionen → Nachschlagen** kannst du die Funktion ausblenden. Sie ist anfangs verfügbar und startet erst auf Klick.
-
-1. Wähle eine Trefferart. Die Liste zeigt zuerst die Fundorte mit den meisten Stufen. Ein Klick auf eine Zeile zeigt die vorgeschlagene Position und ihre Quelle. Über den Quellennamen öffnest du den Eintrag im Standardbrowser.
-2. Unter **Abbaustellen** fasst die App verschiedene Schreibweisen und Fundjahre am selben Kartenpunkt derselben Quelle zusammen. Wähle eine oder mehrere Gruppen aus. Klappe unter der Karte die Fundorte auf, um einzelne Einträge auszunehmen. Das oberste Häkchen erfasst alle zur aktuellen Suche passenden Einträge, auch auf weiteren Seiten.
-3. Unter **Orte und Gelände** und **Einzeln prüfen** wählst du jede Position separat aus. Bei mehreren Kandidaten kannst du die Punkte auf der Karte vergleichen. Ein Ortszentrum oder die Mitte einer Abbaufläche kann vom tatsächlichen Fundpunkt abweichen. Bei **Nur Umgebung** dient der Punkt ausschließlich zur Orientierung. Hier und bei **Ohne Treffer** kannst du die Position von Hand setzen.
-4. **Meine Auswahl** zeigt die vorgemerkten Fundorte aus allen Gruppen. Erst **Auswahl übernehmen** und die anschließende Bestätigung speichern die Koordinaten mit ihrer Quelle. Die ursprünglichen Fundortnamen und bereits vorhandene Positionen bleiben erhalten.
-
-**Letzte Übernahme rückgängig** entfernt auch nach einem Neustart die zuletzt übernommenen Positionen. Manuell geänderte Punkte bleiben bestehen. Die nächste erfolgreiche Übernahme ersetzt die vorherige Möglichkeit zum Rückgängigmachen.
-
-Das [lokale Ortsverzeichnis](app/scripts/gazetteer.md) enthält öffentliche Auszüge aus [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access), [GeoNames](https://www.geonames.org/export/) und [OpenStreetMap](https://www.openstreetmap.org/copyright). Die Auswahl ist unvollständig. Der OpenStreetMap-Auszug umfasst benannte Steinbrüche in drei Regionen Mitteleuropas. Der Namensabgleich und die Anzeige der Koordinaten funktionieren offline.
-
-### Position von Hand eintragen
-
-Wähle einen Fundort rechts in der Liste oder über einen Kreis. Klicke dann auf die Karte oder füge Breitengrad und Längengrad zusammen in **Koordinaten** ein. Die App versteht zum Beispiel `46,36; 8,19`, `46.36, 8.19` und `46°21′36″N 8°11′24″O`. Ziehe die orange Markierung zum Korrigieren. Erst **Position speichern** übernimmt die Position für alle Stufen an diesem Fundort. Über den Stift kannst du sie später bearbeiten oder entfernen.
-
-OpenFreeMap liefert beim Öffnen online die Grundkarte. Daraus kann der Anbieter den angezeigten Kartenausschnitt ableiten. Die App sendet keine Sammlungszeilen, Fotos oder Ortsnamen an einen Geocoding-Dienst. Die manuelle Eingabe bleibt ohne Netz verfügbar.
-
-## KI-Assistenten
-
-Ein KI-Assistent wie Claude kann deine Sammlung auf Wunsch durchsuchen und Fragen dazu beantworten, etwa „Welche Fluorite aus dem Schwarzwald habe ich?“. Wenn du es erlaubst, kann er auch neue Stufen und Änderungen vorschlagen, Etiketten gestalten und Druckbögen vorbereiten. Die App bringt dafür einen lokalen Server für das [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) mit.
-
-1. Wähle unter **Einstellungen → Experimente → KI-Assistenten** den **Zugriff auf die Sammlung**. Er ist anfangs ausgeschaltet.
-   - **Nur lesen:** Der Assistent beantwortet Fragen und zeigt dir Vorschauen von Fotos und Etiketten.
-   - **Lesen und vorschlagen:** Er kann zusätzlich neue Stufen, Änderungen, Etikettendesigns und Druckaufträge vorschlagen.
-2. Verbinde den Assistenten.
-   - **Claude Desktop:** Klicke auf **Eintrag kopieren**. Öffne in Claude **Einstellungen → Entwickler → Konfiguration bearbeiten**, füge den Eintrag in die Datei ein und starte Claude neu. Enthält die Datei schon `mcpServers`, ergänze darin nur `crystal-journey`.
-   - **Claude Code:** Klicke auf **Befehl kopieren** und führe ihn einmal im Terminal aus.
-   - **Andere Programme** mit MCP-Unterstützung brauchen denselben Programmpfad und das Argument `--mcp`.
-3. Stelle dem Assistenten eine Frage zu deiner Sammlung. Crystal journey muss dafür nicht geöffnet sein.
-
-**Vorschläge.** Neue Stufen und Änderungen des Assistenten erscheinen in der Seitenleiste unter **KI-Vorschläge**, jeweils mit dem bisherigen und dem neuen Wert. In die Sammlung kommt nur, was du übernimmst. Ist die Nummer schon vergeben oder wurde die Stufe inzwischen geändert, bestätigst du den Vorschlag einzeln. Erwerb und Wert einer vorhandenen Stufe kann der Assistent nur ändern, wenn du sie einbezogen hast. Er kann nichts löschen, keine Fotos hinzufügen und weder die Etikettenliste noch Dosengrößen ändern. Übernommene Änderungen lassen sich nicht automatisch rückgängig machen. Sichere deine Sammlung deshalb, bevor du viele auf einmal übernimmst.
-
-**Etiketten.** Du kannst zum Beispiel sagen „Entwirf ein Etikett im Stil Kabinett mit dunkelgrünem Rahmen. Zeig es mir mit meiner Stufe A1. Plane anschließend für jede Stufe auf meiner Etikettenliste zwei Exemplare auf DIN A4.“
-
-- `prepare_design` legt einen Entwurf unter **KI-Vorschläge → Etiketten** ab. Mit **Design speichern** übernimmst du ihn als neues, bearbeitbares Design. Gleichnamige Designs und dein Standard bleiben erhalten.
-- `show_design` zeigt eine PNG-Vorschau mit einer Beispielstufe oder einer Stufe aus deiner Sammlung. Für die vier eingebauten Vorlagen genügt **Nur lesen**. Eigene gespeicherte Designs, Bilder und Links aus der Designbibliothek bleiben privat.
-- `layout_print` plant einen separaten Druckauftrag für bis zu 100 Stufen. Die Auswahl oder die aktuelle Etikettenliste bestimmt die Reihenfolge. Individuelle Dosengrößen haben Vorrang. Unter **KI-Vorschläge → Etiketten** kannst du den Bogen und einzelne Etiketten prüfen, ein PDF speichern oder selbst drucken. Der Auftrag bleibt dort, bis du ihn entfernst. Deine Etikettenliste bleibt unverändert.
-
-Solange der Entwurf unter **KI-Vorschläge** liegt, kann der Assistent seine `design_id` für Vorschauen und Druckaufträge verwenden. Wenn du den Entwurf speicherst oder verwirfst, behalten vorbereitete Druckaufträge ihre eigene Kopie. Die Sammelaktion zum Übernehmen überspringt Etikettendesigns und Druckaufträge.
-
-**Datenschutz.** Was der Assistent abfragt, geht an seinen Anbieter, bei Claude an Anthropic. Er kann Nummer, Mineral, Paragenese, Ausprägung, Fundort samt Koordinaten und Atlas-Link, die Dosengröße, die Etikettenliste, Etikettenvorschauen, die Dateinamen der Fotos und Fotovorschauen mit höchstens 480 Pixeln lesen. Erwerbsart, Quelle, Vorbesitz für Etiketten, Jahr, Preis und Wert erhält er erst mit **Erwerb und Wert einbeziehen**. Ausgeblendete Fotos, Dateipfade, der Papierkorb und die Originalzeilen des Imports bleiben immer privat. Freitexte liest er so, wie du sie eingetragen hast. Steht in der Ausprägung ein früherer Besitzer („ex. Coll. …“), erfährt er auch diesen Namen. Das Ausschalten gilt sofort. Bereits abgefragte Angaben kann die App nicht zurückholen.
-
-- Starte den Assistenten nach einem Update von Crystal journey neu, damit er die neue Version verwendet.
-- Der Eintrag enthält den Speicherort der App. Ziehe sie auf dem Mac deshalb zuerst nach „Programme“ und öffne sie dort. Wenn du die App oder das AppImage später verschiebst, kopiere den Eintrag erneut.
-- macOS kann beim ersten Foto fragen, ob der Assistent auf den Fotoordner zugreifen darf. Ohne diese Erlaubnis sieht er keine Fotos.
-- Hast du unter Linux `XDG_DATA_HOME` selbst gesetzt, ergänze die Variable im Eintrag unter `env`. Viele Programme geben sie sonst nicht weiter, und der Zugriff gilt als ausgeschaltet.
-
-Der Assistent startet dasselbe Programm mit `--mcp` und spricht über stdin und stdout mit ihm ([`mcp.rs`](app/src-tauri/src/mcp.rs)). Die Datenbank wird dabei nur lesend geöffnet. Vorschläge landen als einzelne Dateien im Ordner `KI-Eingang` neben der Datenbank, in die Sammlung schreibt sie erst die App ([`proposals.rs`](app/src-tauri/src/proposals.rs)). Die Freigaben sind leere Dateien im selben Datenordner: `KI-Zugriff.erlaubt`, `KI-Vorschlag.erlaubt` und `KI-Erwerb.erlaubt`. Freigaben und offene Vorschläge gehören nicht zur Sicherung.
-
-## Lokale Daten
-
-| System | Datenbank |
-|---|---|
-| macOS | `~/Library/Application Support/de.mineraldb.sammlung/Mineralien.sqlite` |
-| Windows | `%LOCALAPPDATA%\de.mineraldb.sammlung\Mineralien.sqlite` |
-| Linux | `~/.local/share/de.mineraldb.sammlung/Mineralien.sqlite` bzw. `$XDG_DATA_HOME/de.mineraldb.sammlung/Mineralien.sqlite` |
-
-SQLite mit FTS5, getrennten Fundorten und Fotoverweisen. Jede Stufe hat eine eigene ID. Der Import ermittelt das Land anhand des letzten Ortsbestandteils und der [Zuordnungstabelle](app/src-tauri/src/countries.json). Erwerbsart, Quelle und Jahr sind Näherungen aus den Altspalten. Unklare Freitexte bleiben im Originaldatensatz erhalten. Die Werte werden in ganzen Pfennigen bzw. Cent gespeichert.
-
-**Datenbankversion 7.** SQLite-Sicherungen enthalten auch Etikettenliste, Dosengrößen, Vorbesitz und eigene Designs mit Logos und Standardauswahl. Die App übernimmt bisher auf diesem Gerät gespeicherte Designs beim ersten Start. Nicht lesbare Einträge bleiben erhalten und können unter **Designs** als Originaldaten gesichert werden. Die Geräteinstellungen für Papier und Druck sind von der Datenbanksicherung ausgenommen.
-
-Die App aktualisiert ältere Datenbanken und Sicherungen der Versionen 1 bis 6 beim Öffnen. Bei einer Wiederherstellung ersetzt die Sicherung auch die Etikettendaten. Ältere Sicherungen enthalten diese noch nicht. Die bisherige Sammlung wird vorher automatisch gesichert. **Ältere App-Versionen können Version 7 nicht öffnen.** Wenn du zurückwechseln möchtest, erstelle vor dem ersten Start eine Sicherung mit der alten Version.
-
-## Fotoindex
-
-Der Fotoindex ist optional. Wähle unter **Einstellungen → Fotos** einen Fotoordner und starte **Fotos zuordnen**. Die App durchsucht den Ordner samt Unterordnern nach JPG, PNG und WebP. Für jede Datei prüft sie die folgenden Regeln der Reihe nach.
-
-1. Steht der Dateiname im alten Fotoverweis einer Stufe, gehört das Foto zu dieser Stufe. Der alte Verweis gilt auch dann, wenn der Dateiname mit einer anderen Nummer beginnt. Nennen mehr als drei Stufen den Namen, ist er zu allgemein (etwa „01“) und diese Regel entfällt.
-2. Sonst zählt die Nummer am Anfang des Dateinamens. Gesucht wird die längste bekannte Nummer, auf die ein Leerzeichen oder das Ende des Namens folgt. „-1“ trifft deshalb nicht „-10“, und Nummern mit Leerzeichen bleiben ganz.
-3. Ist die Nummer mehrfach vergeben, entscheidet der Rest des Dateinamens. Er wird mit Mineral, Fundort und Paragenese der Stufen verglichen, und nur ein eindeutig bester Treffer gilt.
-
-Was danach offen bleibt, lässt sich als Excel-Liste (`.xlsx`) speichern und über „Foto hinzufügen“ von Hand verknüpfen. Die Meldung nach dem Lauf nennt, wie viele Fotos jede Regel zugeordnet hat.
-
-Der Lauf lässt sich beliebig wiederholen. Fotos, die schon mit einer Stufe verknüpft sind, fasst er nicht an, gleich ob die Verknüpfung vom Import, von Hand oder aus einem früheren Lauf stammt. Eine Korrektur von Hand bleibt deshalb erhalten. Er entfernt bei aktiven Stufen alle Verknüpfungen, deren Datei es nicht mehr gibt, auch von Hand angelegte. Verknüpfungen im Papierkorb bleiben bis zur endgültigen Löschung reserviert. Ist der Fotoordner nicht erreichbar oder enthält er keine Fotos, ändert der Lauf nichts. Verknüpfungen auf ein nicht angeschlossenes Laufwerk bleiben unter Windows erhalten. Eine von Hand entfernte Verknüpfung kehrt beim nächsten Lauf nur zurück, wenn das Foto danach mit keiner Stufe mehr verknüpft ist.
+Unter **Einstellungen → Experimente** lässt sich ein MCP-Zugang für externe Assistenten aktivieren. Der Anbieter erhält die abgefragten Daten. **Erwerb und Wert einbeziehen** schaltet auch die Provenienz frei. Der Assistent öffnet die Datenbank lesend. Bei freigegebenen Vorschlägen entscheidest du in Trilobitarium, welche Änderungen übernommen werden. Freigaben und offene Vorschläge liegen außerhalb der Sicherung.
 
 ## Entwicklung
 
-Benötigt werden Node.js ab 22.12, npm, Rust und die [nativen Voraussetzungen für Tauri 2](https://v2.tauri.app/start/prerequisites/). Die Oberfläche verwendet React, TypeScript, Fluent UI React v9 und MapLibre GL JS. Alle Befehle ab Projektwurzel.
+Benötigt werden Node.js 24, npm, Rust und die [Systempakete für Tauri 2](https://v2.tauri.app/start/prerequisites/). Die Oberfläche nutzt React, TypeScript, Fluent UI und MapLibre. Rust verwaltet den SQLite-Bestand, den Import und den Fotoindex.
 
 ```sh
 cd app
 npm ci
 npm run check
-npm test
-npm start
-```
-
-`npm start` öffnet die Desktop-App mit dem lokalen Vite-Server. Die Entwicklungs-App verwendet dieselbe Datenbank wie die gepackte App. Für Tests erzeugt Rust separate temporäre Datenbanken. Der Bestandstest läuft, wenn die lokale ODS-Datei vorliegt.
-
-### Mineralische Kenndaten aktualisieren
-
-Der mitgelieferte [Datenbestand](app/src/minerals.json) stammt aus [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) (CC0). Das Skript [minerals.mjs](app/scripts/minerals.mjs) fragt deutsche Namen und Synonyme, [englische Namen](app/src/mineralNames.en.json), Formeln (P274), Kristallsysteme (P556) und Härtewerte einschließlich der Bereichsgrenzen (P1088) ab. Für Calcit und Apatit verwendet es die [Referenzwerte der Mohs-Skala](https://www.nps.gov/articles/mohs-hardness-scale.htm). Die widersprüchliche Angabe „hexagonal“ bei [Talk](https://handbookofmineralogy.org/pdfs/talc.pdf) wird ausgelassen.
-
-Die [Systematik](app/scripts/classifications.md) und die [weiteren Eigenschaften und Referenzdaten](app/scripts/properties.md) ergänzen den Katalog über die Wikidata-Kennung. Die [chemische Zusammensetzung](app/scripts/composition.md) wird lokal berechnet.
-
-Für einen neuen Datenabzug im Verzeichnis `app` mit Internetzugang zuerst `node scripts/minerals.mjs` ausführen und danach die beiden Skripte für Systematik und Eigenschaften mit demselben frischen Cache-Ordner aufrufen. Abschließend `npm run test:js` ausführen und die Änderungen prüfen. Die Abfragen enthalten keine Sammlungsdaten. Build und App verwenden die mitgelieferten Dateien.
-
-### Codequalität
-
-Im Verzeichnis `app` prüft `npm run check` die Formatierung mit Oxfmt, die Regeln von Oxlint und die TypeScript-Typen. Der Befehl verändert keine Dateien. Oxlint nutzt Typinformationen und prüft unter anderem React-Hooks, Barrierefreiheit und Importzyklen. Warnungen lassen die Prüfung fehlschlagen.
-
-| Aufgabe | Prüfen | Änderungen anwenden |
-|---|---|---|
-| Formatierung | `npm run format:check` | `npm run format` |
-| Lint-Regeln | `npm run lint` | `npm run lint:fix` |
-
-Die Konfiguration steht in [`.oxfmtrc.json`](app/.oxfmtrc.json) und [`.oxlintrc.json`](app/.oxlintrc.json). Der Rust-Teil, generierte Dateien und die npm-Lockdatei bleiben von der Formatierung ausgenommen.
-
-### Build und Rust-Prüfung
-
-```sh
 npm run build
 cargo fmt --manifest-path src-tauri/Cargo.toml --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-# Auf macOS
-npm run tauri build -- --bundles app
-# Auf Windows mit Visual Studio Build Tools
-npm run tauri build -- --bundles nsis
-# Auf Linux mit WebKitGTK 4.1, patchelf und xdg-utils
-npm run tauri build -- --bundles appimage
+npm test
 ```
 
-Die Ausgabe liegt unter `app/src-tauri/target/release/bundle/`. [Prüfprotokoll](design-qa.md) und [Designentscheidungen](research/00-zusammenfassung.md).
+`npm start` startet die Entwicklungs-App. Sie verwendet denselben Datenordner wie die installierte Version. Die automatisierten Tests arbeiten mit getrennten Testdaten. Die gezeigten Bildschirmfotos enthalten erfundene Sammlungseinträge.
 
-### Pipeline, Release und Updates
+Für einen lokalen Build im Verzeichnis `app` je nach Betriebssystem `npm run tauri build -- --bundles nsis`, `npm run tauri build -- --bundles app` oder `npm run tauri build -- --bundles appimage` ausführen. Die Ausgabe liegt in `src-tauri/target/release/bundle/`.
 
-Für jedes Release in [CHANGELOG.md](CHANGELOG.md) einen Abschnitt im Format `## Version – Datum` ergänzen. Die Versionsnummer ohne `v` schreiben. Der Workflow stellt diesen Abschnitt den automatisch erstellten GitHub-Notizen voran.
-
-[`.github/workflows/app.yml`](.github/workflows/app.yml) prüft jeden Push auf `main` und jeden Pull Request, der `app/` ändert: Formatierung, Lint, Typen, Tests, `cargo fmt` und `clippy`. Gebaut wird nur beim manuellen Start (Bundles als Artefakte am Lauf) und bei einem Tag. Ein Release entsteht aus einem Tag. Vorher die Version in `app/package.json`, `app/src-tauri/Cargo.toml` und `app/src-tauri/tauri.conf.json` zusammen anheben, beide Lockdateien aktualisieren und die Änderungen committen.
-
-```sh
-tag=v$(node -p "require('./app/src-tauri/tauri.conf.json').version")
-git tag "$tag"
-git push origin "$tag"
-```
-
-Der Lauf bricht ab, wenn der Tag nicht zur Version passt. Er baut den Windows-Installer, die macOS-App und das Linux-AppImage. Unter Ubuntu 22.04 startet er das AppImage auf einem virtuellen Desktop und prüft, ob Fenster und Datenbank erscheinen. Auf allen drei Systemen stellt [`test-mcp.mjs`](app/scripts/test-mcp.mjs) dem fertigen Programm Anfragen wie ein KI-Assistent. Der Lauf signiert die Update-Pakete und hängt sie samt `latest.json` ([`updater-manifest.mjs`](app/scripts/updater-manifest.mjs)) an das Release. Ein Bindestrich im Tag (`v0.3.0-beta.1`) macht daraus eine Vorabversion. Die erreicht keine installierte App, denn die liest `releases/latest/download/latest.json` (`plugins.updater.endpoints`).
-
-Das Update übernimmt `tauri-plugin-updater` in Rust (`check_update` und `install_update` in [`main.rs`](app/src-tauri/src/main.rs)). Es prüft jedes Paket gegen `plugins.updater.pubkey`. Der private Schlüssel liegt in `~/.tauri/mineraldb.key`, das Passwort daneben in `mineraldb.key.password`, beides außerdem in den Repository-Secrets `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. **Den Schlüssel sicher aufheben: Geht er verloren, kann keine installierte App mehr aktualisiert werden.** Die Update-Pakete schaltet erst `--config src-tauri/tauri.updater.conf.json` ein, ein lokales `npm run tauri build` braucht den Schlüssel deshalb nicht.
-
-Testen lässt sich das Update nur mit zwei echten Releases: eins installieren, das nächste veröffentlichen, die installierte App starten. `npm start` spielt nichts ein.
+Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.0.0` die drei Plattformpakete. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und Fotos gehören nicht ins Repository.

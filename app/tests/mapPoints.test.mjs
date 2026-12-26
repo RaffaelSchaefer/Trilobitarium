@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import {
   displayPosition,
@@ -126,53 +125,40 @@ test("a growing cluster absorbs overlapping neighbours and splits on zoom", () =
   assert.equal(draw(100).length, 3);
 });
 
-const source = new URL(
-  "../../dataset/mineral_data_german_211119.json",
-  import.meta.url,
-);
-test(
-  "original collection retains its totals at every zoom",
-  { skip: !existsSync(source) },
-  () => {
-    const counts = new Map();
-    for (const { Fundort } of JSON.parse(readFileSync(source, "utf8"))) {
-      const name = Fundort?.trim();
-      if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-    const { points } = mapPoints(
-      [...counts].map(([name, count]) => {
-        const last = name
-          .split(",")
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .at(-1);
-        return place(name, count, null, null, countries[last]);
+test("a large synthetic collection retains its totals at every zoom", () => {
+  const places = Array.from({ length: 200 }, (_, i) =>
+    place(
+      "Fundort " + i,
+      (i % 43) + 1,
+      -65 + ((i * 29) % 130),
+      -180 + ((i * 137) % 360),
+    ),
+  );
+  places.push(place("Steinbruch, Eifel", 42, null, null, "Deutschland"));
+  const total = places.reduce((sum, p) => sum + p.count, 0);
+  const { points } = mapPoints(places);
+  assert.equal(points.length, places.length);
+  for (let z = 0; z <= 9; z += 0.1) {
+    const scale = (512 * 2 ** z) / 360;
+    const pins = layoutPins(
+      points,
+      ([lon, lat]) => ({
+        x: lon * scale,
+        y:
+          ((-Math.asinh(Math.tan((lat * Math.PI) / 180)) * 180) / Math.PI) *
+          scale,
       }),
+      z,
     );
-    assert.equal(points.length, 203);
-    assert.equal(points.find((p) => p.name === "Schwarzwald").count, 1329);
-    for (let z = 0; z <= 9; z += 0.1) {
-      const scale = (512 * 2 ** z) / 360;
-      const pins = layoutPins(
-        points,
-        ([lon, lat]) => ({
-          x: lon * scale,
-          y:
-            ((-Math.asinh(Math.tan((lat * Math.PI) / 180)) * 180) / Math.PI) *
-            scale,
-        }),
-        z,
-      );
-      assert.equal(
-        pins.reduce((sum, p) => sum + p.count, 0),
-        34332,
-      );
-      for (const [i, a] of pins.entries()) {
-        for (const b of pins.slice(i + 1)) {
-          const distance = Math.hypot(a.x - b.x, a.y - b.y);
-          assert.ok(distance >= (pinSize(a.count) + pinSize(b.count)) / 2);
-        }
+    assert.equal(
+      pins.reduce((sum, p) => sum + p.count, 0),
+      total,
+    );
+    for (const [i, a] of pins.entries()) {
+      for (const b of pins.slice(i + 1)) {
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        assert.ok(distance >= (pinSize(a.count) + pinSize(b.count)) / 2);
       }
     }
-  },
-);
+  }
+});

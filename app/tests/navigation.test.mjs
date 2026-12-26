@@ -133,13 +133,13 @@ test("optional features default to enabled and older device preferences are pres
   saved = JSON.stringify({ theme: "dark", size: 2 });
   assert.deepEqual(getPrefs(), { ...fresh, theme: "dark", size: 2 });
   saved = JSON.stringify({
-    mineralFacts: false,
-    factFields: ["lapis", "lapis", "discard"],
+    fossilFacts: false,
+    factFields: ["order", "order", "discard"],
   });
   assert.deepEqual(getPrefs(), {
     ...fresh,
-    mineralFacts: false,
-    factFields: ["lapis"],
+    fossilFacts: false,
+    factFields: ["order"],
   });
   saved = JSON.stringify({ factFields: [] });
   assert.deepEqual(getPrefs().factFields, []);
@@ -195,4 +195,17 @@ test("deleting a specimen clears its label preview without changing the map focu
   assert.equal(result.past[1].focus, null);
   assert.equal(result.past[1].print, true);
   assert.ok(selection.has(21));
+});
+
+test("custom columns keep identifiers, deduplicate choices and discard unknown keys", async () => {
+  const { allColumns, defaultColumns, readColumns } =
+    await import("../src/columns.ts");
+  const { importFields } = await import("../src/factFields.ts");
+  assert.deepEqual(readColumns(null), defaultColumns);
+  assert.deepEqual(readColumns([]), ["code", "species"]);
+  assert.deepEqual(
+    readColumns(["provenance", "bed", "bed", "unknown", "source"]),
+    ["code", "species", "bed", "provenance"],
+  );
+  assert.deepEqual(new Set(allColumns), new Set([...importFields, "country"]));
 });

@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import trilobite from "../trilobit.svg?raw";
 import { Button, Spinner } from "@fluentui/react-components";
 import {
   Add20Regular,
@@ -160,12 +161,27 @@ export function GraphicControls({
           }
         />
       )}
+      {logo && (
+        <Button
+          appearance="subtle"
+          disabled={!!loadingImage}
+          icon={<img src="/trilobitarium.svg" width={20} height={20} alt="" />}
+          onClick={() =>
+            loadImage(
+              "logo",
+              new File([trilobite], "Trilobit.svg", { type: "image/svg+xml" }),
+            )
+          }
+        >
+          {t("Trilobit in Orange", "Orange trilobite")}
+        </Button>
+      )}
       {source && logo && (
         <Button
           appearance="subtle"
           onClick={() => patch({ logo: undefined, logoOpacity: undefined })}
         >
-          {t("Kristall verwenden", "Use crystal")}
+          {t("Einfarbiger Trilobit", "Monochrome trilobite")}
         </Button>
       )}
     </div>
@@ -211,7 +227,7 @@ export function QrControls({
             patch({ qrLink: undefined });
           }}
         >
-          {t("Stufennummer", "Specimen number")}
+          {t("Sammlungsnummer", "Specimen number")}
         </button>
         <button
           type="button"
@@ -262,7 +278,7 @@ export function QrControls({
           {!link ? (
             <small>
               {t(
-                "Mit {Nummer} erhält jede Stufe ihren eigenen Link.",
+                "Mit {Nummer} erhält jedes Fossil seinen eigenen Link.",
                 "Use {Number} for a unique link per specimen.",
               )}
             </small>
@@ -272,7 +288,7 @@ export function QrControls({
             !link.includes("{") && (
               <small>
                 {t(
-                  "Dieser Link gilt für alle Stufen.",
+                  "Dieser Link gilt für alle Fossilien.",
                   "All specimens will use this link.",
                 )}
               </small>

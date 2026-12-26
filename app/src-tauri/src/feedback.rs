@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use serde::Deserialize;
 use tauri::Url;
 
-const NEW_ISSUE: &str = "https://github.com/RaffaelSchaefer/mineralDB/issues/new";
+const NEW_ISSUE: &str = "https://github.com/RaffaelSchaefer/Trilobitarium/issues/new";
 const FAILED: &str = "GitHub konnte nicht im Standardbrowser geöffnet werden.";
 
 #[derive(Clone, Copy, Deserialize)]
@@ -43,7 +43,7 @@ fn issue_url(kind: Kind, lang: Language, use_template: bool) -> Result<Url> {
     };
     let mut text = body(markdown)?;
     if matches!(kind, Kind::Bug) {
-        text.push_str(concat!("\n\nCrystal journey ", env!("CARGO_PKG_VERSION")));
+        text.push_str(concat!("\n\nTrilobitarium ", env!("CARGO_PKG_VERSION")));
     }
     let mut url = Url::parse(NEW_ISSUE)?;
     if use_template {
@@ -115,7 +115,7 @@ mod tests {
                 assert!(text.contains(prompt));
                 assert!(!text.contains("labels:") && !text.contains("{{VERSION}}"));
                 assert_eq!(
-                    text.ends_with(concat!("Crystal journey ", env!("CARGO_PKG_VERSION"))),
+                    text.ends_with(concat!("Trilobitarium ", env!("CARGO_PKG_VERSION"))),
                     matches!(kind, Kind::Bug)
                 );
             }

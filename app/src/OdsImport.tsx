@@ -16,6 +16,7 @@ import {
   Folder24Regular,
 } from "@fluentui/react-icons";
 import { number, rawRequest, useQuery } from "./api";
+import { fossilFields } from "./factFields";
 import "./onboarding.css";
 
 type Table = { name: string; specimens: number; links: number };
@@ -29,7 +30,7 @@ type Imported = PhotoStats & {
 };
 
 function specimens(n: number) {
-  return `${number(n)} ${n === 1 ? t("Stufe", "specimen") : t("Stufen", "specimens")}`;
+  return `${number(n)} ${n === 1 ? t("Fossil", "specimen") : t("Fossilien", "specimens")}`;
 }
 
 function skipped({ missing, unsupported }: PhotoStats) {
@@ -115,29 +116,15 @@ function summary(result: Imported, linkPhotos: boolean) {
 }
 
 // Exakte Kopfzeile aus import.rs, auch in der englischen Oberfläche.
-const columns = [
-  "A Code",
-  "Name",
-  "Paragenese",
-  "Fundort",
-  "Ausbildung",
-  "Funddatum",
-  "Kaufdatum",
-  "Tauschdat.",
-  "Kauf-Tauschpreis",
-  "Wert DM",
-  "",
-  "Fotolink auf Datenbank",
-  "Zweiter Fotolink auf Datenbank",
-];
+const columns = Object.values(fossilFields).map(([header]) => header);
 
 function FormatGuide() {
   return (
     <div className="odsGuide">
       <p>
         {t(
-          "Der Import ist für ODS-Dateien im ursprünglichen Sammlungsformat gedacht. Das erste Tabellenblatt braucht 13 Spalten in fester Reihenfolge.",
-          "This import is for ODS files in the original collection format. The first worksheet needs 13 columns in a specific order.",
+          "Wähle die ODS-Tabelle deiner Fossiliensammlung. Trilobitarium prüft die Spalten und zeigt dir vor dem Import, wie viele Fossilien und Fotoverweise es gefunden hat.",
+          "Choose the ODS spreadsheet of your fossil collection. Trilobitarium checks its columns and shows the number of specimens and photo references before importing.",
         )}
       </p>
       <table
@@ -163,19 +150,19 @@ function FormatGuide() {
             ))}
           </tr>
           <tr>
-            <td>M-2043</td>
-            <td>Fluorit</td>
-            <td>Baryt</td>
-            <td>Grube Clara</td>
+            <td>TR-42</td>
+            <td>TR-42.jpg</td>
+            <td>Phacopida</td>
+            <td>Phacopina</td>
           </tr>
         </tbody>
       </table>
       <details>
-        <summary>{t("Alle 13 Spalten im Überblick", "All 13 columns")}</summary>
+        <summary>{t("Alle 16 Spalten im Überblick", "All 16 columns")}</summary>
         <p>
           {t(
-            "Übernimm diese Überschriften in der ersten Zeile genau so. Spalte K bleibt leer.",
-            "Use these exact German headings in the first row. Leave column K empty.",
+            "Das erste ausgefüllte Tabellenblatt benötigt diese Überschriften in der ersten Zeile. Die Spalte P darf auch ohne Überschrift sein oder fehlen.",
+            "Use these German headings in the first row of the first non-empty worksheet. Column P may be unlabelled or omitted.",
           )}
         </p>
         <ol type="A">
@@ -267,7 +254,7 @@ export default function OdsImport({ savedFolder, finish }: Props) {
     setError("");
     try {
       if (cancel) {
-        await rawRequest("dismissImport");
+        await rawRequest("cancelImport");
         finish();
       } else {
         const result = await rawRequest<Imported>("import", {
@@ -388,8 +375,8 @@ export default function OdsImport({ savedFolder, finish }: Props) {
                   <div className="odsRelocate">
                     <p>
                       {t(
-                        "Wähle den neuen Speicherort von „Fotodatenbank“. Die Unterordner müssen noch dieselbe Struktur haben.",
-                        "Choose the new location of “Fotodatenbank”. Its subfolder structure must be unchanged.",
+                        "Wähle „Fotodatenbank“ oder den gleichnamigen Unterordner deiner Sammlung am neuen Speicherort. Bei einer anderen Ordnerstruktur nutze den Fotoindex.",
+                        "Choose the new location of “Fotodatenbank” or the collection subfolder with its original name. If the folder structure changed, use the photo index.",
                       )}
                     </p>
                     {folderPicker}
@@ -446,10 +433,10 @@ export default function OdsImport({ savedFolder, finish }: Props) {
               />
               <p id="ods-index-hint">
                 {t(
-                  "Der Fotoindex eignet sich für Dateinamen, die mit der Stufennummer beginnen. Für die Stufe M-2043 passt zum Beispiel",
-                  "The photo index works best when file names start with the specimen number. For example, a photo of specimen M-2043 could be named",
+                  "Der Fotoindex prüft zuerst die Fotolinks. Weitere Bilder erkennt er an der Nummer am Dateianfang, zum Beispiel",
+                  "The index checks photo links first. It also recognises files that start with the specimen number, such as",
                 )}{" "}
-                <strong>M-2043 Fluorit.jpg</strong>.
+                <strong>TR-42 Elrathia.jpg</strong>.
               </p>
               {indexPhotos && (
                 <>

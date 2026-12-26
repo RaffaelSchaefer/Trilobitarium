@@ -1,17 +1,17 @@
 use anyhow::Result;
 use calamine::{open_workbook, Reader, Xlsx};
-use crystal_journey::{catalog::*, files, index, suggestions, trash, Request, Store};
 use rusqlite::Connection;
 use serde_json::json;
 use std::fs;
 use tempfile::tempdir;
+use trilobitarium::{catalog::*, files, index, suggestions, trash, Request, Store};
 
 fn sample(code: &str) -> Fields {
     Fields {
         code: code.into(),
-        mineral: "Amethyst".into(),
+        species: "Amethyst".into(),
         place: "Artigas, Uruguay".into(),
-        form: "Kristall".into(),
+        notes: "Kristall".into(),
         source: "Sammlerbörse".into(),
         currency: "EUR".into(),
         ..Fields::default()
@@ -21,7 +21,7 @@ fn sample(code: &str) -> Fields {
 #[test]
 fn trash_is_hidden_and_recovery_is_lossless() -> Result<()> {
     let dir = tempdir()?;
-    let path = dir.path().join("Mineralien.sqlite");
+    let path = dir.path().join("Trilobitarium.sqlite");
     let file = dir.path().join("A1.jpg");
     fs::write(&file, b"photo")?;
     let mut db = open(&path)?;
@@ -55,7 +55,7 @@ fn trash_is_hidden_and_recovery_is_lossless() -> Result<()> {
     }
     assert_eq!(m["trashed"], 1);
     assert_eq!(m["places"], json!([]));
-    assert_eq!(m["minerals"], json!([]));
+    assert_eq!(m["species"], json!([]));
     let search = || Filter {
         q: "amethyst".into(),
         photos: true,
@@ -67,7 +67,7 @@ fn trash_is_hidden_and_recovery_is_lossless() -> Result<()> {
     assert!(detail(&db, id).is_err());
     assert!(save(&mut db, Some(id), sample("A2"), false, &[]).is_err());
     assert!(duplicate(&db, "A1", None)?.is_none());
-    assert!(filter_values(&db, FilterField::Form, "")?.is_empty());
+    assert!(filter_values(&db, FilterField::Notes, "")?.is_empty());
     assert!(
         suggestions::suggestions(&db, suggestions::Field::Source, None, Default::default())?
             .is_empty()
@@ -75,7 +75,7 @@ fn trash_is_hidden_and_recovery_is_lossless() -> Result<()> {
     let path = dir.path().join("export.xlsx");
     files::export(&db, &path, &[id])?;
     let mut book: Xlsx<_> = open_workbook(path)?;
-    assert_eq!(book.worksheet_range("Mineralien")?.height(), 1);
+    assert_eq!(book.worksheet_range("Fossilien")?.height(), 1);
     let backup = dir.path().join("backup.sqlite");
     files::backup(&db, &backup)?;
     trash::recover(&db, id)?;

@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-  type SyntheticEvent,
-} from "react";
+import { useMemo, useState, type SyntheticEvent } from "react";
 import {
   Button,
   Field,
@@ -43,9 +36,17 @@ import {
   type Prefs,
 } from "./api";
 import { Acquisition, Confirm, Crumb, Facts } from "./shared";
-import { language, t } from "./i18n.ts";
-import { AtlasLink, PlaceAtlas } from "./Atlas";
-import { mineralAtlasUrl } from "./minerals";
+import { t } from "./i18n.ts";
+import { PlaceAtlas } from "./Atlas";
+import {
+  emptyFossil,
+  fossilFields,
+  fieldGroups,
+  fieldLabel,
+  importFields,
+} from "./factFields";
+import FactFieldPicker from "./FactFieldPicker";
+import type { SuggestionField } from "./suggestions";
 import {
   labelInput,
   labelValue,
@@ -69,28 +70,11 @@ import type { Country } from "./countries";
 import "./reference.css";
 import "./firstSpecimen.css";
 
-const MineralFacts = lazy(() => import("./MineralFacts"));
-
-// Die Werte und unbekannte Spalten aus der Originaldatei unverändert anzeigen.
-const importLabels = new Map([
-  ["A_Code", "A-code"],
-  ["Fundort", "Locality"],
-  ["Ausbildung", "Habit"],
-  ["Paragenese", "Associated minerals"],
-  ["Funddatum", "Date found"],
-  ["Kaufdatum", "Purchase date"],
-  ["Tauschdatum", "Trade date"],
-  ["Kauf_Tauschpreis", "Purchase or trade price"],
-  ["Wert_DM", "Value in DM"],
-  ["Fotolink1", "Photo link 1"],
-  ["Fotolink2", "Photo link 2"],
-]);
 function originalFields(original: Record<string, string>) {
-  if (language() === "de") return original;
   return Object.fromEntries(
-    Object.entries(original).map(([key, value]) => [
-      importLabels.get(key) ?? key,
-      value,
+    importFields.map((field) => [
+      fieldLabel(field),
+      original[fossilFields[field][0]],
     ]),
   );
 }
@@ -137,14 +121,14 @@ export function Specimen({
 }: DetailProps) {
   const [deleting, setDeleting] = useState(false);
   const { fields: f, original } = data;
-  const title = f.mineral || t("Ohne Namen", "Unnamed");
-  const identifier = title + (f.code ? ` (${f.code})` : "");
+  const title =
+    f.species || f.code || t("Ohne Artangabe", "Species unspecified");
+  const identifier = title + (f.code && f.species ? ` (${f.code})` : "");
   const highlights = useMemo(
     () => createHighlights(conditions(search)),
     [search],
   );
-  const mineral = highlights.field("mineral", f.mineral) || title;
-  const atlasUrl = prefs.atlas && mineralAtlasUrl(f.mineral);
+  const species = highlights.field("species", f.species);
   const code = highlights.field("code", f.code);
   const site = highlights.field("place", f.place, data.placeId);
   const country = highlights.field("country", data.country);
@@ -168,8 +152,8 @@ export function Specimen({
             <Button
               icon={<ChevronLeft20Regular />}
               disabled={position === 0}
-              title={t("Vorherige Stufe (←)", "Previous specimen (←)")}
-              aria-label={t("Vorherige Stufe", "Previous specimen")}
+              title={t("Vorheriges Fossil (←)", "Previous specimen (←)")}
+              aria-label={t("Vorheriges Fossil", "Previous specimen")}
               aria-keyshortcuts="ArrowLeft ArrowUp"
               onClick={() => step(-1)}
             />
@@ -179,8 +163,8 @@ export function Specimen({
             <Button
               icon={<ChevronRight20Regular />}
               disabled={position === total - 1}
-              title={t("Nächste Stufe (→)", "Next specimen (→)")}
-              aria-label={t("Nächste Stufe", "Next specimen")}
+              title={t("Nächstes Fossil (→)", "Next specimen (→)")}
+              aria-label={t("Nächstes Fossil", "Next specimen")}
               aria-keyshortcuts="ArrowRight ArrowDown"
               onClick={() => step(1)}
             />
@@ -188,8 +172,8 @@ export function Specimen({
         )}
       </div>
       <div className="title">
-        <h1>{mineral}</h1>
-        {f.code && (
+        <h1>{species || code || title}</h1>
+        {f.code && f.species && (
           <Badge
             appearance="tint"
             color="informative"
@@ -240,46 +224,13 @@ export function Specimen({
         </Button>
       </div>
       <div className="columns details">
-        <SpecimenPhotos
-          data={data}
-          title={title}
-          notify={notify}
-          refresh={refresh}
-        />
         <div className="stack">
-          <article>
-            <div className="detailHeading">
-              <h2>{t("Beschreibung", "Description")}</h2>
-              {atlasUrl && (
-                <AtlasLink url={atlasUrl} subject={f.mineral} notify={notify} />
-              )}
-            </div>
-            <Facts
-              entries={{
-                Mineral: mineral,
-                [searchFieldLabel("companions")]:
-                  highlights.field("companions", f.companions) || "—",
-                [searchFieldLabel("form")]:
-                  highlights.field("form", f.form) || "—",
-                [t("Nummer", "Number")]: code,
-                [t("Dosengröße", "Box size")]:
-                  prefs.labelsEnabled &&
-                  data.label?.size &&
-                  sizeText(data.label.size),
-                [t("Vorbesitz", "Previous owner")]:
-                  prefs.labelsEnabled && data.label?.provenance,
-              }}
-            />
-          </article>
-          {prefs.mineralFacts && (
-            <Suspense fallback={null}>
-              <MineralFacts
-                name={f.mineral}
-                fields={prefs.factFields}
-                setFields={setFactFields}
-              />
-            </Suspense>
-          )}
+          <SpecimenPhotos
+            data={data}
+            title={title}
+            notify={notify}
+            refresh={refresh}
+          />
           <article>
             <div className="detailHeading">
               <h2>{searchFieldLabel("place")}</h2>
@@ -309,6 +260,72 @@ export function Specimen({
               </div>
             )}
           </article>
+          {(f.photoLink || data.photoTargets.length > 0) && (
+            <article>
+              <details>
+                <summary>{fieldLabel("photoLink")}</summary>
+                <Facts
+                  entries={{
+                    [t("Beschriftung", "Link text")]: highlights.field(
+                      "photoLink",
+                      f.photoLink,
+                    ),
+                    [t("Dateinamen", "File names")]:
+                      data.photoTargets.join("\n"),
+                  }}
+                />
+              </details>
+            </article>
+          )}
+        </div>
+        <div className="stack">
+          <article>
+            <div className="detailHeading">
+              <h2>{t("Fossil", "Specimen")}</h2>
+              {prefs.fossilFacts && (
+                <FactFieldPicker
+                  compact
+                  fields={prefs.factFields}
+                  save={setFactFields}
+                />
+              )}
+            </div>
+            <Facts
+              entries={{
+                [fieldLabel("species")]:
+                  species || t("Ohne Artangabe", "Species unspecified"),
+                [fieldLabel("code")]: code,
+                [fieldLabel("notes")]: highlights.field("notes", f.notes),
+                [fieldLabel("provenance")]: highlights.field(
+                  "provenance",
+                  f.provenance,
+                ),
+                [t("Dosengröße", "Box size")]:
+                  prefs.labelsEnabled &&
+                  data.label?.size &&
+                  sizeText(data.label.size),
+              }}
+            />
+            {prefs.fossilFacts &&
+              fieldGroups.map(([heading, keys]) => {
+                const visible = keys.filter((key) =>
+                  prefs.factFields.includes(key),
+                );
+                const entries = Object.fromEntries(
+                  visible.map((key) => [
+                    fieldLabel(key),
+                    highlights.field(key, f[key]),
+                  ]),
+                );
+                if (!Object.values(entries).some(Boolean)) return null;
+                return (
+                  <div key={heading[0]} className="fossilGroup">
+                    <h3>{t(heading[0], heading[1])}</h3>
+                    <Facts entries={entries} />
+                  </div>
+                );
+              })}
+          </article>
           {original && (
             <article>
               <details>
@@ -323,9 +340,9 @@ export function Specimen({
       </div>
       {deleting && (
         <Confirm
-          title={t("Stufe löschen?", "Delete specimen?")}
+          title={t("Fossil löschen?", "Delete specimen?")}
           text={t(
-            `Möchtest du „${identifier}“ wirklich in den Papierkorb verschieben? Nach drei Monaten wird die Stufe endgültig gelöscht. Deine Fotodateien bleiben erhalten.`,
+            `Möchtest du „${identifier}“ wirklich in den Papierkorb verschieben? Nach drei Monaten wird das Fossil endgültig gelöscht. Deine Fotodateien bleiben erhalten.`,
             `Move “${identifier}” to Trash? The specimen will be permanently deleted after three months. Your photo files will be kept.`,
           )}
           action={t("In den Papierkorb", "Move to Trash")}
@@ -347,19 +364,14 @@ function Caution({ children }: { children: string }) {
 }
 
 const empty: Fields = {
-  code: "",
-  mineral: "",
-  place: "",
-  form: "",
-  companions: "",
-  kind: "Eigenfund",
+  ...emptyFossil,
+  kind: "",
   source: "",
-  year: String(new Date().getFullYear()),
+  year: "",
   price: "",
   cents: null,
   currency: "EUR",
 };
-const firstEntry: Fields = { ...empty, kind: "", year: "" };
 
 function revealFields({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) {
   if (currentTarget.open) currentTarget.scrollIntoView({ block: "nearest" });
@@ -404,19 +416,12 @@ export function Editor({
     </details>
   );
   const first = !data && meta.count === 0;
-  const defaults = first ? firstEntry : empty;
-  const [f, set] = useState(data?.fields ?? defaults);
+  const [f, set] = useState(data?.fields ?? empty);
   const [editedPrice, setPrice] = useState<string>();
   const price = editedPrice ?? priceInput(f.cents);
   const [paths, attach] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [measured, setMeasured] = useState(f.form);
-  useEffect(() => {
-    const timer = setTimeout(() => setMeasured(f.form), 350);
-    return () => clearTimeout(timer);
-  }, [f.form]);
-  const sizeHint = measured === f.form && measurementWarning(measured);
   const changed =
     !data || data.fields.code.toLowerCase() !== f.code.trim().toLowerCase();
   const check = useQuery<string | null>(
@@ -428,7 +433,7 @@ export function Editor({
   const duplicate = check.data;
   const needsConfirmation = changed && !!duplicate;
   const checking = !!f.code.trim() && duplicate === undefined;
-  const minerals = useMemo(() => new Map(meta.minerals), [meta]);
+  const species = useMemo(() => new Map(meta.species), [meta]);
   const places = useMemo(
     () => new Map(meta.places.map((p) => [p.name, p.count])),
     [meta],
@@ -440,14 +445,14 @@ export function Editor({
   const suggest = {
     fields: f,
     first,
-    defaults: data ? undefined : defaults,
+    defaults: data ? undefined : empty,
     original: data,
   };
   const title = data
-    ? t("Stufe bearbeiten", "Edit specimen")
+    ? t("Fossil bearbeiten", "Edit specimen")
     : first
-      ? t("Deine erste Stufe", "Your first specimen")
-      : t("Neue Stufe", "New specimen");
+      ? t("Dein erstes Fossil", "Your first specimen")
+      : t("Neues Fossil", "New specimen");
   const cents = priceCents(price);
   const invalid = cents === undefined;
   const invalidYear = f.year !== "" && !/^\d{4}$/.test(f.year);
@@ -459,7 +464,7 @@ export function Editor({
   const blocked =
     saving ||
     checking ||
-    !f.mineral.trim() ||
+    (!f.species.trim() && !f.code.trim()) ||
     invalid ||
     invalidYear ||
     (labelsEnabled && !labelData);
@@ -492,27 +497,23 @@ export function Editor({
       setError(String(e));
     }
   }
-  const mineralField = (
+  const speciesField = (
     <SuggestedInput
       {...suggest}
-      field="mineral"
-      label="Mineral"
-      known={minerals}
-      change={field("mineral")}
+      field="species"
+      label={fieldLabel("species")}
+      known={species}
+      change={field("species")}
     />
   );
   const numberField = (
     <Field
-      label={
-        first
-          ? t("Nummer (optional)", "Number (optional)")
-          : t("Nummer (A-Code)", "Number (A-code)")
-      }
+      label={fieldLabel("code")}
       hint={
         duplicate ? (
           <Caution>
             {t(
-              `Bereits für „${duplicate}“ vergeben. Beide Stufen bleiben getrennt.`,
+              `Bereits für „${duplicate}“ vergeben. Beide Fossilien bleiben getrennt.`,
               `Already assigned to “${duplicate}”. Both specimens will remain separate.`,
             )}
           </Caution>
@@ -536,34 +537,91 @@ export function Editor({
       change={field("place")}
     />
   );
+  function suggested(key: Exclude<SuggestionField, "source">) {
+    return (
+      <SuggestedInput
+        key={key}
+        {...suggest}
+        label={fieldLabel(key)}
+        field={key}
+        change={field(key)}
+      />
+    );
+  }
+  const taxonomy = (
+    <>
+      <div className="fossilPair">
+        {suggested("order")}
+        {suggested("suborder")}
+      </div>
+      {suggested("family")}
+    </>
+  );
+  const stratigraphy = (
+    <>
+      <div className="fossilPair">
+        {suggested("epoch")}
+        {suggested("age")}
+        {suggested("group")}
+        {suggested("formation")}
+      </div>
+      {suggested("bed")}
+    </>
+  );
   const description = (
     <>
-      <Field
-        label={searchFieldLabel("form")}
-        hint={sizeHint ? <Caution>{sizeHint}</Caution> : undefined}
-      >
+      <div className="fossilPair">
+        {(["matrixSize", "fossilLength"] as const).map((key) => {
+          const warning = measurementWarning(f[key]);
+          return (
+            <Field
+              key={key}
+              label={fieldLabel(key)}
+              hint={warning ? <Caution>{warning}</Caution> : undefined}
+            >
+              <Input
+                placeholder={key === "matrixSize" ? "52 mm × 34 mm" : "24 mm"}
+                value={f[key]}
+                onChange={(_, d) => field(key)(d.value)}
+              />
+            </Field>
+          );
+        })}
+      </div>
+      <Field label={fieldLabel("notes")}>
         <Textarea
           resize="vertical"
-          rows={2}
+          rows={3}
           placeholder={t(
-            "z. B. Zwilling, 51 mm × 22 mm",
-            "e.g. twinned crystal, 51 mm × 22 mm",
+            "z. B. eingerollt, beide Augen erhalten",
+            "e.g. enrolled, both eyes preserved",
           )}
-          value={f.form}
-          onChange={(_, d) => field("form")(d.value)}
+          value={f.notes}
+          onChange={(_, d) => field("notes")(d.value)}
         />
       </Field>
-      <SuggestedInput
-        {...suggest}
-        label={searchFieldLabel("companions")}
-        field="companions"
-        change={field("companions")}
-      />
+      {suggested("provenance")}
     </>
+  );
+  const photoLink = (
+    <Field
+      label={fieldLabel("photoLink")}
+      hint={t(
+        "Der Fotoindex sucht nach diesen Dateinamen im gewählten Ordner.",
+        "The photo index looks for these file names in your selected folder.",
+      )}
+    >
+      <Textarea
+        resize="vertical"
+        rows={2}
+        value={f.photoLink}
+        onChange={(_, d) => field("photoLink")(d.value)}
+      />
+    </Field>
   );
   const acquisition = (
     <>
-      <Field label={t("Art", "Type")}>
+      <Field label={t("Erwerbsart", "Acquisition type")}>
         <RadioGroup
           layout="horizontal"
           value={f.kind}
@@ -695,7 +753,11 @@ export function Editor({
     <section className={first ? "sheet firstSpecimen" : "sheet"}>
       {!first && (
         <Crumb
-          parent={data ? data.fields.mineral : t("Sammlung", "Collection")}
+          parent={
+            data
+              ? data.fields.species || data.fields.code
+              : t("Sammlung", "Collection")
+          }
           title={title}
           back={back}
         />
@@ -709,7 +771,7 @@ export function Editor({
       >
         {first ? (
           <div className="firstFields form">
-            {mineralField}
+            {speciesField}
             <div className="firstLocation">
               {numberField}
               {placeField}
@@ -730,11 +792,26 @@ export function Editor({
               <details onToggle={revealFields}>
                 <summary>
                   {t(
-                    "Ausprägung und Paragenese",
-                    "Habit and associated minerals",
+                    "Systematik und Stratigraphie",
+                    "Taxonomy and stratigraphy",
                   )}
                 </summary>
-                <div className="form">{description}</div>
+                <div className="form">
+                  {taxonomy}
+                  {stratigraphy}
+                </div>
+              </details>
+              <details onToggle={revealFields}>
+                <summary>
+                  {t(
+                    "Maße, Besonderheiten und Provenienz",
+                    "Measurements, notes and provenance",
+                  )}
+                </summary>
+                <div className="form">
+                  {description}
+                  {photoLink}
+                </div>
               </details>
               <details onToggle={revealFields}>
                 <summary>
@@ -753,30 +830,41 @@ export function Editor({
             </div>
           </div>
         ) : (
-          <div className="columns">
-            <article className="form">
-              <h2>{t("Stufe", "Specimen")}</h2>
-              {numberField}
-              {mineralField}
-              {placeField}
-              {description}
-              {labelFields}
-            </article>
+          <div className="columns fossilEditor">
             <div className="stack">
               <article className="form">
-                <h2>{t("Erwerb", "Acquisition")}</h2>
-                {acquisition}
+                <h2>{t("Fossil und Systematik", "Specimen and taxonomy")}</h2>
+                {numberField}
+                {speciesField}
+                {taxonomy}
               </article>
-              <article>
+              <article className="form">
+                <h2>{t("Beschreibung", "Description")}</h2>
+                {description}
+              </article>
+            </div>
+            <div className="stack">
+              <article className="form">
+                <h2>
+                  {t("Fundort und Stratigraphie", "Locality and stratigraphy")}
+                </h2>
+                {placeField}
+                {stratigraphy}
+              </article>
+              <article className="form">
                 <h2>{t("Fotos", "Photos")}</h2>
-                <p>
-                  {t(
-                    "Die Originale bleiben im bisherigen Ordner.",
-                    "The original files stay in their current folder.",
-                  )}
-                </p>
+                {photoLink}
                 {addPhotos}
                 {photoFiles}
+              </article>
+              <article className="form">
+                <details onToggle={revealFields}>
+                  <summary>
+                    {t("Erwerb und Wert", "Acquisition and value")}
+                  </summary>
+                  <div className="form">{acquisition}</div>
+                </details>
+                {labelFields}
               </article>
             </div>
           </div>

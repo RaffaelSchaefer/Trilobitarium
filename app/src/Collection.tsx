@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type RefObject,
+  type CSSProperties,
 } from "react";
 import {
   Button,
@@ -52,6 +53,8 @@ import {
   searchFieldLabel,
   type Search,
 } from "./search";
+import { allColumns, columnWidths, type Column } from "./columns";
+import { ColumnPicker } from "./ColumnPicker";
 import { SearchControls } from "./SearchControls";
 import { createHighlights } from "./Highlight";
 
@@ -62,7 +65,7 @@ function sortLabel(label: string) {
 }
 
 function specimenLabel(count: number) {
-  return count === 1 ? t("Stufe", "specimen") : t("Stufen", "specimens");
+  return count === 1 ? t("Fossil", "specimen") : t("Fossilien", "specimens");
 }
 
 export function useResults(
@@ -95,7 +98,8 @@ type Props = {
   selection?: ReadonlySet<number>;
   setSelection: (selection: ReadonlySet<number>) => void;
   labels: () => void;
-  features: Features;
+  features: Features & { columns: Column[] };
+  setColumns: (columns: Column[]) => void;
   anchor?: number;
   meta: Meta;
   filter: Filter;
@@ -117,6 +121,7 @@ export default function Collection({
   setSelection,
   labels,
   features,
+  setColumns,
   anchor,
   filter: f,
   change,
@@ -158,7 +163,7 @@ export default function Collection({
     else update(next);
   }
   const reset = () => update({ ...initial, photos: f.photos });
-  const height = f.photos ? 260 : [40, 45, 52][size];
+  const height = f.photos ? 260 : [48, 54, 62][size];
   useLayoutEffect(() => {
     const el = list.current;
     if (!el || !ids?.length) return;
@@ -202,21 +207,21 @@ export default function Collection({
       <section className="collection emptyCollection">
         <h1>{t("Sammlung", "Collection")}</h1>
         <div className="empty">
-          <img width="80" height="80" src="/crystal-journey.svg" alt="" />
+          <img width="80" height="80" src="/trilobitarium.svg" alt="" />
           <h2>
             {meta.trashed
               ? t("Deine Sammlung ist leer", "Your collection is empty")
-              : t("Deine erste Stufe", "Your first specimen")}
+              : t("Dein erstes Fossil", "Your first specimen")}
           </h2>
           <p>
             {meta.trashed
               ? t(
-                  "Du kannst gelöschte Stufen aus dem Papierkorb zurückholen oder eine neue Stufe anlegen.",
+                  "Du kannst gelöschte Fossilien aus dem Papierkorb zurückholen oder ein neues Fossil anlegen.",
                   "Restore specimens from Trash or add a new specimen.",
                 )
               : t(
-                  "Starte mit einem Mineralnamen. Fundort und Fotos kannst du direkt beim Anlegen oder später hinzufügen.",
-                  "Start with a mineral name. You can add the locality and photos now or come back to them later.",
+                  "Starte mit einer Art oder Nummer. Fundort und Fotos kannst du direkt beim Anlegen oder später hinzufügen.",
+                  "Start with a species or specimen number. You can add the locality and photos now or come back to them later.",
                 )}
           </p>
           <div className="tools">
@@ -226,7 +231,7 @@ export default function Collection({
               icon={<Add20Regular />}
               onClick={add}
             >
-              {t("Neue Stufe", "New specimen")}
+              {t("Neues Fossil", "New specimen")}
             </Button>
             {meta.trashed ? (
               <Button icon={<Delete20Regular />} onClick={showTrash}>
@@ -243,30 +248,36 @@ export default function Collection({
     );
   const sortBy = (key: string) =>
     update({ sort: key, desc: f.sort === key ? !f.desc : key === "photo" });
-  const columns = [
-    ["code", t("Nummer", "Number"), t("Ohne Nummer", "No number")],
-    ["mineral", searchFieldLabel("mineral"), t("Ohne Namen", "Unnamed")],
-    ["companions", searchFieldLabel("companions")],
-    ["form", searchFieldLabel("form")],
-    ["place", searchFieldLabel("place")],
-    ["country", searchFieldLabel("country")],
-  ] as const;
+  const { columns } = features;
+  const fallback: Partial<Record<Column, string>> = {
+    code: t("Ohne Nummer", "No number"),
+    species: t("Ohne Artangabe", "Species unspecified"),
+  };
+  const tableLayout = {
+    "--columns-size": columns.reduce(
+      (width, key) => width + columnWidths[key],
+      0,
+    ),
+    "--field-layout": columns
+      .map((key) => "minmax(0," + columnWidths[key] + "fr)")
+      .join(" "),
+  } as CSSProperties;
   const hidden = [
+    ...allColumns
+      .filter((key) => !columns.includes(key))
+      .map((key) => [key, searchFieldLabel(key)]),
     ["kind", t("Erwerb", "Acquisition")],
     ["value", t("Wert", "Value")],
   ];
-  const moreSort = t(
-    "Nach Erwerb oder Wert sortieren",
-    "Sort by acquisition or value",
-  );
+  const moreSort = t("Weitere Sortierungen", "More sorting options");
   const photoSortLabel =
     f.sort === "photo" && f.desc
       ? t(
-          "Stufen ohne Foto zuerst anzeigen",
+          "Fossilien ohne Foto zuerst anzeigen",
           "Show specimens without photos first",
         )
       : t(
-          "Stufen mit Foto zuerst anzeigen",
+          "Fossilien mit Foto zuerst anzeigen",
           "Show specimens with photos first",
         );
   const arrow = f.desc ? <ArrowDown16Regular /> : <ArrowUp16Regular />;
@@ -308,7 +319,7 @@ export default function Collection({
         <PhotoViewer
           photos={viewer.data.photos}
           initialId={zoom.photo!}
-          title={zoom.mineral || zoom.code || t("Ohne Namen", "Unnamed")}
+          title={zoom.species || zoom.code || t("Ohne Namen", "Unnamed")}
           open={() => open(zoom.id)}
           close={() => setZoom(undefined)}
         />
@@ -324,7 +335,7 @@ export default function Collection({
               icon={<Add20Regular />}
               onClick={add}
             >
-              {t("Neue Stufe", "New specimen")}
+              {t("Neues Fossil", "New specimen")}
             </Button>
             {features.excelEnabled && (
               <Button
@@ -369,7 +380,7 @@ export default function Collection({
                           "Add results to the label list and print",
                         )
                       : t(
-                          "Druckauftrag öffnen. Zum Hinzufügen Stufen markieren oder Treffer eingrenzen.",
+                          "Druckauftrag öffnen. Zum Hinzufügen Fossilien markieren oder Treffer eingrenzen.",
                           "Open the print job. Select specimens or narrow down the results to add labels.",
                         )
                 }
@@ -380,6 +391,7 @@ export default function Collection({
                   : t("Etiketten", "Labels")}
               </Button>
             )}
+            <ColumnPicker columns={columns} change={setColumns} />
           </div>
         )}
         {count}
@@ -401,11 +413,11 @@ export default function Collection({
                     {number(meta.refs)}{" "}
                     {meta.refs === 1
                       ? t(
-                          "Stufe hat einen Fotoverweis aus der Tabelle.",
+                          "Fossil hat einen Fotoverweis aus der Tabelle.",
                           "specimen has a photo reference from the spreadsheet.",
                         )
                       : t(
-                          "Stufen haben Fotoverweise aus der Tabelle.",
+                          "Fossilien haben Fotoverweise aus der Tabelle.",
                           "specimens have photo references from the spreadsheet.",
                         )}
                     <br />
@@ -413,11 +425,11 @@ export default function Collection({
                 )}
                 {!meta.count
                   ? t(
-                      "Lege in der Sammlung eine Stufe an und füge ihr ein Foto hinzu.",
+                      "Lege in der Sammlung ein Fossil an und füge ihm ein Foto hinzu.",
                       "Add your first specimen in Collection and attach a photo.",
                     )
                   : t(
-                      "Öffne eine Stufe und wähle „Foto hinzufügen“. Du kannst jedes Foto direkt auswählen, egal wie die Datei heißt.",
+                      "Öffne ein Fossil und wähle „Foto hinzufügen“. Du kannst jedes Foto direkt auswählen, egal wie die Datei heißt.",
                       "Open a specimen and choose “Add photo”. You can select any photo, whatever its file name.",
                     )}
               </p>
@@ -448,6 +460,7 @@ export default function Collection({
                 ? "table scroll"
                 : "table scroll noSelection"
           }
+          style={f.photos ? undefined : tableLayout}
           ref={list}
           onScroll={(e) => {
             const top = e.currentTarget.scrollTop;
@@ -474,14 +487,14 @@ export default function Collection({
                 <Image16Regular />
                 {f.sort === "photo" && arrow}
               </button>
-              {columns.map(([key, label]) => (
+              {columns.map((key) => (
                 <button
                   key={key}
                   className="plain"
                   onClick={() => sortBy(key)}
-                  title={sortLabel(label)}
+                  title={sortLabel(searchFieldLabel(key))}
                 >
-                  <span>{label}</span>
+                  <span>{searchFieldLabel(key)}</span>
                   {f.sort === key && arrow}
                 </button>
               ))}
@@ -496,7 +509,7 @@ export default function Collection({
                     {hidden.some(([key]) => key === f.sort) && arrow}
                   </button>
                 </MenuTrigger>
-                <MenuPopover>
+                <MenuPopover className="columnSort">
                   <MenuList>
                     {hidden.map(([key, label]) => (
                       <MenuItem
@@ -537,7 +550,7 @@ export default function Collection({
                       <button
                         className="plain enlarge"
                         aria-label={
-                          row.mineral +
+                          row.species +
                           t(" – Foto vergrößern", " – Enlarge photo")
                         }
                         onClick={() => setZoom(row)}
@@ -546,7 +559,7 @@ export default function Collection({
                           key={row.photo}
                           id={row.photo!}
                           thumb
-                          alt={row.mineral}
+                          alt={row.species || row.code}
                         />
                       </button>
                       <PhotoActions
@@ -561,12 +574,13 @@ export default function Collection({
                     </CardPreview>
                     <button
                       className="plain photoTitle"
-                      title={t("Stufe öffnen", "Open specimen")}
+                      title={t("Fossil öffnen", "Open specimen")}
                       onClick={() => open(row.id)}
                     >
                       <span>
                         <strong>
-                          {highlights.field("mineral", row.mineral)}
+                          {highlights.field("species", row.species) ||
+                            fallback.species}
                         </strong>
                         <small>{highlights.field("code", row.code)}</small>
                       </span>
@@ -585,8 +599,8 @@ export default function Collection({
                     {selectable && (
                       <Checkbox
                         aria-label={
-                          t("Stufe auswählen ", "Select specimen ") +
-                          (row.code || row.mineral)
+                          t("Fossil auswählen ", "Select specimen ") +
+                          (row.code || row.species)
                         }
                         checked={selection.has(row.id)}
                         onChange={() => toggle(row.id)}
@@ -622,10 +636,10 @@ export default function Collection({
                           />
                         ) : null}
                       </span>
-                      {columns.map(([key, , fallback]) => (
+                      {columns.map((key) => (
                         <span key={key} title={row[key]}>
                           {highlights.field(key, row[key], row.placeId) ||
-                            fallback}
+                            fallback[key]}
                         </span>
                       ))}
                     </button>

@@ -47,8 +47,8 @@ impl Language {
         }
     }
 
-    fn minerals(self) -> &'static str {
-        self.t("Mineralien", "Minerals")
+    fn collection(self) -> &'static str {
+        self.t("Fossilien", "Fossils")
     }
 
     fn unassigned_photos(self) -> &'static str {
@@ -63,7 +63,7 @@ pub struct Store {
     // Nur die Auswahl der laufenden Einrichtung. Bis zum Import bleibt die Sammlung unverändert.
     table: Option<import::Table>,
     import_folder: Option<PathBuf>,
-    /// Fotos, die der letzte Lauf des Fotoindex keiner Stufe zuordnen konnte.
+    /// Fotos, die der letzte Lauf des Fotoindex keinem Fossil zuordnen konnte.
     unassigned: Vec<index::Unassigned>,
 }
 
@@ -201,6 +201,7 @@ pub enum Request {
         #[serde(default)]
         index_photos: bool,
     },
+    CancelImport,
     DismissImport,
     Backup,
     Restore,
@@ -209,7 +210,7 @@ pub enum Request {
     },
 }
 
-const DATABASE: &str = "Mineralien.sqlite";
+const DATABASE: &str = "Trilobitarium.sqlite";
 const SHOW_HIDDEN: &str = "AusgeblendeteFotos.anzeigen";
 const ONBOARDING: &str = "Einrichtung.offen";
 
@@ -591,6 +592,11 @@ impl Store {
                 }
                 result
             }
+            CancelImport => {
+                self.import_folder = None;
+                self.table = None;
+                Value::Null
+            }
             DismissImport => {
                 if pending.try_exists()? {
                     fs::remove_file(pending)
@@ -603,7 +609,7 @@ impl Store {
             Backup => {
                 let Some(path) = dialog()
                     .add_filter("SQLite", &["sqlite"])
-                    .set_file_name(format!("{}-{}.sqlite", lang.minerals(), files::stamp()))
+                    .set_file_name(format!("{}-{}.sqlite", lang.collection(), files::stamp()))
                     .save_file()
                 else {
                     return Ok(Value::Null);
@@ -613,7 +619,7 @@ impl Store {
             }
             Restore => self.restore(dialog().add_filter("SQLite", &["sqlite"]).pick_file())?,
             Export { ids } => {
-                let Some(path) = choose_workbook(lang.minerals(), lang) else {
+                let Some(path) = choose_workbook(lang.collection(), lang) else {
                     return Ok(Value::Null);
                 };
                 files::export_in(db, &path, &ids, lang)?;

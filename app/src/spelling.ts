@@ -1,5 +1,5 @@
 // Nur gleich klingende Schreibweisen zusammenführen, keine ganzen Silben
-// auslassen. Gerade bei Mineralen unterscheiden sich oft nur die Endungen.
+// auslassen. Gerade bei Artnamen unterscheiden sich oft nur die Endungen.
 function sound(text: string) {
   return text
     .replaceAll("ä", "ae")

@@ -18,7 +18,7 @@ export function matchTerms(terms: string[]) {
       }
     }
     if (ranges.length < 2) return ranges;
-    // Überlappungen wie „Rauch“ und „chquarz“ nur einmal darstellen.
+    // Überlappungen wie „Trilo“ und „lobit“ nur einmal darstellen.
     ranges.sort(([a], [b]) => a - b);
     const merged: Range[] = [];
     for (const range of ranges) {
@@ -43,23 +43,26 @@ export function resultMatches({
       .map((r) => r.value.trim());
   const full = [...required, ...words("text")];
   const fullText = matchTerms(full);
-  const byField = {
-    code: fullText,
-    mineral: fullText,
-    place: fullText,
-    companions: matchTerms([...full, ...words("companions")]),
-    form: matchTerms([...full, ...words("form")]),
-    country: () => [], // Das Land gehört nicht zum Volltextindex.
-  };
+  const byField = new Map<ResultField, ReturnType<typeof matchTerms>>();
   function field(
     key: ResultField,
     value: string,
     placeId?: number | null,
   ): Range[] {
     const id = key === "place" ? String(placeId ?? "") : value;
-    return key !== "code" && exact(key, id)
-      ? [[0, value.length]]
-      : byField[key](value);
+    if (exact(key, id)) return [[0, value.length]];
+    if (key === "country") return [];
+    // A selected species is an exact value. Localities are selected by ID.
+    if (key === "species" || key === "place") return fullText(value);
+    let match = byField.get(key);
+    if (!match) {
+      const fieldWords = words(key);
+      match = fieldWords.length
+        ? matchTerms([...full, ...fieldWords])
+        : fullText;
+      byField.set(key, match);
+    }
+    return match(value);
   }
 
   // Der Index verbindet Erwerbsart, Quelle und Jahr. Auch eine Suche nach

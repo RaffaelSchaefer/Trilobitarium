@@ -1,8 +1,8 @@
 use anyhow::Result;
-use crystal_journey::{catalog, files, Request, Store};
 use rusqlite::Connection;
 use serde_json::json;
 use tempfile::tempdir;
+use trilobitarium::{catalog, files, Request, Store};
 
 const SHORT: &str = "https://www.mineralienatlas.de/?l=40242";
 const LONG: &str = "https://www.mineralienatlas.de/lexikon/index.php/Deutschland/Baden-W%C3%BCrttemberg/Grube%20Clara";
@@ -10,14 +10,14 @@ const LONG: &str = "https://www.mineralienatlas.de/lexikon/index.php/Deutschland
 #[test]
 fn links_belong_to_places_and_survive_restart_and_backup() -> Result<()> {
     let dir = tempdir()?;
-    let path = dir.path().join("Mineralien.sqlite");
+    let path = dir.path().join("Trilobitarium.sqlite");
     let mut store = Store::new(dir.path().into())?;
     let mut add = |name: &str, place: &str| {
         store.execute(Request::Save {
             label: None,
             id: None,
             fields: catalog::Fields {
-                mineral: name.into(),
+                species: name.into(),
                 place: place.into(),
                 currency: "EUR".into(),
                 ..Default::default()
@@ -77,7 +77,7 @@ fn links_belong_to_places_and_survive_restart_and_backup() -> Result<()> {
 fn invalid_links_do_not_replace_a_saved_link() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
-    let db = catalog::open(&dir.path().join("Mineralien.sqlite"))?;
+    let db = catalog::open(&dir.path().join("Trilobitarium.sqlite"))?;
     db.execute("INSERT INTO place(name,country) VALUES('Ort','')", [])?;
     let id = db.last_insert_rowid();
     let set = |s: &str| Request::SetAtlasUrl {
@@ -128,7 +128,7 @@ fn version_four_database_and_restore_add_an_empty_link() -> Result<()> {
         [],
     )?;
     drop(db);
-    let path = dir.path().join("Mineralien.sqlite");
+    let path = dir.path().join("Trilobitarium.sqlite");
     std::fs::copy(&old, &path)?;
     let mut db = catalog::open(&path)?;
     let read = |db: &Connection| {

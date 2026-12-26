@@ -1,14 +1,14 @@
 use anyhow::Result;
 use calamine::{open_workbook, Data, Reader, Xlsx};
-use crystal_journey::{catalog::*, files, index, trash, Request, Store};
 use rusqlite::Connection;
 use serde_json::json;
 use std::fs;
 use tempfile::tempdir;
+use trilobitarium::{catalog::*, files, index, trash, Request, Store};
 
 fn sample(code: &str) -> Fields {
     Fields {
-        mineral: "Quarz".into(),
+        species: "Quarz".into(),
         code: code.into(),
         currency: "EUR".into(),
         ..Default::default()
@@ -37,7 +37,7 @@ fn photo_index_distinguishes_linux_paths_but_matches_codes_without_case() -> Res
 #[test]
 fn favorites_are_first_and_hidden_images_follow_the_device_setting() -> Result<()> {
     let dir = tempdir()?;
-    let path = dir.path().join("Mineralien.sqlite");
+    let path = dir.path().join("Trilobitarium.sqlite");
     let mut db = open(&path)?;
     let names = ["A.jpg", "B.jpg", "B second.jpg"];
     let paths = names.map(|name| dir.path().join(name).to_string_lossy().into_owned());
@@ -98,9 +98,9 @@ fn favorites_are_first_and_hidden_images_follow_the_device_setting() -> Result<(
     let list = dir.path().join("list.xlsx");
     files::export(&db, &list, &[a, b])?;
     let mut book: Xlsx<_> = open_workbook(list)?;
-    let cells = book.worksheet_range("Mineralien")?;
-    assert_eq!(cells[(1, 12)], paths[0].as_str());
-    assert_eq!(cells[(2, 12)], Data::Empty);
+    let cells = book.worksheet_range("Fossilien")?;
+    assert_eq!(cells[(1, 23)], paths[0].as_str());
+    assert_eq!(cells[(2, 23)], Data::Empty);
     assert_eq!(index::index(&mut db, dir.path())?.0.kept, 3);
     store.execute(Request::ShowHidden { show: true })?;
     drop(store);

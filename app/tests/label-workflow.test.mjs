@@ -39,12 +39,15 @@ const metrics = {
 const row = specimen({
   id: 42,
   code: "M-42",
-  mineral: "Fluorit",
+  species: "Phacops",
+  order: "Phacopida",
+  epoch: "Devon",
+  formation: "Testformation",
   place: "Grube Clara",
   country: "Deutschland",
-  form: "ex coll. Beispiel",
+  notes: "ex coll. Beispiel",
   provenance: "",
-  companions: "",
+  family: "",
   year: "2010",
 });
 function only(...fields) {
@@ -65,42 +68,43 @@ function printText(template, data = row) {
     .join(" ");
 }
 
-test("print fields come from the offline reference, never from a previous specimen", (t) => {
+test("labels use the specimen’s own fossil fields and omit paths, ids and prices", (t) => {
   t.after(() => setLanguage("de"));
-  assert.equal(row.formula, "CaF₂");
-  assert.equal(row.system, "kubisch");
   const template = builtin("Systematik");
-  assert.match(printText(template), /Strunz 3\.AB\.25/);
-  assert.match(printText(template), /Lapis III\/A\.08-010/);
-  assert.match(
-    printText(template, { ...row, lapisGroup: true, lapis: "III/A.08" }),
-    /Lapis-Gruppe III\/A\.08/,
-  );
-  const unknown = specimen({
+  assert.match(printText(template), /Phacopida/);
+  assert.match(printText(template), /Devon/);
+  assert.match(printText(template), /Testformation/);
+  const fields = specimen({
     ...row,
-    mineral: "Erfundener Stein ohne Datensatz",
+    id: 2,
+    photoLink: "/private/photo.jpg",
+    photoTargets: ["photo.jpg"],
+    source: "Private",
+    cents: 1000,
+    formation: "Andere Formation",
   });
-  for (const key of ["system", "strunz", "lapis", "formula"])
-    assert.equal(unknown[key], "");
+  for (const key of ["id", "photoLink", "photoTargets", "source", "cents"])
+    assert.ok(!Object.hasOwn(fields, key));
+  assert.equal(fields.formation, "Andere Formation");
   setLanguage("en");
-  assert.equal(specimen(row).system, "cubic");
+  assert.equal(specimen(row).epoch, "Devon");
 });
 
 test("custom text substitutes allowed names once in both languages and keeps unknown tokens literal", () => {
   const text =
-    "Nr. { NUMMER } · {Number} · {Mineral} · {Formula} · {Kristallsystem} · {Locality} · {Country}";
+    "Nr. { NUMMER } · {Number} · {Art} · {Order} · {Epoche} · {Locality} · {Country}";
   assert.equal(
     expandText(text, row),
-    "Nr. M-42 · M-42 · Fluorit · CaF₂ · kubisch · Grube Clara · Deutschland",
+    "Nr. M-42 · M-42 · Phacops · Phacopida · Devon · Grube Clara · Deutschland",
   );
   const hidden =
-    "{Quelle} {source} {Preis} {price} {Erwerbsjahr} {constructor}";
+    "{Fotolink} {Photo link} {Quelle} {source} {Preis} {price} {Erwerbsjahr} {constructor}";
   assert.equal(
     expandText(hidden, { ...row, source: "Test", price: "1000" }),
     hidden,
   );
   assert.equal(
-    expandText("{Mineral} {Vorbesitz}", { ...row, mineral: "{Nummer}" }),
+    expandText("{Species} {Provenienz}", { ...row, species: "{Nummer}" }),
     "{Nummer} ",
   );
   const template = only();
@@ -108,11 +112,11 @@ test("custom text substitutes allowed names once in both languages and keeps unk
   assert.equal(printText(template), "Nr. M-42");
 });
 
-test("field summaries follow the label text for combined minerals, locality and placeholders", () => {
+test("field summaries follow the label text for combined species, locality and placeholders", () => {
   const { design } = builtin("Sammlungsdose");
   const data = {
     ...row,
-    companions: "Baryt, Quarz",
+    family: "Phacopidae",
     place: "Grube Clara, Deutschland",
   };
   const summary = (field) =>
@@ -121,12 +125,12 @@ test("field summaries follow the label text for combined minerals, locality and 
       design,
       data,
     );
-  assert.equal(summary("mineral"), "Fluorit Baryt Quarz");
+  assert.equal(summary("species"), "Phacops (Phacopidae)");
   assert.equal(summary("place"), "Grube Clara, Deutschland");
   for (const item of design.items)
-    if (item.field === "country" || item.field === "companions")
+    if (item.field === "country" || item.field === "family")
       item.visible = true;
-  assert.equal(summary("mineral"), "Fluorit");
+  assert.equal(summary("species"), "Phacops");
   assert.equal(summary("place"), "Grube Clara");
   assert.equal(
     fieldText({ ...textItem(), text: "Nr. {Number}" }, design, data),
@@ -135,7 +139,7 @@ test("field summaries follow the label text for combined minerals, locality and 
   assert.equal(summary("qr"), "M-42");
 });
 
-test("the explicit specimen owner is the only fallback for an empty design override", () => {
+test("the explicit provenance is the only fallback for an empty design override", () => {
   const template = only("provenance");
   assert.equal(printText(template), "");
   const own = { ...row, provenance: "Sammlung A" };
@@ -148,13 +152,13 @@ test("the explicit specimen owner is the only fallback for an empty design overr
 });
 
 test("the check reaches later sheets, reports each specimen once for all copies and uses the actual slot size", async () => {
-  const template = only("mineral", "qr");
+  const template = only("species", "qr");
   template.sheet = { ...orderSheet, copies: 2 };
   const rows = Array.from({ length: 42 }, (_, i) => ({
     ...row,
     code: String(i + 1),
   }));
-  rows[22] = { ...row, code: "", mineral: "Fluorit✧✧❖" };
+  rows[22] = { ...row, code: "", species: "Phacops✧✧❖" };
   rows[40] = { ...row, code: "ä".repeat(257) };
   const plan = planSheet(
     template.sheet,
@@ -245,9 +249,9 @@ test("a frame and divider do not turn a missing QR code into a printable label",
 
 test("queue searches keep print positions and selections across filters", () => {
   const { rows } = queued([
-    { id: 8, size: null, code: "M-008", mineral: "Quarz" },
-    { id: 4, size: null, code: "M-004", mineral: "Wüstit" },
-    { id: 9, size: null, code: "M-009", mineral: "Quarz" },
+    { id: 8, size: null, code: "M-008", species: "Quarz" },
+    { id: 4, size: null, code: "M-004", species: "Wüstit" },
+    { id: 9, size: null, code: "M-009", species: "Quarz" },
   ]);
   assert.deepEqual(queueMatches(rows, "  "), [0, 1, 2]);
   assert.deepEqual(queueMatches(rows, "QUARZ"), [0, 2]);
@@ -262,9 +266,9 @@ test("queue searches keep print positions and selections across filters", () => 
 test("queue order and box sizes follow the specimen even when it matches the job default", () => {
   const size = { width: 40, height: 30 };
   const job = queued([
-    { id: 29, size: null, code: "29", mineral: "Quarz" },
-    { id: 18, size, code: "18", mineral: "Topas" },
-    { id: 40, size: { width: 25, height: 25 }, code: "40", mineral: "Pyrit" },
+    { id: 29, size: null, code: "29", species: "Quarz" },
+    { id: 18, size, code: "18", species: "Topas" },
+    { id: 40, size: { width: 25, height: 25 }, code: "40", species: "Pyrit" },
   ]);
   assert.deepEqual(job.ids, [29, 18, 40]);
   assert.deepEqual([...restoreSizes([18, 29, 55], job)], [[0, size]]);

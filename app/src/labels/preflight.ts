@@ -73,7 +73,7 @@ export function smallMarks(labels: Drawing[]) {
 
 export function inspectLabel(
   label: Drawing,
-  row: Pick<Specimen, "code" | "mineral">,
+  row: Pick<Specimen, "code" | "species">,
   metrics: Metrics,
   index: number,
   page: number,
@@ -103,13 +103,13 @@ export function inspectLabel(
     index,
     page,
     name:
-      [row.code, row.mineral].filter(Boolean).join(" · ") || String(index + 1),
+      [row.code, row.species].filter(Boolean).join(" · ") || String(index + 1),
     blocked: label.empty,
     reasons,
   };
 }
 
-// Jede Stufe einmal im tatsächlichen Format prüfen. Die Druckdaten bleiben
+// Jedes Fossil einmal im tatsächlichen Format prüfen. Die Druckdaten bleiben
 // zwischen Prüfung und PDF identisch, ohne sämtliche QR-Pfade aufzubewahren.
 export async function inspectJob(
   rows: Specimen[],

@@ -9,7 +9,7 @@ import {
 
 const fluorit = {
   code: "A1",
-  mineral: "Fluorit",
+  species: "Fluorit",
   place: "Wölsendorf",
   source: "Privatverkauf",
   year: "1998",
@@ -19,7 +19,7 @@ const edit = {
   name: "01",
   id: 1,
   before: fluorit,
-  after: { ...fluorit, code: "B2", mineral: "Flussspat", place: "Grube Clara" },
+  after: { ...fluorit, code: "B2", species: "Flussspat", place: "Grube Clara" },
   duplicate: null,
   stale: false,
 };
@@ -27,8 +27,8 @@ const addition = {
   ...edit,
   name: "02",
   id: null,
-  before: { mineral: "", code: "", place: "" },
-  after: { mineral: "Azurit", code: "N1", place: "Tsumeb" },
+  before: { species: "", code: "", place: "" },
+  after: { species: "Azurit", code: "N1", place: "Tsumeb" },
 };
 const stale = { ...edit, name: "03", stale: true };
 const duplicate = { ...addition, name: "04", duplicate: "Quarz" };
@@ -45,12 +45,12 @@ test("word comparison keeps offsets across punctuation, Unicode and repeated wor
     change.added.map((word) => word[0]),
     ["Schwarzwald", "Baden-Württemberg"],
   );
-  const form = "🟦 Würfel, 3 cm\nauf blauem Baryt, 3 cm";
-  const corrected = form.replace("3 cm", "4 cm").replace("blauem ", "");
-  const correction = wordChanges(form, corrected);
+  const notes = "🟦 Würfel, 3 cm\nauf blauem Baryt, 3 cm";
+  const corrected = notes.replace("3 cm", "4 cm").replace("blauem ", "");
+  const correction = wordChanges(notes, corrected);
   assert.deepEqual(
     correction.removed.map((word) => word.index),
-    [form.indexOf("3"), form.indexOf("blauem")],
+    [notes.indexOf("3"), notes.indexOf("blauem")],
   );
   assert.deepEqual(
     correction.added.map((word) => word.index),

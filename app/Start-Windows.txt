@@ -1,32 +1,32 @@
-Crystal journey für Windows (x64)
+Trilobitarium für Windows (x64)
 
-1. Den Installer (Crystal-journey_…_x64-setup.exe) ausführen. Er ist
-   nicht signiert: Bei der SmartScreen-Frage „Weitere Informationen“ und
-   „Trotzdem ausführen“ wählen.
-2. Crystal journey über das Startmenü öffnen. Neue Versionen meldet
-   die App beim Start und spielt sie auf Knopfdruck ein.
-3. Eine vorhandene Sammlung öffnet sich automatisch. Beim ersten Start
-   auf einem neuen Rechner stehen vier Möglichkeiten zur Wahl.
+1. Die aktuelle Version von
+   https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest
+   laden und Trilobitarium_…_x64-setup.exe öffnen. Windows kann einen
+   unbekannten Herausgeber melden. Der Installer ist nicht zertifiziert.
+2. Trilobitarium über das Startmenü öffnen.
+3. „ODS-Tabelle importieren“ wählen und die ODS-Datei öffnen. Die Vorschau
+   zeigt, wie viele Fossilien und Fotos gefunden wurden.
+4. Bei Bedarf „Verschobenen Fotoordner verwenden“ wählen und den neuen
+   Ordner „Fotodatenbank“ oder den gleichnamigen Sammlungsunterordner
+   angeben. Alternativ die Fotoverweise überspringen und später unter
+   „Einstellungen → Fotos“ den Fotoordner auswählen und zuordnen.
+5. „Sammlung importieren“ wählen. Die ODS-Datei bleibt erhalten.
+6. Unter „Einstellungen → Daten & Sicherung“ mit „Jetzt sichern“ eine
+   Datenbanksicherung erstellen. Fotos bitte separat sichern, die
+   Datenbank enthält nur die Pfade zu den Bildern.
 
-   • „Erste Stufe anlegen“ wählen und den Mineralnamen eingeben.
-     Nummer, Fundort und Fotos sind optional. Direkt ausgewählte Fotos
-     dürfen beliebige Dateinamen haben.
-   • „Rundgang starten“ zeigt die wichtigsten Funktionen.
-   • „Sammlung aus Sicherung öffnen“ liest eine SQLite-Sicherung ein.
-   • „Überspringen“ öffnet die leere Sammlung.
+Aufbau der ODS-Tabelle
 
-ODS-Import
+A–D   Nummer, Fotolink, Ordnung, Unterordnung/Superfamilie
+E–H   Familie, Art, Epoche, Alter
+I–L   Gruppe, Formation, Schicht, Fundort
+M–P   Größe Matrix, Länge Fossil, Besonderheiten, Provenienz
 
-Nur bei leerer Sammlung ist der Import verfügbar. Unter
-„Einstellungen → Daten & Sicherung → ODS importieren“ die Tabelle
-auswählen. Das erste Tabellenblatt muss die 13 vorgegebenen Spalten
-des ursprünglichen Sammlungsformats enthalten. Die Vorschau prüfen
-und „Sammlung importieren“ wählen.
+Die Überschrift in Spalte P darf leer bleiben. Die Werte werden als
+Provenienz übernommen. Der Import ist nur bei leerer Sammlung möglich.
+Du findest ihn auch unter „Einstellungen → Daten & Sicherung“.
 
-Bei verschobenem Ordner „Fotodatenbank“ den neuen Speicherort angeben.
-Der Fotoindex ist separat und zunächst ausgeschaltet. Er eignet sich
-für Fotos mit der Stufennummer am Anfang des Dateinamens, zum Beispiel
-„M-2043 Fluorit.jpg“ für die Stufe „M-2043“.
-
-In den Einstellungen erstellt „Jetzt sichern“ eine Datenbanksicherung.
-Die Fotodateien bitte zusätzlich sichern. Sie bleiben im bisherigen Ordner.
+Ohne Tabelle kannst du „Erstes Fossil anlegen“ wählen. Nummer oder Art
+genügen für den Anfang. Mit „Spalten“ passt du die Listenansicht an.
+„Sammlung aus Sicherung öffnen“ lädt eine Trilobitarium-Sicherung (.sqlite).

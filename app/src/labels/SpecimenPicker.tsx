@@ -19,7 +19,7 @@ export function SpecimenPicker({
   collection: () => void;
   added: (job: Job, firstId: number) => void;
 }) {
-  const title = t("Stufen hinzufügen", "Add specimens");
+  const title = t("Fossilien hinzufügen", "Add specimens");
   const [query, search] = useState("");
   const [selected, select] = useState<ReadonlySet<number>>(() => new Set());
   const [saving, save] = useState(false);
@@ -106,11 +106,11 @@ export function SpecimenPicker({
           <p>
             {query.trim()
               ? t(
-                  "Keine Treffer. Versuche eine andere Nummer oder einen anderen Mineralnamen.",
-                  "No matches. Try a different number or mineral name.",
+                  "Keine Treffer. Versuche eine andere Nummer oder Art.",
+                  "No matches. Try a different number or species name.",
                 )
               : t(
-                  "Lege zuerst eine Stufe in der Sammlung an.",
+                  "Lege zuerst ein Fossil in der Sammlung an.",
                   "Add a specimen to your collection first.",
                 )}
           </p>
@@ -119,7 +119,7 @@ export function SpecimenPicker({
             style={list.style}
             aria-label={t("Suchergebnisse", "Search results")}
           >
-            {rows?.map(({ id, mineral, code, place }, i) => {
+            {rows?.map(({ id, species, code, place }, i) => {
               const inJob = existing.has(id);
               return (
                 <li
@@ -136,7 +136,7 @@ export function SpecimenPicker({
                       <span className="pickerItem">
                         <span>
                           <strong>
-                            {mineral || t("Ohne Namen", "Unnamed")}
+                            {species || t("Ohne Namen", "Unnamed")}
                           </strong>{" "}
                           <span>{code || t("Ohne Nummer", "No number")}</span>
                         </span>
@@ -180,9 +180,9 @@ export function SpecimenPicker({
           onClick={add}
         >
           {selected.size === 1
-            ? t("1 Stufe hinzufügen", "Add 1 specimen")
+            ? t("1 Fossil hinzufügen", "Add 1 specimen")
             : t(
-                `${number(selected.size)} Stufen hinzufügen`,
+                `${number(selected.size)} Fossilien hinzufügen`,
                 `Add ${number(selected.size)} specimens`,
               )}
         </Button>

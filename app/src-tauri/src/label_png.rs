@@ -1,6 +1,6 @@
 //! Fensterlose Vorschau der Zeichenbefehle aus labels/design.ts. Texte werden
 //! direkt aus den Schriften des Editors gezeichnet, nur Pfaddaten werden geparst.
-use anyhow::{bail, ensure, Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{collections::HashMap, sync::LazyLock};
@@ -90,7 +90,19 @@ fn path(data: &str) -> Result<Path> {
             SimplePathSegment::MoveTo { x, y } => path.move_to(x as f32, y as f32),
             SimplePathSegment::LineTo { x, y } => path.line_to(x as f32, y as f32),
             SimplePathSegment::ClosePath => path.close(),
-            _ => bail!("Unexpected curve in label path."),
+            SimplePathSegment::CurveTo {
+                x1,
+                y1,
+                x2,
+                y2,
+                x,
+                y,
+            } => path.cubic_to(
+                x1 as f32, y1 as f32, x2 as f32, y2 as f32, x as f32, y as f32,
+            ),
+            SimplePathSegment::Quadratic { x1, y1, x, y } => {
+                path.quad_to(x1 as f32, y1 as f32, x as f32, y as f32)
+            }
         }
     }
     path.finish().context("Invalid label path.")
@@ -200,7 +212,7 @@ mod tests {
     fn advance_matches_fontkit_in_the_editor() {
         for (face, text, width) in [
             ("Sans", "Ätzfiguren · 40 × 30 mm", 25391.),
-            ("Mono", "Fluorit", 8631.),
+            ("Mono", "Phacops", 8631.),
             ("TinosBold", "AV", 2958.),
         ] {
             assert_eq!(measure(face.into(), text.into()), width / 2048.);

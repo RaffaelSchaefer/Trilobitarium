@@ -14,7 +14,7 @@ use std::{
 };
 
 // Nur das bei der Übersetzung gebündelte Programm ausführen. Felder, Texte und
-// Stufendaten sind Argumente. Der Kontext hat weder Dateizugriff noch Netzwerk.
+// Sammlungsdaten sind Argumente. Der Kontext hat weder Dateizugriff noch Netzwerk.
 fn editor(action: &str, input: Value) -> Result<Value> {
     let runtime = Runtime::new()?;
     runtime.set_memory_limit(64 * 1024 * 1024);
@@ -90,16 +90,23 @@ struct Position {
 #[serde(rename_all = "snake_case")]
 #[schemars(inline)]
 enum Field {
-    Mineral,
+    Species,
     Code,
     Place,
     Country,
-    Formula,
-    System,
-    Strunz,
-    Lapis,
-    Companions,
-    Form,
+    Order,
+    Suborder,
+    Epoch,
+    Age,
+    Group,
+    Formation,
+    Bed,
+    #[serde(rename = "matrixSize")]
+    MatrixSize,
+    #[serde(rename = "fossilLength")]
+    FossilLength,
+    Family,
+    Notes,
     Year,
     Provenance,
     Caption,
@@ -113,12 +120,12 @@ enum Field {
 #[serde(deny_unknown_fields)]
 #[schemars(inline, transform = without_null)]
 struct Item {
-    /// place = locality, provenance = previous owner, qr = specimen number, logo = built-in crystal.
+    /// place = locality, provenance = collection history, qr = specimen number, logo = built-in trilobite.
     field: Field,
     /// Optional position and size in percent of the label from the top left. Omit for automatic layout.
     #[serde(skip_serializing_if = "Option::is_none")]
     r#box: Option<Position>,
-    /// Required for custom text only. May include {Number}, {Mineral} or {Locality}.
+    /// Required for custom text only. May include {Number}, {Species} or {Locality}.
     #[serde(skip_serializing_if = "Option::is_none")]
     text: Option<String>,
     /// Sans, Condensed, Serif, Mono or Tinos.
@@ -135,9 +142,9 @@ struct Item {
     /// Field colour, #RRGGBB.
     #[serde(skip_serializing_if = "Option::is_none")]
     color: Option<String>,
-    /// Include associated minerals in the mineral title.
+    /// Include the family in the species title.
     #[serde(skip_serializing_if = "Option::is_none")]
-    with_companions: Option<bool>,
+    with_family: Option<bool>,
 }
 
 #[derive(Default, Serialize, Deserialize, JsonSchema)]
@@ -249,8 +256,8 @@ impl Layout {
                 "Use text only with a text field, 1 to 500 characters."
             );
             ensure!(
-                item.with_companions.is_none() || item.field == Field::Mineral,
-                "Only mineral supports with_companions."
+                item.with_family.is_none() || item.field == Field::Species,
+                "Only species supports with_family."
             );
             ensure!(
                 item.font
@@ -286,14 +293,14 @@ impl Layout {
 
 fn specimen(db: &Connection, id: i64) -> Result<QueueRow> {
     db.query_row(
-        "SELECT s.code,s.mineral,l.width,l.height FROM active_specimen s
+        "SELECT s.code,s.species,l.width,l.height FROM active_specimen s
          LEFT JOIN specimen_label l ON l.specimen_id=s.id WHERE s.id=?",
         [id],
         |r| {
             Ok(QueueRow {
                 id,
                 code: r.get(0)?,
-                mineral: r.get(1)?,
+                species: r.get(1)?,
                 size: match r.get::<_, Option<f64>>(2)? {
                     Some(width) => Some(Size {
                         width,
@@ -441,7 +448,7 @@ impl Default for Print {
 struct QueueRow {
     id: i64,
     code: String,
-    mineral: String,
+    species: String,
     size: Option<Size>,
 }
 

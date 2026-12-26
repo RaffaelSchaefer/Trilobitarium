@@ -8,6 +8,7 @@ import {
 } from "@fluentui/react-components";
 import {
   Add24Regular,
+  DocumentTable24Regular,
   BookOpen24Regular,
   History24Regular,
   LocalLanguage20Regular,
@@ -18,7 +19,7 @@ import LanguagePicker from "./LanguagePicker";
 import { Confirm } from "./shared";
 import "./welcome.css";
 
-type Start = "add" | "tour" | "collection" | "restore";
+type Start = "import" | "add" | "tour" | "collection" | "restore";
 type Props = {
   language: Language;
   changeLanguage: (language: Language) => void;
@@ -33,6 +34,7 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
 
   async function begin(action: Start) {
     if (busy) return;
+    if (action === "import") return finish(action);
     setConfirm(false);
     setError("");
     setPending(action);
@@ -53,12 +55,21 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
 
   const actions = [
     {
+      id: "import",
+      icon: <DocumentTable24Regular />,
+      title: t("ODS-Tabelle importieren", "Import ODS spreadsheet"),
+      hint: t(
+        "Übernimm deine Fossilien und verknüpfe vorhandene Fotos.",
+        "Import your fossil records and link existing photos.",
+      ),
+    },
+    {
       id: "add",
       icon: <Add24Regular />,
-      title: t("Erste Stufe anlegen", "Add first specimen"),
+      title: t("Erstes Fossil anlegen", "Add first specimen"),
       hint: t(
-        "Für den Anfang reicht der Mineralname.",
-        "All you need is a mineral name.",
+        "Für den Anfang genügt die Art oder die Nummer.",
+        "A species or specimen number is enough to get started.",
       ),
     },
     {
@@ -75,8 +86,8 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
       icon: <History24Regular />,
       title: t("Sammlung aus Sicherung öffnen", "Restore from a backup"),
       hint: t(
-        "Wähle eine Sicherung von Crystal journey (.sqlite).",
-        "Choose a Crystal journey backup (.sqlite).",
+        "Wähle eine Sicherung von Trilobitarium (.sqlite).",
+        "Choose a Trilobitarium backup (.sqlite).",
       ),
     },
   ] as const;
@@ -85,13 +96,10 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
     <section className="welcome" aria-labelledby="welcome-title">
       <div className="welcome-start">
         <div className="welcome-heading">
-          <img width="72" height="72" src="/crystal-journey.svg" alt="" />
+          <img width="72" height="72" src="/trilobitarium.svg" alt="" />
           <div>
             <h1 id="welcome-title">
-              {t(
-                "Willkommen bei Crystal journey",
-                "Welcome to Crystal journey",
-              )}
+              {t("Willkommen bei Trilobitarium", "Welcome to Trilobitarium")}
             </h1>
             <p>
               {t(
@@ -105,7 +113,7 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
           {actions.map(({ id, icon, title, hint }) => (
             <CompoundButton
               key={id}
-              appearance={id === "add" ? "primary" : "secondary"}
+              appearance={id === "import" ? "primary" : "secondary"}
               icon={icon}
               aria-label={title}
               aria-describedby={id + "-hint"}
@@ -154,7 +162,7 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
         <Confirm
           title={t("Sammlung wiederherstellen?", "Restore collection?")}
           text={t(
-            "Die Sicherung ersetzt die leere Sammlung. Sie enthält deine Stufen und die Pfade zu deinen Fotos. Die Fotodateien bleiben an ihrem Speicherort.",
+            "Die Sicherung ersetzt die leere Sammlung. Sie enthält deine Fossilien und die Pfade zu deinen Fotos. Die Fotodateien bleiben an ihrem Speicherort.",
             "The backup replaces the empty collection with your specimens and photo paths. The photo files stay in their original location.",
           )}
           action={t("Sicherung auswählen …", "Select backup…")}

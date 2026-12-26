@@ -35,7 +35,7 @@ export async function prepare(
     rows.push(...entries.map(specimen));
     status(
       t(
-        `${number(rows.length)} von ${number(ids.length)} ${ids.length === 1 ? "Stufe" : "Stufen"} geladen`,
+        `${number(rows.length)} von ${number(ids.length)} ${ids.length === 1 ? "Fossil" : "Fossilien"} geladen`,
         `Loaded ${number(rows.length)} of ${number(ids.length)} ${ids.length === 1 ? "specimen" : "specimens"}`,
       ),
     );

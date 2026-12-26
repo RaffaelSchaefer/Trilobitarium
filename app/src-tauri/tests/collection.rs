@@ -1,13 +1,13 @@
 use anyhow::Result;
 use calamine::{open_workbook, Data, Reader, Xlsx};
-use crystal_journey::{catalog::*, files, import, Language, Request, Store};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use tempfile::tempdir;
+use trilobitarium::{catalog::*, files, import, Language, Request, Store};
 
 fn specimen(code: &str) -> Fields {
     Fields {
-        mineral: "Fluorit".into(),
+        species: "Fluorit".into(),
         code: code.into(),
         currency: "EUR".into(),
         place: "Menzenschwand, Schwarzwald".into(),
@@ -26,7 +26,7 @@ fn catalog_order_and_confirmation() -> Result<()> {
     save(&mut db, Some(b), specimen("Mz-2"), false, &[])?;
     assert!(save(&mut db, Some(b), specimen("Mz-10"), false, &[]).is_err());
     let mut change = specimen("Mz-12");
-    change.mineral = "Hämatit".into();
+    change.species = "Hämatit".into();
     save(&mut db, Some(b), change, false, &[])?;
     for (q, expected) in [
         ("Fluo Mz", vec![c, a]),
@@ -53,10 +53,10 @@ fn catalog_order_and_confirmation() -> Result<()> {
 #[test]
 fn search_ranks_fields_and_matches() -> Result<()> {
     let mut db = open(Path::new(":memory:"))?;
-    let mut add = |code: &str, mineral: &str, rest: Fields| {
+    let mut add = |code: &str, species: &str, rest: Fields| {
         let fields = Fields {
             code: code.into(),
-            mineral: mineral.into(),
+            species: species.into(),
             currency: "EUR".into(),
             ..rest
         };
@@ -74,11 +74,11 @@ fn search_ranks_fields_and_matches() -> Result<()> {
             ..none()
         },
     )?;
-    let form = add(
+    let notes = add(
         "C-1",
         "Calcit",
         Fields {
-            form: "Rasen auf Quarz".into(),
+            notes: "Rasen auf Quarz".into(),
             ..none()
         },
     )?;
@@ -94,7 +94,7 @@ fn search_ranks_fields_and_matches() -> Result<()> {
         "C-3",
         "Calcit",
         Fields {
-            companions: "Rauchquarz".into(),
+            family: "Rauchquarz".into(),
             ..none()
         },
     )?;
@@ -116,24 +116,24 @@ fn search_ranks_fields_and_matches() -> Result<()> {
     // Felder in der Reihenfolge A, B, C, D, E, G, darin ganzes Feld, Wort, Wortanfang, Wortteil.
     assert_eq!(
         search("QUARZ", "rank")?,
-        [code, whole, word, start, part, companion, place, form, bought]
+        [code, whole, word, start, part, companion, place, notes, bought]
     );
     assert_eq!(
         search("quarz", "code")?,
-        [bought, form, place, companion, part, start, word, whole, code]
+        [bought, notes, place, companion, part, start, word, whole, code]
     );
     // Die genaue Nummer steht vor denen, die nur so beginnen. Kurze Wörter suchen ohne Index.
     assert_eq!(search("q-1", "rank")?, [part, whole]);
-    assert_eq!(search("1", "rank")?, [bought, form, part, whole]);
-    assert_eq!(search("calcit c-", "rank")?, [form, place, companion]);
+    assert_eq!(search("1", "rank")?, [bought, notes, part, whole]);
+    assert_eq!(search("calcit c-", "rank")?, [notes, place, companion]);
     for q in ["01.2023", "müller 2023", "kauf", "üll 01"] {
         assert_eq!(search(q, "rank")?, [bought], "{q}");
     }
-    assert_eq!(search("rasen quarz", "rank")?, [form]);
+    assert_eq!(search("rasen quarz", "rank")?, [notes]);
     Ok(())
 }
 
-// Sammlungen und Sicherungen der Version 1 kennen im Suchindex nur Nummer, Mineral und Fundort.
+// Sammlungen und Sicherungen der Version 1 kennen im Suchindex nur Nummer, Species und Fundort.
 #[test]
 fn old_search_index_is_rebuilt() -> Result<()> {
     let dir = tempdir()?;
@@ -145,7 +145,7 @@ fn old_search_index_is_rebuilt() -> Result<()> {
         &tx,
         None,
         &Fields {
-            companions: "Baryt".into(),
+            family: "Baryt".into(),
             ..specimen("Mz-1")
         },
         false,
@@ -154,7 +154,7 @@ fn old_search_index_is_rebuilt() -> Result<()> {
     tx.commit()?;
     db.execute_batch(
         "DELETE FROM search;
-        INSERT INTO search(rowid,terms) SELECT id,lower(code||char(10)||mineral) FROM specimen;
+        INSERT INTO search(rowid,terms) SELECT id,lower(code||char(10)||species) FROM specimen;
         PRAGMA user_version=1",
     )?;
     let old = dir.path().join("alt.sqlite");
@@ -200,9 +200,9 @@ fn backup_export_and_restore() -> Result<()> {
     files::export(&db, &path, &[a])?;
     assert!(files::export(&db, &path, &[]).is_err());
     let mut book: Xlsx<_> = open_workbook(path)?;
-    let cells = book.worksheet_range("Mineralien")?;
-    assert_eq!(cells[(1, 10)], 3.57);
-    assert_eq!(cells[(1, 11)], "EUR");
+    let cells = book.worksheet_range("Fossilien")?;
+    assert_eq!(cells[(1, 21)], 3.57);
+    assert_eq!(cells[(1, 22)], "EUR");
     Ok(())
 }
 
@@ -218,9 +218,14 @@ fn xlsx_preserves_selection_order_and_literal_text() -> Result<()> {
         &mut db,
         None,
         Fields {
-            mineral: "Hämatit".into(),
-            form: "Doppelspat & Quarz\n<5 mm".into(),
-            companions: "+Calcit".into(),
+            photo_link: "Bild 03".into(),
+            order: "Phacopida".into(),
+            species: "Phacops sp.".into(),
+            notes: "Abdruck & Schale\n<5 mm".into(),
+            family: "+Phacopidae".into(),
+            matrix_size: "3 × 4 cm".into(),
+            fossil_length: "24 mm".into(),
+            provenance: "Sammlung A, 1980".into(),
             source: "=1+2".into(),
             year: "2025".into(),
             price: "4,20 €".into(),
@@ -233,22 +238,29 @@ fn xlsx_preserves_selection_order_and_literal_text() -> Result<()> {
     let path = dir.path().join("Auswahl.xlsx");
     files::export(&db, &path, &[b, a])?;
     let mut book: Xlsx<_> = open_workbook(path)?;
-    let cells = book.worksheet_range("Mineralien")?;
-    assert_eq!(cells.get_size(), (3, 13));
-    assert_eq!(cells[(0, 0)], "Nummer");
-    assert_eq!(cells[(0, 12)], "Fotopfade");
+    let cells = book.worksheet_range("Fossilien")?;
+    assert_eq!(cells.get_size(), (3, 24));
+    for (col, title) in ODS_COLUMNS.split('|').enumerate() {
+        assert_eq!(cells[(0, col)], title);
+    }
+    assert_eq!(cells[(0, 23)], "Fotopfade");
     assert_eq!(cells[(1, 0)], "0003");
-    assert_eq!(cells[(1, 1)], "Hämatit");
-    assert_eq!(cells[(1, 3)], "Deutschland");
-    assert_eq!(cells[(1, 4)], "Doppelspat & Quarz\n<5 mm");
-    assert_eq!(cells[(1, 5)], "+Calcit");
-    assert_eq!(cells[(1, 7)], "=1+2");
-    assert_eq!(cells[(1, 8)], 2025.0);
-    assert_eq!(cells[(1, 9)], "4,20 €");
-    assert_eq!(cells[(1, 10)], Data::Empty);
+    assert_eq!(cells[(1, 1)], "Bild 03");
+    assert_eq!(cells[(1, 2)], "Phacopida");
+    assert_eq!(cells[(1, 4)], "+Phacopidae");
+    assert_eq!(cells[(1, 5)], "Phacops sp.");
+    assert_eq!(cells[(1, 12)], "3 × 4 cm");
+    assert_eq!(cells[(1, 13)], "24 mm");
+    assert_eq!(cells[(1, 14)], "Abdruck & Schale\n<5 mm");
+    assert_eq!(cells[(1, 15)], "Sammlung A, 1980");
+    assert_eq!(cells[(1, 16)], "Deutschland");
+    assert_eq!(cells[(1, 18)], "=1+2");
+    assert_eq!(cells[(1, 19)], 2025.0);
+    assert_eq!(cells[(1, 20)], "4,20 €");
+    assert_eq!(cells[(1, 21)], Data::Empty);
     assert_eq!(cells[(2, 0)], "A1");
-    assert_eq!(cells[(2, 10)], "90071992547409,91");
-    assert!(book.worksheet_formula("Mineralien")?.is_empty());
+    assert_eq!(cells[(2, 21)], "90071992547409,91");
+    assert!(book.worksheet_formula("Fossilien")?.is_empty());
     Ok(())
 }
 
@@ -264,22 +276,24 @@ fn xlsx_english_labels_leave_collection_and_photo_data_untouched() -> Result<()>
     let path = dir.path().join("collection.xlsx");
     files::export_in(&db, &path, &[id], lang)?;
     let mut book: Xlsx<_> = open_workbook(path)?;
-    let cells = book.worksheet_range("Minerals")?;
+    let cells = book.worksheet_range("Fossils")?;
     assert_eq!(cells[(0, 0)], "Number");
-    assert_eq!(cells[(0, 2)], "Locality");
-    assert_eq!(cells[(0, 5)], "Associated minerals");
-    assert_eq!(cells[(0, 12)], "Photo paths");
+    assert_eq!(cells[(0, 2)], "Order");
+    assert_eq!(cells[(0, 5)], "Species");
+    assert_eq!(cells[(0, 11)], "Locality");
+    assert_eq!(cells[(0, 15)], "Provenance");
+    assert_eq!(cells[(0, 23)], "Photo paths");
     assert_eq!(cells[(1, 0)], "0007");
-    assert_eq!(cells[(1, 2)], "Menzenschwand, Schwarzwald");
-    assert_eq!(cells[(1, 3)], "Deutschland");
-    assert_eq!(cells[(1, 6)], "Kauf");
-    assert_eq!(cells[(1, 7)], "Nummer mehrfach vergeben");
-    assert_eq!(cells[(1, 10)], 3.57);
+    assert_eq!(cells[(1, 11)], "Menzenschwand, Schwarzwald");
+    assert_eq!(cells[(1, 16)], "Deutschland");
+    assert_eq!(cells[(1, 17)], "Kauf");
+    assert_eq!(cells[(1, 18)], "Nummer mehrfach vergeben");
+    assert_eq!(cells[(1, 21)], 3.57);
 
     let rows = [
         [
             "Ohne.jpg".into(),
-            "Keine Stufe mit dieser Nummer".into(),
+            "Kein Fossil mit dieser Nummer".into(),
             String::new(),
         ],
         [
@@ -323,7 +337,7 @@ fn ods(dir: &Path, rows: &str) -> Result<PathBuf> {
         zip,
         r#"<office:document-content><office:body><office:spreadsheet>
 <table:table table:name="Leer"><table:table-row><table:table-cell/></table:table-row></table:table>
-<table:table table:name="Stufen">
+<table:table table:name="Fossilien">
 <table:shapes><draw:frame><draw:image><text:p/></draw:image></draw:frame></table:shapes>
 <table:table-row><table:table-cell><text:p><text:s/></text:p></table:table-cell></table:table-row>
 {rows}
@@ -336,8 +350,14 @@ fn ods(dir: &Path, rows: &str) -> Result<PathBuf> {
     Ok(path)
 }
 
+const ODS_COLUMNS: &str = "Nummer|Fotolink|Ordnung|Unterordnung/Superfamilie|Familie|Art|Epoche|Alter|Gruppe|Formation|Schicht|Fundort|Größe Matrix|Länge Fossil|Besonderheiten|Provenienz";
+
 fn collection_ods(dir: &Path, rows: &str) -> Result<PathBuf> {
-    let header: String = "A Code|Name|Paragenese| Fundort|Ausbildung|Funddatum|Kaufdatum|Tauschdat.|Kauf-Tauschpreis|Wert DM||Fotolink auf Datenbank|Zweiter Fotolink auf Datenbank"
+    ods_with_header(dir, ODS_COLUMNS.strip_suffix("Provenienz").unwrap(), rows)
+}
+
+fn ods_with_header(dir: &Path, columns: &str, rows: &str) -> Result<PathBuf> {
+    let header: String = columns
         .split('|')
         .map(|h| format!("<table:table-cell><text:p>{h}</text:p></table:table-cell>"))
         .collect();
@@ -367,7 +387,7 @@ fn onboarding_only_for_a_new_database_until_dismissed() -> Result<()> {
     assert_eq!(meta["onboarding"], false);
     assert!(meta["folder"].is_null());
     let old = tempdir()?;
-    drop(open(&old.path().join("Mineralien.sqlite"))?);
+    drop(open(&old.path().join("Trilobitarium.sqlite"))?);
     let mut existing = Store::new(old.path().into())?;
     assert_eq!(existing.execute(Request::Meta)?["onboarding"], false);
     Ok(())
@@ -538,10 +558,7 @@ fn ods_accepts_local_absolute_paths_and_relocates_windows_links() -> Result<()> 
     let rows = format!(
         r#"<table:table-row>
         <table:table-cell><text:p>Q1</text:p></table:table-cell>
-        <table:table-cell><text:p>Quarz</text:p></table:table-cell>
-        <table:table-cell table:number-columns-repeated="9"/>
-        <table:table-cell><text:p>{}</text:p></table:table-cell>
-        <table:table-cell><text:p>
+        <table:table-cell><text:p><text:a xlink:href="{}">Original</text:a>
         <text:a xlink:href="file:///D:/Alt/Fotodatenbank/B%C3%A4che/Quarz%201.jpg">Foto</text:a>
         <text:a xlink:href="D:\Alt\Fotodatenbank\Bäche\Quarz 2.jpg">Foto</text:a>
         <text:a xlink:href="file://server/Fotodatenbank/Bild.jpg">Netz</text:a>
@@ -592,7 +609,7 @@ fn onboarding_remembers_only_the_confirmed_folder() -> Result<()> {
             serde_json::json!(expected)
         );
     }
-    // Die Stufen bleiben erhalten, falls nur das Speichern der Einstellung fehlschlägt.
+    // Die Fossilien bleiben erhalten, falls nur das Speichern der Einstellung fehlschlägt.
     let mut store = Store::new(dir.path().into())?;
     std::fs::create_dir(dir.path().join("Fotoordner.txt"))?;
     store.select_import_folder(selected.clone());
@@ -614,16 +631,22 @@ fn ods_import() -> Result<()> {
     let dir = tempdir()?;
     let mut db = open(Path::new(":memory:"))?;
     let specimen = r#"<table:table-row table:number-rows-repeated="2">
-<table:table-cell><text:p>Mz-1</text:p></table:table-cell>
-<table:table-cell><text:p>Fluorit<text:s text:c="2"/>&amp; <text:span>Baryt</text:span></text:p></table:table-cell>
-<table:table-cell/>
-<table:table-cell><text:p>Grube Clara,</text:p><text:p>Wolfach</text:p></table:table-cell>
-<table:table-cell><text:p><text:a xlink:href="../../Fotodatenbank/Mz%201%20%C3%A4&amp;b.jpg#Mz">Stufe</text:a></text:p></table:table-cell>
-<table:table-cell table:number-columns-repeated="3"/>
-<table:table-cell table:number-columns-repeated="2" office:value-type="float" office:value="3.5"><text:p>3,5</text:p></table:table-cell>
-<table:table-cell/>
-<table:table-cell><office:annotation><text:p>Notiz</text:p></office:annotation><text:p><text:a xlink:href="../../Fotodatenbank/fehlt.jpg">a</text:a><text:a xlink:href="../../Fotodatenbank/Mz%201.tif">b</text:a><text:a xlink:href="../../Fotodatenbank/fehlt.jpg"/></text:p></table:table-cell>
-<table:table-cell table:number-columns-repeated="1012"/>
+<table:table-cell><text:p>TR-1</text:p></table:table-cell>
+<table:table-cell><office:annotation><text:p>Notiz</text:p></office:annotation><text:p><text:a xlink:href="../../Fotodatenbank/Mz%201%20%C3%A4&amp;b.jpg#Mz">Fossil</text:a><text:a xlink:href="../../Fotodatenbank/fehlt.jpg">a</text:a><text:a xlink:href="../../Fotodatenbank/Mz%201.tif">b</text:a><text:a xlink:href="../../Fotodatenbank/fehlt.jpg"/></text:p></table:table-cell>
+<table:table-cell><text:p>Phacopida</text:p></table:table-cell>
+<table:table-cell><text:p>Phacopina</text:p></table:table-cell>
+<table:table-cell><text:p>Phacopidae</text:p></table:table-cell>
+<table:table-cell><text:p>Phacops<text:s text:c="2"/>&amp; <text:span>Dalmanites</text:span></text:p></table:table-cell>
+<table:table-cell><text:p>Devon</text:p></table:table-cell>
+<table:table-cell><text:p>ca. 390 Mio. Jahre</text:p></table:table-cell>
+<table:table-cell table:number-columns-repeated="2"/>
+<table:table-cell><text:p>Bank 3</text:p></table:table-cell>
+<table:table-cell><text:p>Steinbruch,</text:p><text:p>Eifel</text:p></table:table-cell>
+<table:table-cell><text:p>60 × 30 mm</text:p></table:table-cell>
+<table:table-cell office:value-type="float" office:value="3.5"><text:p>3,5</text:p></table:table-cell>
+<table:table-cell><text:p>dito<text:line-break/>beide Augen</text:p></table:table-cell>
+<table:table-cell><text:p><text:a xlink:href="../nicht-verknuepfen.jpg">Sammlung A, 1980</text:a><text:s/></text:p></table:table-cell>
+<table:table-cell table:number-columns-repeated="1008"/>
 </table:table-row>"#;
 
     // Die Tabelle verlinkt ihre Fotos im Nachbarordner „Fotodatenbank“.
@@ -665,7 +688,7 @@ fn ods_import() -> Result<()> {
         );
         let d = detail(&without, find(&without, Filter::default())?[0])?;
         assert_eq!(d["photos"], serde_json::json!([]));
-        assert_eq!(d["original"]["Fotolink1"], "ab");
+        assert_eq!(d["original"]["Fotolink"], "Fossilab");
     }
 
     assert_eq!(
@@ -682,24 +705,40 @@ fn ods_import() -> Result<()> {
     let ids = find(&db, Filter::default())?;
     assert_eq!(ids.len(), 2);
     assert_eq!(
-        crystal_journey::catalog::rows(&db, ids.clone())?[1]["reference"],
+        trilobitarium::catalog::rows(&db, ids.clone())?[1]["reference"],
         true
     );
     let d = detail(&db, ids[1])?;
-    assert_eq!(d["fields"]["code"], "Mz-1");
-    assert_eq!(d["fields"]["mineral"], "Fluorit  & Baryt");
-    assert_eq!(d["fields"]["companions"], "");
-    assert_eq!(d["fields"]["place"], "Grube Clara,\nWolfach");
-    assert_eq!(d["fields"]["price"], "3,5");
-    assert_eq!(d["fields"]["cents"], 350);
-    assert_eq!(d["fields"]["form"], "Stufe");
-    assert_eq!(d["original"]["Fotolink1"], "ab");
+    for (key, value) in [
+        ("code", "TR-1"),
+        ("photoLink", "Fossilab"),
+        ("order", "Phacopida"),
+        ("suborder", "Phacopina"),
+        ("family", "Phacopidae"),
+        ("species", "Phacops  & Dalmanites"),
+        ("epoch", "Devon"),
+        ("age", "ca. 390 Mio. Jahre"),
+        ("group", ""),
+        ("formation", ""),
+        ("bed", "Bank 3"),
+        ("place", "Steinbruch,\nEifel"),
+        ("matrixSize", "60 × 30 mm"),
+        ("fossilLength", "3,5"),
+        ("notes", "dito\nbeide Augen"),
+        ("provenance", "Sammlung A, 1980"),
+    ] {
+        assert_eq!(d["fields"][key], value, "{key}");
+    }
+    assert_eq!(d["original"]["Provenienz"], "Sammlung A, 1980 ");
+    assert_eq!(d["original"].as_object().unwrap().len(), 16);
+    assert_eq!(
+        d["photoTargets"],
+        serde_json::json!(["Mz 1 ä&b.jpg", "fehlt.jpg"])
+    );
+    assert!(d["fields"]["cents"].is_null());
     assert_eq!(d["photos"].as_array().unwrap().len(), 1);
     assert_eq!(d["photos"][0]["path"], photo.to_string_lossy().as_ref());
     assert!(!files::image(&photo, true)?.is_empty());
-    assert_eq!(d["original"]["Fotolink2"], "");
-    assert_eq!(import::cents("1,2"), Some(120));
-    assert_eq!(import::cents("WH 5"), None);
     Ok(())
 }
 
@@ -718,7 +757,6 @@ fn ods_relocated_photos() -> Result<()> {
     std::fs::write(photos.join("#1.JPEG"), b"")?;
     let rows = r#"<table:table-row>
 <table:table-cell><text:p>Q-1</text:p></table:table-cell>
-<table:table-cell><text:p>Quarz</text:p></table:table-cell>
 <table:table-cell><text:p>
 <text:a xlink:href="../../Fotodatenbank/B%C3%A4che/%231.JPEG">Bild</text:a>
 <text:a xlink:href="../../Fotodatenbank/Bäche/%231.JPEG#oben">Noch einmal</text:a>
@@ -739,12 +777,13 @@ fn ods_relocated_photos() -> Result<()> {
     }
     std::fs::write(&file, b"")?;
     assert_eq!(table.preview(Some(&photos))?.photos, 1);
+    assert_eq!(table.preview(Some(&photos.join("Bäche")))?.photos, 1);
     std::fs::remove_file(&file)?;
     let mut db = open(Path::new(":memory:"))?;
     assert!(table.import(&mut db, true, Some(&photos)).is_err());
     assert_eq!(meta(&db)?["count"], 0);
     std::fs::write(&file, b"")?;
-    // Ein Schreibfehler bei den Fotos darf keine Stufen zurücklassen.
+    // Ein Schreibfehler bei den Fotos darf keine Fossilien zurücklassen.
     db.execute_batch(
         "CREATE TRIGGER fail_photo BEFORE INSERT ON photo BEGIN SELECT RAISE(ABORT, 'Fehler'); END;",
     )?;
@@ -763,7 +802,6 @@ fn ods_without_photo_links() -> Result<()> {
     let dir = tempdir()?;
     let rows = r#"<table:table-row>
 <table:table-cell><text:p>Q-1</text:p></table:table-cell>
-<table:table-cell><text:p>Quarz</text:p></table:table-cell>
 <table:table-cell><text:p><text:a xlink:href="https://example.org/foto.jpg">Web</text:a></text:p></table:table-cell>
 <table:table-cell><text:p><text:a xlink:href="../Rechnung.pdf">Beleg</text:a></text:p></table:table-cell>
 </table:table-row>"#;
@@ -776,55 +814,94 @@ fn ods_without_photo_links() -> Result<()> {
 }
 
 #[test]
-fn local_collection() -> Result<()> {
-    let path = Path::new("../../dataset/Mineraliensammlung 047 2026.ods");
-    if !path.exists() {
-        return Ok(());
+fn ods_named_or_omitted_provenance_and_safe_restore() -> Result<()> {
+    let dir = tempdir()?;
+    let row = r#"<table:table-row><table:table-cell><text:p>TR-012</text:p></table:table-cell>
+        <table:table-cell table:number-columns-repeated="14"/>
+        <table:table-cell><text:p>Sammlung A 1978</text:p></table:table-cell>
+        </table:table-row>"#;
+    let wrong = ODS_COLUMNS.replace("Provenienz", "Preis");
+    assert!(import::read(&ods_with_header(dir.path(), &wrong, row)?).is_err());
+    let extra = row.replace(
+        "</table:table-row>",
+        "<table:table-cell><text:p>Rest</text:p></table:table-cell></table:table-row>",
+    );
+    assert!(import::read(&collection_ods(dir.path(), &extra)?).is_err());
+    for header in [
+        ODS_COLUMNS,
+        ODS_COLUMNS.strip_suffix("|Provenienz").unwrap(),
+    ] {
+        let path = ods_with_header(dir.path(), header, row)?;
+        let mut db = open(Path::new(":memory:"))?;
+        import::read(&path)?.import(&mut db, false, None)?;
+        let mut f: Fields = serde_json::from_value(detail(&db, 1)?["fields"].clone())?;
+        assert_eq!(f.provenance, "Sammlung A 1978");
+        assert!(f.species.is_empty());
+        f.formation = "Wheeler Shale".into();
+        save(&mut db, Some(1), f, false, &[])?;
+        assert_eq!(detail(&db, 1)?["original"]["Provenienz"], "Sammlung A 1978");
+        assert_eq!(
+            find(
+                &db,
+                Filter {
+                    q: "wheeler".into(),
+                    ..Default::default()
+                }
+            )?,
+            [1]
+        );
+        let backup = dir.path().join(format!("backup-{}.sqlite", header.len()));
+        files::backup(&db, &backup)?;
+        let foreign = rusqlite::Connection::open(&backup)?;
+        foreign.execute_batch("PRAGMA application_id=0")?;
+        drop(foreign);
+        assert!(files::restore(&mut db, &backup, dir.path()).is_err());
+        assert_eq!(detail(&db, 1)?["fields"]["formation"], "Wheeler Shale");
     }
+    Ok(())
+}
+
+#[test]
+fn photo_targets_win_over_number_and_preserve_shared_photos() -> Result<()> {
+    use trilobitarium::index::index;
+    let dir = tempdir()?;
+    let photos = dir.path().join("Fotos");
+    std::fs::create_dir(&photos)?;
+    std::fs::write(photos.join("TR-11 Über.JPG"), b"")?;
+    let mut rows = String::new();
+    for code in ["TR-1", "TR-2", "TR-3", "TR-4"] {
+        rows.push_str(&format!(r#"<table:table-row>
+            <table:table-cell><text:p>{code}</text:p></table:table-cell>
+            <table:table-cell><text:p><text:a xlink:href="../../Fotodatenbank/Fotos/TR-11%20%C3%9Cber.jpg">Bild</text:a></text:p></table:table-cell>
+            </table:table-row>"#));
+    }
+    let table = import::read(&collection_ods(dir.path(), &rows)?)?;
     let mut db = open(Path::new(":memory:"))?;
-    let table = import::read(path)?;
-    assert_eq!(table.links(), 37067);
-    assert_eq!(table.preview(Some(tempdir()?.path()))?.unsupported, 20);
-    assert_eq!(table.import(&mut db, false, None)?.specimens, 55671);
-    assert!(table.import(&mut db, false, None).is_err());
-    let m = meta(&db)?;
-    assert_eq!(m["count"], 55671);
-    assert_eq!(m["places"].as_array().unwrap().len(), 12653);
-    // Mitgezählt sind 137 Stufen mit Fotolinks nur außerhalb der Fotospalten.
-    assert_eq!(m["refs"], 13240);
-    let duplicate_count:i64=db.query_row("SELECT count(*) FROM (SELECT code FROM specimen WHERE code!='' GROUP BY code COLLATE BINARY HAVING count(*)>1)",[],|r|r.get(0))?;
-    assert_eq!(duplicate_count, 1796);
-    let ids = find(
-        &db,
-        Filter {
-            q: "Menzenschwand".into(),
-            ..Default::default()
-        },
-    )?;
-    assert_eq!(ids.len(), 99);
-    let first = rows(&db, ids[..2].to_vec())?;
-    assert_eq!(first[0]["country"], "Deutschland");
-    let id = ids[0];
-    let d = detail(&db, id)?;
-    let value = d["original"]["Wert_DM"].as_str().unwrap_or_default();
-    let cents = import::cents(value);
-    assert!(cents.is_some());
-    assert_eq!(d["fields"]["cents"], serde_json::json!(cents));
-    assert_eq!(d["fields"]["currency"], "DM");
-    let mut edited: Fields = serde_json::from_value(d["fields"].clone())?;
-    edited.form = "Neue Beschreibung".into();
-    save(&mut db, Some(id), edited, false, &[])?;
-    let current = detail(&db, id)?;
-    assert_eq!(current["original"], d["original"]);
-    assert_eq!(current["fields"]["form"], "Neue Beschreibung");
+    table.import(&mut db, false, None)?;
+    let other = save(&mut db, None, specimen("TR-11"), false, &[])?;
+    let (stats, open) = index(&mut db, &photos)?;
+    assert_eq!(stats.added, 4);
+    assert!(open.is_empty());
+    assert_eq!(detail(&db, other)?["photos"], serde_json::json!([]));
+    let mut edit: Fields = serde_json::from_value(detail(&db, 1)?["fields"].clone())?;
+    edit.notes = "Neue Notiz".into();
+    save(&mut db, Some(1), edit.clone(), false, &[])?;
+    assert_eq!(detail(&db, 1)?["photoTargets"].as_array().unwrap().len(), 1);
+    edit.photo_link = "Neues Bild".into();
+    save(&mut db, Some(1), edit, false, &[])?;
+    let d = detail(&db, 1)?;
+    assert_eq!(d["photoTargets"], serde_json::json!([]));
+    assert_eq!(d["photos"].as_array().unwrap().len(), 1);
+    assert_eq!(d["original"]["Fotolink"], "Bild");
+    assert_eq!(index(&mut db, &photos)?.0.added, 0);
     Ok(())
 }
 
 #[test]
 fn photo_is_referenced_and_coordinates_survive_restart() -> Result<()> {
     let temp = tempdir()?;
-    let path = temp.path().join("Mineralien.sqlite");
-    let photo = temp.path().join("Stufe 23.png");
+    let path = temp.path().join("Trilobitarium.sqlite");
+    let photo = temp.path().join("Fossil 23.png");
     let source = include_bytes!("../icons/128x128.png");
     std::fs::write(&photo, source)?;
     let mut db = open(&path)?;
@@ -878,7 +955,7 @@ fn photo_is_referenced_and_coordinates_survive_restart() -> Result<()> {
 
 #[test]
 fn photo_index() -> Result<()> {
-    use crystal_journey::index::{index, Indexed};
+    use trilobitarium::index::{index, Indexed};
     let dir = tempdir()?;
     let folder = dir.path().join("#Gesamtforum");
     std::fs::create_dir_all(folder.join("Unterordner"))?;
@@ -887,9 +964,10 @@ fn photo_index() -> Result<()> {
     let add = |code: &str, place: &str, link: &str| {
         let fields = Fields {
             place: place.into(),
+            photo_link: link.into(),
             ..specimen(code)
         };
-        let original = serde_json::json!({ "Fotolink1": link }).to_string();
+        let original = serde_json::json!({ "Fotolink": link }).to_string();
         write(&tx, None, &fields, false, Some(original))
     };
     // Der alte Fotoverweis von Mz-1 nennt ein Foto, dessen Name mit einer anderen Nummer beginnt.
@@ -898,7 +976,7 @@ fn photo_index() -> Result<()> {
     let clara = add("Mz-7", "Grube Clara, Wolfach", "")?;
     let twin = add("Mz-7", "Menzenschwand", "Mz-7 alt 01Mz-7 alt")?;
     let nine = add("Mz-9", "Menzenschwand", "")?;
-    // „01“ steht in mehr alten Fotoverweisen, als ein Foto Stufen haben kann.
+    // „01“ steht in mehr alten Fotoverweisen, als ein Foto Fossilien haben kann.
     for i in 0..4 {
         add(
             &format!("Q-{i}"),
@@ -909,7 +987,7 @@ fn photo_index() -> Result<()> {
     tx.commit()?;
     for name in [
         "Mz-1 2020 (C).JPG",
-        "Unterordner/ell ew  2-1 Stufe.png",
+        "Unterordner/ell ew  2-1 Fossil.png",
         "Mz-7 Wolfach.jpg",
         "Mz-7 2021.jpg",
         "Mz-7 alt 01.jpg",
@@ -953,7 +1031,7 @@ fn photo_index() -> Result<()> {
     let (done, open) = index(&mut db, &folder)?;
     assert_eq!(done, expected);
     assert_eq!(names(&db, one)?, ["Mz-1 2020 (C).JPG", "Mz-9 Foto.jpg"]);
-    assert_eq!(names(&db, spaced)?, ["ell ew  2-1 Stufe.png"]);
+    assert_eq!(names(&db, spaced)?, ["ell ew  2-1 Fossil.png"]);
     assert_eq!(names(&db, clara)?, ["Mz-7 Wolfach.jpg"]);
     assert_eq!(names(&db, twin)?, ["Mz-7 alt 01.jpg", "Mz-7 alt 01.jpg"]);
     assert!(names(&db, nine)?.is_empty());
@@ -970,7 +1048,7 @@ fn photo_index() -> Result<()> {
     let mut book: Xlsx<_> = open_workbook(list)?;
     let cells = book.worksheet_range("Fotos ohne Zuordnung")?;
     assert_eq!(cells.get_size(), (4, 3));
-    assert_eq!(cells[(0, 2)], "Mögliche Stufen");
+    assert_eq!(cells[(0, 2)], "Mögliche Fossilien");
     for (i, row) in open.iter().enumerate() {
         for (j, field) in row.iter().enumerate() {
             assert_eq!(cells[(i + 1, j)].to_string(), *field);

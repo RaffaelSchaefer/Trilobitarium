@@ -6,7 +6,7 @@ export type Review = {
   name: string;
   error?: undefined;
   id: number | null;
-  /** Aktueller Stand der Stufe, bei einer neuen Stufe leer. */
+  /** Aktueller Stand des Fossils, bei einem neuen Fossil leer. */
   before: Fields;
   after: Fields;
   duplicate: string | null;
@@ -25,12 +25,22 @@ export type ReviewView = {
 
 export const publicFields = [
   "code",
-  "mineral",
+  "species",
   "place",
-  "companions",
-  "form",
+  "order",
+  "suborder",
+  "family",
+  "epoch",
+  "age",
+  "group",
+  "formation",
+  "bed",
+  "matrixSize",
+  "fossilLength",
+  "notes",
 ] as const;
 export const privateFields = [
+  "provenance",
   "kind",
   "source",
   "year",
@@ -111,13 +121,13 @@ export function reviewGroups(entries: Entry[], query: string) {
           : "print" in entry
             ? [
                 entry.print.layout.design.name,
-                ...entry.print.rows.flatMap(({ code, mineral }) => [
+                ...entry.print.rows.flatMap(({ code, species }) => [
                   code,
-                  mineral,
+                  species,
                 ]),
               ]
-            : [entry.before, entry.after].flatMap(
-                ({ code, mineral, place }) => [code, mineral, place],
+            : [entry.before, entry.after].flatMap((row) =>
+                publicFields.map((field) => row[field]),
               );
       const text = normalize(values.join(" "));
       if (!words.every((word) => text.includes(word))) continue;
@@ -131,7 +141,7 @@ export function reviewGroups(entries: Entry[], query: string) {
 }
 
 // Das Backend sortiert die Dateinamen aufsteigend. Nach einer Übernahme
-// rückt die nächste Stufe nach, am Listenende die vorherige.
+// rückt das nächste Fossil nach, am Listenende die vorherige.
 export function reviewPosition(entries: Entry[], name?: string) {
   if (name === undefined) return 0;
   const position = entries.findIndex((entry) => entry.name >= name);

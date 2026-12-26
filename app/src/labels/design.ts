@@ -3,19 +3,52 @@ import { encode } from "uqr";
 import type { LabelRow } from "../api";
 import type { Sheet } from "./sheet";
 
+import { fossilFields, fieldLabel } from "../factFields.ts";
+
+export type Specimen = Omit<LabelRow, "id">;
+
+// The same allowlist drives text placeholders and the fields passed to the renderer.
+// The acquisition year is only available as a dedicated field.
+export const placeholders = {
+  code: fossilFields.code,
+  species: fossilFields.species,
+  order: fossilFields.order,
+  suborder: fossilFields.suborder,
+  family: fossilFields.family,
+  epoch: fossilFields.epoch,
+  age: fossilFields.age,
+  group: fossilFields.group,
+  formation: fossilFields.formation,
+  bed: fossilFields.bed,
+  place: fossilFields.place,
+  country: ["Land", "Country"],
+  matrixSize: fossilFields.matrixSize,
+  fossilLength: fossilFields.fossilLength,
+  notes: fossilFields.notes,
+  provenance: fossilFields.provenance,
+} as const satisfies Record<
+  Exclude<keyof Specimen, "year">,
+  readonly [string, string]
+>;
+
 export const fields = {
-  mineral: () => "Mineral",
-  code: () => t("Nummer", "Number"),
-  place: () => t("Fundort", "Locality"),
+  species: () => fieldLabel("species"),
+  code: () => fieldLabel("code"),
+  order: () => fieldLabel("order"),
+  suborder: () => fieldLabel("suborder"),
+  family: () => fieldLabel("family"),
+  epoch: () => fieldLabel("epoch"),
+  age: () => fieldLabel("age"),
+  group: () => fieldLabel("group"),
+  formation: () => fieldLabel("formation"),
+  bed: () => fieldLabel("bed"),
+  place: () => fieldLabel("place"),
   country: () => t("Land", "Country"),
-  formula: () => t("Formel", "Formula"),
-  system: () => t("Kristallsystem", "Crystal system"),
-  strunz: () => "Strunz 9",
-  lapis: () => "Lapis",
-  companions: () => t("Paragenese", "Associated minerals"),
-  form: () => t("Ausprägung", "Habit"),
+  matrixSize: () => fieldLabel("matrixSize"),
+  fossilLength: () => fieldLabel("fossilLength"),
+  notes: () => fieldLabel("notes"),
   year: () => t("Erwerbsjahr", "Acquisition year"),
-  provenance: () => t("Vorbesitz", "Previous owner"),
+  provenance: () => fieldLabel("provenance"),
   caption: () => t("Sammlungsname", "Collection name"),
   logo: () => "Logo",
   qr: () => t("QR-Code", "QR code"),
@@ -23,29 +56,7 @@ export const fields = {
   text: () => t("Freitext", "Custom text"),
 };
 export type Field = keyof typeof fields;
-export type Specimen = Omit<LabelRow, "id"> & {
-  formula: string;
-  system: string;
-  lapis: string;
-  strunz: string;
-  lapisGroup?: boolean;
-};
 
-// Nur ausdrücklich freigegebene Felder. Platzhalter behalten in jeder
-// Oberflächensprache ihre Bedeutung und werden genau einmal ausgewertet.
-export const placeholders = {
-  code: ["Nummer", "Number"],
-  mineral: ["Mineral", "Mineral"],
-  companions: ["Paragenese", "Associated minerals"],
-  form: ["Ausprägung", "Habit"],
-  place: ["Fundort", "Locality"],
-  country: ["Land", "Country"],
-  formula: ["Formel", "Formula"],
-  system: ["Kristallsystem", "Crystal system"],
-  lapis: ["Lapis", "Lapis"],
-  strunz: ["Strunz", "Strunz"],
-  provenance: ["Vorbesitz", "Previous owner"],
-} as const;
 const variables = new Map<string, keyof typeof placeholders>();
 for (const key of Object.keys(placeholders) as (keyof typeof placeholders)[]) {
   for (const name of placeholders[key]) variables.set(name.toLowerCase(), key);
@@ -79,7 +90,7 @@ export type Item = {
   color: string;
   // Frei gesetzte Positionen und Größen in Prozent des Etiketts.
   box?: Box;
-  withCompanions?: boolean;
+  withFamily?: boolean;
 };
 export const presets = [
   "Sammlungsdose",
@@ -131,26 +142,25 @@ export const scale = (s: Sheet, design: Design) =>
     : Math.min(s.width / 60, s.height / 30);
 export const pt = 72 / 25.4;
 
-export const defaultCaption = () =>
-  t("Mineraliensammlung", "Mineral collection");
+export const defaultCaption = () => t("Fossiliensammlung", "Fossil collection");
 
 export function createDesign(
   preset: Design["preset"],
   captionText: string = defaultCaption(),
 ): Design {
   const classic = preset === "Kabinett";
-  const blue = preset === "Systematik";
+  const systematic = preset === "Systematik";
   const blank = preset === "Leere Fläche";
-  const ink = classic ? "#19534c" : blue ? "#224f86" : "#1d2328";
-  const enabled = ["mineral", "place", "country", "code"];
+  const ink = classic ? "#643d24" : systematic ? "#99400b" : "#1d2328";
+  const enabled = ["species", "place", "country", "code"];
   if (classic) enabled.push("caption", "logo", "rule");
-  else if (blue)
-    enabled.push("formula", "system", "strunz", "lapis", "qr", "rule");
-  else if (!blank) enabled.push("form", "companions");
+  else if (systematic)
+    enabled.push("order", "family", "epoch", "formation", "qr", "rule");
+  else if (!blank) enabled.push("epoch", "formation");
   const items = (Object.keys(fields) as Field[])
     .filter((f) => f !== "text")
     .map((field): Item => {
-      const title = field === "mineral";
+      const title = field === "species";
       const code = field === "code";
       const caption = field === "caption";
       return {
@@ -174,18 +184,17 @@ export function createDesign(
               : field === "place"
                 ? 9
                 : 8,
-        color: ["place", "form", "companions", "formula", "year"].includes(
-          field,
-        )
+        color: ["place", "notes", "family", "formation", "year"].includes(field)
           ? "#262b31"
           : ink,
       };
     });
   if (preset === "Sammlungsdose") {
     const sizes: Partial<Record<Field, number>> = {
-      mineral: 10,
-      provenance: 6.5,
-      place: 10,
+      species: 10,
+      epoch: 7,
+      formation: 7,
+      place: 7.5,
       code: 8,
       caption: 6,
     };
@@ -195,14 +204,14 @@ export function createDesign(
       item.color = "#111111";
       item.visible = Object.hasOwn(sizes, item.field);
       item.size = sizes[item.field] ?? 8;
-      if (item.field === "mineral") item.withCompanions = true;
+      if (item.field === "species") item.withFamily = true;
     }
     return { preset, items, frame: "double", ink: "#111111", paper: "#ffffff" };
   }
   return {
     preset,
     items,
-    frame: classic ? "double" : blue || blank ? "none" : "single",
+    frame: classic ? "double" : systematic || blank ? "none" : "single",
     ink,
     paper: "#ffffff",
   };
@@ -250,10 +259,10 @@ export function arrange(design: Design, sheet: Sheet): Box[] {
       bottom -= 10;
       put(code, bottom, 10);
     }
-    const title = active("mineral"),
+    const title = active("species"),
       prev = active("provenance");
     if (title >= 0) {
-      const h = ratio < 0.72 ? 14 : 21;
+      const h = ratio < 0.72 ? 19 : 26;
       put(title, top, h);
       top += h;
     }
@@ -284,7 +293,7 @@ export function arrange(design: Design, sheet: Sheet): Box[] {
         ![
           "caption",
           "code",
-          "mineral",
+          "species",
           "provenance",
           "logo",
           "qr",
@@ -294,7 +303,7 @@ export function arrange(design: Design, sheet: Sheet): Box[] {
           : -1,
       )
       .filter((i) => i >= 0);
-    const weight = (i: number) => (design.items[i].field === "place" ? 4 : 1);
+    const weight = (i: number) => (design.items[i].field === "place" ? 2.5 : 1);
     const unit =
       (bottom - top) / (body.reduce((sum, i) => sum + weight(i), 0) || 1);
     for (const i of body) {
@@ -336,7 +345,7 @@ export function arrange(design: Design, sheet: Sheet): Box[] {
   const weights: number[] = design.items.map(({ field, visible }) => {
     if (!visible || ["code", "caption", "logo", "qr", "rule"].includes(field))
       return 0;
-    return field === "mineral" ? 2 : field === "place" ? 1.4 : 1;
+    return field === "species" ? 2 : field === "place" ? 1.4 : 1;
   });
   const totalWeight = weights.reduce((sum, n) => sum + n, 0);
   let unit = (94 - top) / (totalWeight || 1);
@@ -345,18 +354,22 @@ export function arrange(design: Design, sheet: Sheet): Box[] {
     unit = Math.min(15, unit);
     top += (94 - top - totalWeight * unit) / 2;
   }
-  // Die Formel steht unmittelbar unter dem Mineral.
   const order: Field[] = [
-    "mineral",
-    "provenance",
-    "formula",
-    "system",
-    "strunz",
-    "lapis",
-    "form",
-    "companions",
+    "species",
+    "order",
+    "suborder",
+    "family",
+    "epoch",
+    "age",
+    "group",
+    "formation",
+    "bed",
     "place",
     "country",
+    "matrixSize",
+    "fossilLength",
+    "notes",
+    "provenance",
     "year",
     "text",
   ];
@@ -476,14 +489,14 @@ function fitText(
   }
   if (
     isBox &&
-    item.field === "mineral" &&
-    item.withCompanions &&
+    item.field === "species" &&
+    item.withFamily &&
     box.w / box.h < 6.1 &&
     singleWidth * maxSize > box.w
   ) {
-    const words = text.split(" ");
-    if (words.length >= 3) {
-      const pair = [words.slice(0, 2).join(" "), words.slice(2).join(" ")];
+    const familyStart = text.lastIndexOf(" (");
+    if (familyStart > 0) {
+      const pair = [text.slice(0, familyStart), text.slice(familyStart + 1)];
       const doubleSize = Math.min(
         maxSize,
         box.h / 2.4,
@@ -535,16 +548,19 @@ function fitText(
   return result;
 }
 
-function crystal(box: Box, color: string): Mark {
+function trilobite(box: Box, color: string): Mark {
   const size = Math.min(box.w, box.h);
   return {
     kind: "path",
     x: box.x + (box.w - size) / 2,
     y: box.y + (box.h - size) / 2,
     scale: size / 24,
-    d: "M12 1L18 6V12L22 9V17L16 22H8L2 17V9L6 12V6ZM6 6L12 10L18 6M12 10V22M6 12L9 15V22M18 12L15 15V22",
+    d:
+      "M2 12C2 4 6 1 12 1C18 1 22 4 22 12L19 9C19 17 16 23 12 23C8 23 5 17 5 9Z" +
+      "M5 9Q12 6 19 9M9 8C8 1 16 1 15 8L13.5 19Q12 21 10.5 19L9 8M6 6L7 6M17 6L18 6" +
+      "M5 12Q12 9 19 12M6 15Q12 12 18 15M7 18Q12 15 17 18",
     color,
-    stroke: 1.35,
+    stroke: 1.1,
   };
 }
 
@@ -553,7 +569,7 @@ const encoder = new TextEncoder();
 export function qrIssue(code: string) {
   if (!code.trim())
     return t(
-      "QR-Code fehlt, weil die Stufe keine Nummer hat.",
+      "QR-Code fehlt, weil das Fossil keine Nummer hat.",
       "No QR code because the specimen has no number.",
     );
   if (encoder.encode(code).length > maxQrBytes)
@@ -570,7 +586,7 @@ const linkTooLong = () =>
     "The link is too long for the QR code. Shorten the URL.",
   );
 
-// Nur Pfad, Suchparameter und Fragment dürfen sich je Stufe ändern.
+// Nur Pfad, Suchparameter und Fragment dürfen sich je Fossil ändern.
 export function qrLinkIssue(link: string) {
   const template = link.trim();
   if (!template)
@@ -614,7 +630,7 @@ export function qrContent(
     return {
       value: "",
       issue: t(
-        "QR-Code fehlt. Der Link benötigt eine Stufennummer.",
+        "QR-Code fehlt. Der Link benötigt eine Sammlungsnummer.",
         "No QR code. The link needs a specimen number.",
       ),
     };
@@ -679,18 +695,15 @@ export function fieldText(item: Item, design: Design, row: Specimen) {
   else if (field === "caption") value = item.text;
   else if (field === "provenance")
     value = item.text.trim() || row.provenance || "";
-  else if (field === "strunz") value = row.strunz ? "Strunz " + row.strunz : "";
-  else if (field === "lapis")
-    value = row.lapis
-      ? (row.lapisGroup ? t("Lapis-Gruppe ", "Lapis group ") : "Lapis ") +
-        row.lapis
-      : "";
   else if (
-    field === "mineral" &&
-    item.withCompanions &&
-    !design.items.some((i) => i.visible && i.field === "companions")
+    field === "species" &&
+    item.withFamily &&
+    row.family?.trim() &&
+    !design.items.some((i) => i.visible && i.field === "family")
   )
-    value = [row.mineral, row.companions.replace(/,\s*/gu, " ")].join(" ");
+    value = row.species?.trim()
+      ? row.species + " (" + row.family + ")"
+      : row.family;
   else value = row[field] ?? "";
   value = value.trim().replace(/\s+/gu, " ").normalize();
   if (
@@ -743,7 +756,7 @@ export function drawLabel(
     const { field, color } = item;
     if (field === "logo") {
       if (design.logo && design.logoOpacity === 0) return;
-      marks.push(design.logo ? { kind: "logo", box } : crystal(box, color));
+      marks.push(design.logo ? { kind: "logo", box } : trilobite(box, color));
     } else if (field === "rule") {
       decorationCount++;
       marks.push({

@@ -1,9 +1,9 @@
 use anyhow::Result;
-use crystal_journey::{catalog, files, Request, Store};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::path::Path;
 use tempfile::tempdir;
+use trilobitarium::{catalog, files, Request, Store};
 
 const SOURCE: &str = "https://www.wikidata.org/wiki/Q1549893";
 
@@ -14,7 +14,7 @@ fn collection(folder: &Path) -> Result<Store> {
             label: None,
             id: None,
             fields: catalog::Fields {
-                mineral: "Quarz".into(),
+                species: "Quarz".into(),
                 code: n.to_string(),
                 place: place.into(),
                 currency: "EUR".into(),
@@ -97,7 +97,7 @@ fn invalid_batches_and_sql_errors_leave_the_previous_batch_undoable() -> Result<
             url: "file:///test".into()
         })
         .is_err());
-    let db = catalog::open(&dir.path().join("Mineralien.sqlite"))?;
+    let db = catalog::open(&dir.path().join("Trilobitarium.sqlite"))?;
     db.execute_batch(
         "CREATE TRIGGER fail_link BEFORE INSERT ON location_match WHEN NEW.place_id=3
          BEGIN SELECT RAISE(ABORT,'Schreibfehler'); END;",
@@ -115,7 +115,7 @@ fn invalid_batches_and_sql_errors_leave_the_previous_batch_undoable() -> Result<
 #[test]
 fn undo_skips_manual_edits_and_prior_batches_even_after_restart_and_restore() -> Result<()> {
     let dir = tempdir()?;
-    let live = dir.path().join("Mineralien.sqlite");
+    let live = dir.path().join("Trilobitarium.sqlite");
     let backup = dir.path().join("backup.sqlite");
     let mut store = collection(dir.path())?;
     apply(&mut store, vec![pin(1, "A")])?;
@@ -161,7 +161,7 @@ fn undo_skips_manual_edits_and_prior_batches_even_after_restart_and_restore() ->
 #[test]
 fn version_five_migration_preserves_manual_pins_and_atlas_links() -> Result<()> {
     let dir = tempdir()?;
-    let live = dir.path().join("Mineralien.sqlite");
+    let live = dir.path().join("Trilobitarium.sqlite");
     let old = dir.path().join("old.sqlite");
     let db = Connection::open(&live)?;
     db.execute_batch(include_str!("../src/schema.sql"))?;

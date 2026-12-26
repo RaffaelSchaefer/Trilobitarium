@@ -43,7 +43,17 @@ export function Facts({ entries }: { entries: Record<string, ReactNode> }) {
         .filter(([, v]) => v)
         .map(([k, v]) => (
           <div key={k}>
-            <dt>{k}</dt>
+            <dt>
+              {k.includes("/") ? (
+                <>
+                  {k.slice(0, k.indexOf("/") + 1)}
+                  <wbr />
+                  {k.slice(k.indexOf("/") + 1)}
+                </>
+              ) : (
+                k
+              )}
+            </dt>
             <dd>{v}</dd>
           </div>
         ))}
@@ -185,7 +195,7 @@ export function Photo({
     loadPhoto(id, thumb, () => active)
       .then(async (bytes) => {
         if (!active) return;
-        // Beim schnellen Blättern kann die Stufe schon geschlossen sein,
+        // Beim schnellen Blättern kann das Fossil schon geschlossen sein,
         // während WebKit die Bilddaten noch liest.
         const image = new Image();
         image.src = URL.createObjectURL(
@@ -226,7 +236,7 @@ export async function exportXlsx(ids: number[], notify: Notice) {
     if (file)
       notify(
         t(
-          `${number(ids.length)} ${ids.length === 1 ? "Stufe" : "Stufen"} als Excel-Datei gespeichert in ${file}`,
+          `${number(ids.length)} ${ids.length === 1 ? "Fossil" : "Fossilien"} als Excel-Datei gespeichert in ${file}`,
           `Saved ${number(ids.length)} ${ids.length === 1 ? "specimen" : "specimens"} to ${file}`,
         ),
       );

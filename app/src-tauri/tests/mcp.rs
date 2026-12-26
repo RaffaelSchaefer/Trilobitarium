@@ -2,7 +2,6 @@
 // Nur hier lenkt die Umgebung den Datenordner um. Windows prüft scripts/test-mcp.mjs in der CI.
 #![cfg(unix)]
 use anyhow::{bail, Context, Result};
-use crystal_journey::{catalog::*, trash, Request, Store};
 use serde_json::{json, Value};
 use std::{
     collections::HashSet,
@@ -15,6 +14,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tempfile::{tempdir, TempDir};
+use trilobitarium::{catalog::*, trash, Request, Store};
 
 struct Client {
     child: Child,
@@ -25,7 +25,7 @@ struct Client {
 
 impl Client {
     fn start(home: &Path) -> Result<Self> {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_crystal-journey"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_trilobitarium"))
             .arg("--mcp")
             .env("HOME", home)
             .env("XDG_DATA_HOME", home)
@@ -103,7 +103,7 @@ fn folder(home: &Path) -> PathBuf {
     } else {
         home.to_path_buf()
     };
-    data.join("de.mineraldb.sammlung")
+    data.join("de.trilobitarium.sammlung")
 }
 
 /// Schickt dieselben Anfragen wie die Oberfläche.
@@ -134,15 +134,15 @@ fn accept(store: &mut Store, names: &Value, confirmed: bool) -> Result<Value> {
     )
 }
 
-/// Drei Stufen, die zweite mit einem Foto.
+/// Drei Fossilien, die zweite mit einem Foto.
 fn collection() -> Result<(TempDir, Store)> {
     let home = tempdir()?;
     let folder = folder(home.path());
     let mut store = Store::new(folder.clone())?;
     let photo = folder.join("A2 Fluorit.png");
     image::RgbImage::new(1200, 600).save(&photo)?;
-    let mut db = open(&folder.join("Mineralien.sqlite"))?;
-    for (code, mineral, place, companions, source, cents, photos) in [
+    let mut db = open(&folder.join("Trilobitarium.sqlite"))?;
+    for (code, species, place, family, source, cents, photos) in [
         (
             "A10",
             "Fluorit",
@@ -168,9 +168,9 @@ fn collection() -> Result<(TempDir, Store)> {
             None,
             Fields {
                 code: code.into(),
-                mineral: mineral.into(),
+                species: species.into(),
                 place: place.into(),
-                companions: companions.into(),
+                family: family.into(),
                 kind: "Kauf".into(),
                 source: source.into(),
                 price: "20.-".into(),
@@ -212,11 +212,11 @@ fn the_switch_applies_immediately_and_never_creates_a_collection() -> Result<()>
             assert!(!tool.to_string().contains(unsupported), "{tool}");
         }
         let arguments = match name {
-            "list_values" => json!({"field": "mineral"}),
+            "list_values" => json!({"field": "species"}),
             "get_specimen" => json!({"id": 1}),
             "get_photo" => json!({"photo_id": 1}),
             "prepare_design" => json!({"name": "Fluorit"}),
-            "suggest_changes" => json!({"changes": [{"mineral": "Gold"}]}),
+            "suggest_changes" => json!({"changes": [{"species": "Gold"}]}),
             _ => json!({}),
         };
         let error = client.content(name, arguments).unwrap_err();
@@ -230,9 +230,9 @@ fn the_switch_applies_immediately_and_never_creates_a_collection() -> Result<()>
     fs::write(folder.join("KI-Zugriff.erlaubt"), [])?;
     let error = client.call("collection_overview", json!({})).unwrap_err();
     let error = error.to_string();
-    assert!(error.contains("start Crystal journey once"), "{error}");
-    assert!(!error.contains("de.mineraldb.sammlung"), "{error}");
-    assert!(!folder.join("Mineralien.sqlite").exists());
+    assert!(error.contains("start Trilobitarium once"), "{error}");
+    assert!(!error.contains("de.trilobitarium.sammlung"), "{error}");
+    assert!(!folder.join("Trilobitarium.sqlite").exists());
     fs::remove_file(folder.join("KI-Zugriff.erlaubt"))?;
 
     let mut store = Store::new(folder.clone())?;
@@ -272,12 +272,12 @@ fn the_switch_applies_immediately_and_never_creates_a_collection() -> Result<()>
 #[test]
 fn suggestions_change_nothing_until_the_user_accepts_them() -> Result<()> {
     let (home, mut store) = collection()?;
-    let path = folder(home.path()).join("Mineralien.sqlite");
+    let path = folder(home.path()).join("Trilobitarium.sqlite");
     let mut client = Client::start(home.path())?;
     let changes = json!({"changes": [
-        {"id": 1, "form": " Würfel, 4 cm\ngelb ", "companions": ""},
-        {"id": 2, "mineral": "Fluorit", "form": null},
-        {"mineral": "Azurit", "code": "N1", "locality": "Tsumeb, Namibia", "acquisition": "Kauf",
+        {"id": 1, "notes": " Würfel, 4 cm\ngelb ", "family": ""},
+        {"id": 2, "species": "Fluorit", "notes": null},
+        {"species": "Azurit", "code": "N1", "locality": "Tsumeb, Namibia", "acquisition": "Kauf",
             "source": "Börse München", "year": "2024", "price": "20 €", "value": 25.5},
     ]});
     let before = fs::read(&path)?;
@@ -294,9 +294,9 @@ fn suggestions_change_nothing_until_the_user_accepts_them() -> Result<()> {
     let (list, names) = proposals(&mut store)?;
     assert_eq!(names.as_array().unwrap().len(), 2);
     assert_eq!(list[0]["id"], 1);
-    assert_eq!(list[0]["before"]["companions"], "Quarz");
-    assert_eq!(list[0]["after"]["companions"], "");
-    assert_eq!(list[0]["after"]["form"], "Würfel, 4 cm\ngelb");
+    assert_eq!(list[0]["before"]["family"], "Quarz");
+    assert_eq!(list[0]["after"]["family"], "");
+    assert_eq!(list[0]["after"]["notes"], "Würfel, 4 cm\ngelb");
     assert_eq!(list[1]["id"], Value::Null);
     assert_eq!(list[1]["name"], names[1]);
 
@@ -311,19 +311,21 @@ fn suggestions_change_nothing_until_the_user_accepts_them() -> Result<()> {
         accept(&mut store, &names, false)?,
         json!({"accepted": 2, "left": 0})
     );
-    fields["companions"] = json!("");
-    fields["form"] = json!("Würfel, 4 cm\ngelb");
+    fields["family"] = json!("");
+    fields["notes"] = json!("Würfel, 4 cm\ngelb");
     let saved = store.execute(Request::Detail { id: 1 })?;
     assert_eq!(saved["fields"], fields);
     let new = store.execute(Request::Detail { id: 4 })?;
     assert_eq!(new["country"], "Namibia");
     assert_eq!(
         new["fields"],
-        json!({"code": "N1", "mineral": "Azurit", "place": "Tsumeb, Namibia", "form": "",
-            "companions": "", "kind": "Kauf", "source": "Börse München", "year": "2024",
+        json!({"code": "N1", "species": "Azurit", "place": "Tsumeb, Namibia", "notes": "",
+            "photoLink":"","order":"","suborder":"","epoch":"","age":"","group":"","bed":"",
+            "formation":"","matrixSize":"","fossilLength":"","provenance":"",
+            "family": "", "kind": "Kauf", "source": "Börse München", "year": "2024",
             "price": "20 €", "cents": 2550, "currency": "EUR"})
     );
-    // Ein Doppelklick legt die Stufe nicht zweimal an.
+    // Ein Doppelklick legt das Fossil nicht zweimal an.
     assert_eq!(
         accept(&mut store, &names, true)?,
         json!({"accepted": 0, "left": 0})
@@ -337,7 +339,7 @@ fn a_failed_acceptance_can_be_repeated_without_a_second_specimen() -> Result<()>
     let (home, mut store) = collection()?;
     allow(&mut store, "suggest", false)?;
     let mut client = Client::start(home.path())?;
-    client.call("suggest_changes", json!({"changes": [{"mineral": "Gold"}]}))?;
+    client.call("suggest_changes", json!({"changes": [{"species": "Gold"}]}))?;
     let names = proposals(&mut store)?.1;
     let inbox = folder(home.path()).join("KI-Eingang");
     fs::set_permissions(&inbox, fs::Permissions::from_mode(0o500))?;
@@ -361,22 +363,22 @@ fn doubtful_suggestions_need_their_own_confirmation() -> Result<()> {
     Client::start(home.path())?.call(
         "suggest_changes",
         json!({"changes": [
-            {"mineral": "Gold", "code": "a2"},
-            {"id": 1, "form": "Würfel"},
-            {"id": 2, "form": "Oktaeder"},
-            {"id": 3, "form": "Kristall"},
+            {"species": "Gold", "code": "a2"},
+            {"id": 1, "notes": "Würfel"},
+            {"id": 2, "notes": "Oktaeder"},
+            {"id": 3, "notes": "Kristall"},
         ]}),
     )?;
-    // Die Nummer ist vergeben, eine Stufe trägt inzwischen dieses Feld, eine ein anderes Mineral.
-    let db = open(&folder.join("Mineralien.sqlite"))?;
+    // Die Nummer ist vergeben, ein Fossil trägt inzwischen dieses Feld, ein anderes eine neue Art.
+    let db = open(&folder.join("Trilobitarium.sqlite"))?;
     db.execute_batch(
-        "UPDATE specimen SET form='Zwilling' WHERE id=1;
-         UPDATE specimen SET mineral='Baryt' WHERE id=2;",
+        "UPDATE specimen SET notes='Zwilling' WHERE id=1;
+         UPDATE specimen SET species='Baryt' WHERE id=2;",
     )?;
     store.execute(Request::MoveToTrash { id: 3 })?;
     // Fremde Dateien, die erst beim Speichern scheitern würden.
     let before = store.execute(Request::Detail { id: 1 })?["fields"].clone();
-    for (name, field, value) in [("9-9-98", "currency", "DM"), ("9-9-99", "mineral", " ")] {
+    for (name, field, value) in [("9-9-98", "currency", "DM"), ("9-9-99", "year", "bad")] {
         let mut after = before.clone();
         after[field] = json!(value);
         fs::write(
@@ -414,14 +416,14 @@ fn doubtful_suggestions_need_their_own_confirmation() -> Result<()> {
             (
                 None,
                 None,
-                Some("Diese Stufe ist nicht mehr in deiner Sammlung.")
+                Some("Dieses Fossil ist nicht mehr in deiner Sammlung.")
             ),
             (None, None, Some("Dieser Vorschlag ist nicht lesbar.")),
             (None, None, Some("Dieser Vorschlag ist nicht lesbar.")),
         ]
     );
     // Der Vergleich zeigt, was das Übernehmen heute überschreibt.
-    assert_eq!(list[1]["before"]["form"], "Zwilling");
+    assert_eq!(list[1]["before"]["notes"], "Zwilling");
     assert_eq!(
         accept(&mut store, &names, false)?,
         json!({"accepted": 0, "left": 6})
@@ -436,7 +438,7 @@ fn doubtful_suggestions_need_their_own_confirmation() -> Result<()> {
         json!({"accepted": 2, "left": 3})
     );
     assert_eq!(
-        store.execute(Request::Detail { id: 2 })?["fields"]["mineral"],
+        store.execute(Request::Detail { id: 2 })?["fields"]["species"],
         "Baryt"
     );
 
@@ -465,28 +467,32 @@ fn one_invalid_change_rejects_the_whole_call() -> Result<()> {
     allow(&mut store, "suggest", false)?;
     let mut client = Client::start(home.path())?;
     for (invalid, reason) in [
-        (json!({}), "mineral name"),
-        (json!({"id": 1, "mineral": " "}), "mineral name"),
-        (json!({"id": 99, "form": "Würfel"}), "no specimen"),
-        (json!({"id": 1, "form": "a\u{1f}b"}), "control character"),
-        (json!({"id": 1, "code": "A\nB"}), "line break"),
-        (json!({"id": 1, "form": "x".repeat(2001)}), "2000"),
-        (json!({"mineral": "Gold", "year": "24"}), "four-digit"),
+        (json!({}), "species or specimen number"),
         (
-            json!({"mineral": "Gold", "acquisition": "Geschenk"}),
+            json!({"id": 1, "species": " ", "code":""}),
+            "species or specimen number",
+        ),
+        (json!({"id": 99, "notes": "Würfel"}), "no specimen"),
+        (json!({"id": 1, "notes": "a\u{1f}b"}), "control character"),
+        (json!({"id": 1, "code": "A\nB"}), "line break"),
+        (json!({"id": 1, "notes": "x".repeat(2001)}), "2000"),
+        (json!({"species": "Gold", "year": "24"}), "four-digit"),
+        (
+            json!({"species": "Gold", "acquisition": "Geschenk"}),
             "acquisition type",
         ),
-        (json!({"mineral": "Gold", "value": -1}), "value"),
-        (json!({"mineral": "Gold", "value": 1e300}), "value"),
+        (json!({"species": "Gold", "value": -1}), "value"),
+        (json!({"species": "Gold", "value": 1e300}), "value"),
         (
-            json!({"mineral": "Gold", "place": "Clara"}),
+            json!({"species": "Gold", "place": "Clara"}),
             "unknown field",
         ),
-        // Der Erwerb einer vorhandenen Stufe ist nicht freigegeben.
+        // Der Erwerb eines vorhandenen Fossils ist nicht freigegeben.
+        (json!({"id": 1, "provenance": "Alt"}), "does not share"),
         (json!({"id": 1, "price": "30 €"}), "does not share"),
         (json!({"id": 1, "value": 12.5}), "does not share"),
     ] {
-        let changes = json!({"changes": [{"id": 1, "form": "Würfel"}, invalid]});
+        let changes = json!({"changes": [{"id": 1, "notes": "Würfel"}, invalid]});
         let error = client.call("suggest_changes", changes).unwrap_err();
         let error = error.to_string();
         assert!(error.contains(reason), "{reason}: {error}");
@@ -495,7 +501,7 @@ fn one_invalid_change_rejects_the_whole_call() -> Result<()> {
         }
     }
     for amount in [0, 51] {
-        let changes = vec![json!({"mineral": "Gold"}); amount];
+        let changes = vec![json!({"species": "Gold"}); amount];
         assert!(client
             .call("suggest_changes", json!({"changes": changes}))
             .is_err());
@@ -507,8 +513,8 @@ fn one_invalid_change_rejects_the_whole_call() -> Result<()> {
 #[test]
 fn accepting_changes_only_the_suggested_fields() -> Result<()> {
     let (home, mut store) = collection()?;
-    // Alte Sammlungen stehen in DM. Ein neuer Wert bleibt in der Währung der Stufe, wie im Editor.
-    open(&folder(home.path()).join("Mineralien.sqlite"))?
+    // Alte Sammlungen stehen in DM. Ein neuer Wert bleibt in der Währung des Fossils, wie im Editor.
+    open(&folder(home.path()).join("Trilobitarium.sqlite"))?
         .execute("UPDATE specimen SET currency='DM'", [])?;
     allow(&mut store, "suggest", true)?;
     let mut details = vec![
@@ -519,7 +525,7 @@ fn accepting_changes_only_the_suggested_fields() -> Result<()> {
         "suggest_changes",
         json!({"changes": [
             {"id": 1, "price": "30 €", "value": 0.29},
-            {"id": 2, "form": "Oktaeder"},
+            {"id": 2, "notes": "Oktaeder"},
         ]}),
     )?;
     let names = proposals(&mut store)?.1;
@@ -529,7 +535,7 @@ fn accepting_changes_only_the_suggested_fields() -> Result<()> {
     );
     details[0]["fields"]["price"] = json!("30 €");
     details[0]["fields"]["cents"] = json!(29);
-    details[1]["fields"]["form"] = json!("Oktaeder");
+    details[1]["fields"]["notes"] = json!("Oktaeder");
     // Der Vergleich umfasst auch Währung, Foto und Originalzeile.
     assert_eq!(details[1]["photos"].as_array().unwrap().len(), 1);
     assert_eq!(details[1]["original"]["Wert DM"], "geheim");
@@ -544,7 +550,7 @@ fn the_inbox_is_limited_and_never_reveals_its_folder() -> Result<()> {
     let (home, mut store) = collection()?;
     allow(&mut store, "suggest", false)?;
     let mut client = Client::start(home.path())?;
-    let changes = json!({"changes": vec![json!({"mineral": "Gold"}); 50]});
+    let changes = json!({"changes": vec![json!({"species": "Gold"}); 50]});
     let inbox = folder(home.path()).join("KI-Eingang");
     fs::create_dir(&inbox)?;
     let mode = |mode| fs::set_permissions(&inbox, fs::Permissions::from_mode(mode));
@@ -580,14 +586,14 @@ fn searches_combine_filters_and_page_through_all_matches() -> Result<()> {
     for (key, value) in [
         ("specimens", 3),
         ("specimens_with_photos", 1),
-        ("minerals", 2),
+        ("species", 2),
         ("countries", 2),
         ("localities", 3),
     ] {
         assert_eq!(all[key], value, "{key}");
     }
     assert_eq!(
-        all["most_common_minerals"][0],
+        all["most_common_species"][0],
         json!({"name": "Fluorit", "specimens": 2})
     );
     assert_eq!(client.codes(json!({}))?, ["A2", "A10", "B1"]);
@@ -597,14 +603,12 @@ fn searches_combine_filters_and_page_through_all_matches() -> Result<()> {
     );
     assert_eq!(client.codes(json!({"locality": "GRUBE clara"}))?, ["A10"]);
     assert_eq!(
-        client.codes(
-            json!({"mineral": "Fluorit", "companions": "baryt", "country": "Deutschland"})
-        )?,
+        client.codes(json!({"species": "Fluorit", "family": "baryt", "country": "Deutschland"}))?,
         ["A2"]
     );
     assert_eq!(client.codes(json!({"with_photo": true}))?, ["A2"]);
     assert!(client
-        .codes(json!({"locality": "Clara", "mineral": "Quarz"}))?
+        .codes(json!({"locality": "Clara", "species": "Quarz"}))?
         .is_empty());
     assert_eq!(
         client.codes(json!({"sort": "code", "descending": true}))?,
@@ -614,7 +618,7 @@ fn searches_combine_filters_and_page_through_all_matches() -> Result<()> {
     assert_eq!(page["total"], 3);
     assert_eq!(page["specimens"].as_array().unwrap().len(), 1);
     assert_eq!(page["specimens"][0]["code"], "A10");
-    // Ein unbekannter Filter darf nicht still alle Stufen liefern.
+    // Ein unbekannter Filter darf nicht still alle Fossilien liefern.
     assert!(client.codes(json!({"place": "Clara"})).is_err());
     let names = client.call(
         "list_values",
@@ -628,12 +632,12 @@ fn searches_combine_filters_and_page_through_all_matches() -> Result<()> {
 #[test]
 fn results_are_capped() -> Result<()> {
     let (home, _store) = collection()?;
-    let mut db = open(&folder(home.path()).join("Mineralien.sqlite"))?;
+    let mut db = open(&folder(home.path()).join("Trilobitarium.sqlite"))?;
     let tx = db.transaction()?;
     for n in 0..250 {
         let fields = Fields {
             code: format!("C{n}"),
-            mineral: format!("Mineral {n}"),
+            species: format!("Species {n}"),
             currency: "EUR".into(),
             ..Default::default()
         };
@@ -652,7 +656,7 @@ fn results_are_capped() -> Result<()> {
             assert_eq!(found["specimens"].as_array().unwrap().len(), expected);
         }
     }
-    let names = client.call("list_values", json!({"field": "mineral", "limit": 5000}))?;
+    let names = client.call("list_values", json!({"field": "species", "limit": 5000}))?;
     assert_eq!(names["total"], 252);
     assert_eq!(names["values"].as_array().unwrap().len(), 200);
     Ok(())
@@ -701,13 +705,13 @@ fn acquisition_and_value_need_their_own_switch() -> Result<()> {
 #[test]
 fn a_separator_in_the_source_keeps_the_acquisition_hidden() -> Result<()> {
     let (home, _store) = collection()?;
-    let mut db = open(&folder(home.path()).join("Mineralien.sqlite"))?;
+    let mut db = open(&folder(home.path()).join("Trilobitarium.sqlite"))?;
     save(
         &mut db,
         None,
         Fields {
             code: "C1".into(),
-            mineral: "Gold".into(),
+            species: "Gold".into(),
             source: "Händler\u{1f}Notiz".into(),
             currency: "EUR".into(),
             ..Default::default()
@@ -722,7 +726,7 @@ fn a_separator_in_the_source_keeps_the_acquisition_hidden() -> Result<()> {
 }
 
 #[test]
-fn labels_are_readable_and_the_previous_owner_needs_the_acquisition_switch() -> Result<()> {
+fn labels_are_readable_and_the_provenance_needs_the_acquisition_switch() -> Result<()> {
     let (home, mut store) = collection()?;
     let size = json!({"width": 40.5, "height": 30.0});
     ask(
@@ -733,23 +737,23 @@ fn labels_are_readable_and_the_previous_owner_needs_the_acquisition_switch() -> 
         &mut store,
         json!({"action": "changeLabelQueue", "ids": [3, 1, 2], "remove": false}),
     )?;
-    open(&folder(home.path()).join("Mineralien.sqlite"))?.execute(
-        "UPDATE specimen_label SET provenance='ex. coll. Muster' WHERE specimen_id=1",
+    open(&folder(home.path()).join("Trilobitarium.sqlite"))?.execute(
+        "UPDATE specimen SET provenance='ex. coll. Muster' WHERE id=1",
         [],
     )?;
     let mut client = Client::start(home.path())?;
     assert_eq!(
         client.call("label_list", json!({}))?,
         json!({"total": 3, "offset": 0, "specimens": [
-            {"id": 3, "code": "B1", "mineral": "Quarz", "box_size_mm": size},
-            {"id": 1, "code": "A10", "mineral": "Fluorit", "box_size_mm": size},
-            {"id": 2, "code": "A2", "mineral": "Fluorit"},
+            {"id": 3, "code": "B1", "species": "Quarz", "box_size_mm": size},
+            {"id": 1, "code": "A10", "species": "Fluorit", "box_size_mm": size},
+            {"id": 2, "code": "A2", "species": "Fluorit"},
         ]})
     );
     let page = client.call("label_list", json!({"limit": 1, "offset": 2}))?;
     assert_eq!(
         page["specimens"],
-        json!([{"id": 2, "code": "A2", "mineral": "Fluorit"}])
+        json!([{"id": 2, "code": "A2", "species": "Fluorit"}])
     );
     let specimen = client.call("get_specimen", json!({"id": 1}))?;
     assert_eq!(specimen["box_size_mm"], size);
@@ -759,9 +763,9 @@ fn labels_are_readable_and_the_previous_owner_needs_the_acquisition_switch() -> 
 
     allow(&mut store, "read", true)?;
     let shared = client.call("get_specimen", json!({"id": 1}))?;
-    assert_eq!(shared["previous_owner"], "ex. coll. Muster");
+    assert_eq!(shared["provenance"], "ex. coll. Muster");
     let plain = client.call("get_specimen", json!({"id": 3}))?;
-    assert!(plain.get("previous_owner").is_none(), "{plain}");
+    assert!(plain.get("provenance").is_none(), "{plain}");
 
     ask(&mut store, json!({"action": "moveToTrash", "id": 3}))?;
     assert_eq!(client.call("label_list", json!({}))?["total"], 2);
@@ -779,7 +783,7 @@ fn photos_never_reveal_their_folder_and_respect_hidden_and_trash() -> Result<()>
         "https://www.mineralienatlas.de/?l=1"
     );
     assert_eq!(specimen["photos"][0]["file_name"], "A2 Fluorit.png");
-    assert!(!specimen.to_string().contains("de.mineraldb.sammlung"));
+    assert!(!specimen.to_string().contains("de.trilobitarium.sammlung"));
     let photo = json!({"photo_id": specimen["photos"][0]["photo_id"]});
     let image = client.content("get_photo", photo.clone())?;
     assert_eq!(image["type"], "image");
@@ -810,7 +814,7 @@ fn photos_never_reveal_their_folder_and_respect_hidden_and_trash() -> Result<()>
 #[test]
 fn reading_leaves_the_database_untouched() -> Result<()> {
     let (home, _store) = collection()?;
-    let path = folder(home.path()).join("Mineralien.sqlite");
+    let path = folder(home.path()).join("Trilobitarium.sqlite");
     let live = open(&path)?;
     trash::move_to_trash(&live, 3)?;
     live.execute("UPDATE trash SET expires_at=1", [])?;
@@ -823,7 +827,7 @@ fn reading_leaves_the_database_untouched() -> Result<()> {
     live.execute_batch("PRAGMA user_version=5")?;
     let mut client = Client::start(home.path())?;
     let error = client.call("collection_overview", json!({})).unwrap_err();
-    assert!(error.to_string().contains("start Crystal journey once"));
+    assert!(error.to_string().contains("start Trilobitarium once"));
     let version: i64 = live.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     assert_eq!(version, 5);
     assert!(open_read_only(&home.path().join("missing.sqlite")).is_err());
@@ -834,7 +838,7 @@ fn reading_leaves_the_database_untouched() -> Result<()> {
 #[test]
 fn saving_waits_for_a_running_query() -> Result<()> {
     let (home, _store) = collection()?;
-    let path = folder(home.path()).join("Mineralien.sqlite");
+    let path = folder(home.path()).join("Trilobitarium.sqlite");
     let reader = open_read_only(&path)?;
     let mut app = open(&path)?;
     reader.execute_batch("BEGIN; SELECT count(*) FROM specimen;")?;
@@ -845,7 +849,7 @@ fn saving_waits_for_a_running_query() -> Result<()> {
     let start = Instant::now();
     let fields = Fields {
         code: "N1".into(),
-        mineral: "Gold".into(),
+        species: "Gold".into(),
         currency: "EUR".into(),
         ..Default::default()
     };
@@ -867,7 +871,7 @@ fn label_png(client: &mut Client, arguments: Value) -> Result<Vec<u8>> {
 fn label_design_and_print_job_are_independent_suggestions() -> Result<()> {
     let (home, mut store) = collection()?;
     allow(&mut store, "suggest", false)?;
-    let path = folder(home.path()).join("Mineralien.sqlite");
+    let path = folder(home.path()).join("Trilobitarium.sqlite");
     let mut client = Client::start(home.path())?;
     let old = client.call(
         "prepare_design",
@@ -878,7 +882,7 @@ fn label_design_and_print_job_are_independent_suggestions() -> Result<()> {
             names: vec![old["design_id"].as_str().unwrap().into()],
             confirmed: true,
         },
-        crystal_journey::Language::En,
+        trilobitarium::Language::En,
     )?;
     let mut library = store.execute(Request::LabelLibrary)?;
     let items = library["templates"][0]["design"]["items"]
@@ -886,7 +890,7 @@ fn label_design_and_print_job_are_independent_suggestions() -> Result<()> {
         .unwrap();
     assert!(items
         .iter()
-        .any(|i| i["field"] == "caption" && i["text"] == "Mineral collection"));
+        .any(|i| i["field"] == "caption" && i["text"] == "Fossil collection"));
     library["favorite"] = json!("saved:Dosen");
     library["unreadable"] = json!(["Alt"]);
     store.execute(Request::StoreLabelLibrary {
@@ -905,7 +909,7 @@ fn label_design_and_print_job_are_independent_suggestions() -> Result<()> {
     let before = fs::read(&path)?;
     let draft = client.call("prepare_design", json!({
         "name":" Dosen ", "preset":"Leere Fläche", "specimen_id":3, "paper":"#fff7dd",
-        "items":[{"field":"mineral","font":"Serif","bold":true,"box":{"x":5,"y":5,"w":90,"h":50}},
+        "items":[{"field":"species","font":"Serif","bold":true,"box":{"x":5,"y":5,"w":90,"h":50}},
                  {"field":"text","text":"Nr. {Nummer}"},{"field":"qr"}]
     }))?;
     let id = &draft["design_id"];
@@ -976,20 +980,20 @@ fn label_preview_filters_private_fields_before_expanding_placeholders() -> Resul
     let draft = client.call(
         "prepare_design",
         json!({
-            "name":"Vorbesitz","specimen_id":1,
+            "name":"Provenienz","specimen_id":1,
             "items":[{"field":"code"},{"field":"year"},{"field":"provenance"},
-                     {"field":"text","text":"Sammlung {Previous owner}"}]
+                     {"field":"text","text":"Sammlung {Provenance}"}]
         }),
     )?;
     let show = json!({"design_id":draft["design_id"]});
     let baseline = label_png(&mut client, show.clone())?;
-    let db = open(&folder(home.path()).join("Mineralien.sqlite"))?;
+    let db = open(&folder(home.path()).join("Trilobitarium.sqlite"))?;
     db.execute("UPDATE specimen SET year='1994' WHERE id=1", [])?;
     allow(&mut store, "read", true)?;
     let year = label_png(&mut client, show.clone())?;
     assert!(year != baseline);
     db.execute(
-        "INSERT INTO specimen_label(specimen_id,provenance) VALUES(1,'ex. coll. Muster')",
+        "UPDATE specimen SET provenance='ex. coll. Muster' WHERE id=1",
         [],
     )?;
     assert!(label_png(&mut client, show.clone())? != year);
@@ -1052,7 +1056,7 @@ fn invalid_label_requests_leave_the_inbox_and_database_untouched() -> Result<()>
     allow(&mut store, "suggest", false)?;
     store.execute(Request::MoveToTrash { id: 3 })?;
     let root = folder(home.path());
-    let path = root.join("Mineralien.sqlite");
+    let path = root.join("Trilobitarium.sqlite");
     let before = fs::read(&path)?;
     let mut client = Client::start(home.path())?;
     let invalid = json!({
@@ -1107,5 +1111,51 @@ fn invalid_label_requests_leave_the_inbox_and_database_untouched() -> Result<()>
     }
     assert_eq!(fs::read_dir(inbox)?.count(), 501);
     assert_eq!(fs::read(&path)?, before);
+    Ok(())
+}
+
+#[test]
+fn fossil_search_respects_private_fields_and_never_uses_photo_links() -> Result<()> {
+    let (home, mut store) = collection()?;
+    let mut client = Client::start(home.path())?;
+    let mut fields = store.execute(Request::Detail { id: 1 })?["fields"].clone();
+    for (name, value) in [
+        ("order", "Phacopida"),
+        ("species", "Phacops"),
+        ("epoch", "Devon"),
+        ("bed", "Bank A"),
+        ("formation", "Eifelkalk"),
+        ("matrixSize", "42 × 30 mm"),
+        ("fossilLength", "27 mm"),
+        ("provenance", "Altbestand 1982"),
+        ("photoLink", "/privat/NurFotopfad.jpg"),
+    ] {
+        fields[name] = json!(value);
+    }
+    ask(
+        &mut store,
+        json!({"action":"save","id":1,"fields":fields,"confirmed":false,"paths":[]}),
+    )?;
+    let filter = json!({"order":"phacop","epoch":"dev","formation":"kalk","bed":"bank","matrix_size":"42","fossil_length":"27"});
+    for share in [false, true] {
+        allow(&mut store, "read", share)?;
+        let results = client.call("search_specimens", filter.clone())?;
+        assert_eq!(results["total"], 1);
+        let specimen = &results["specimens"][0];
+        assert_eq!(specimen["order"], "Phacopida");
+        assert_eq!(specimen["fossil_length"], "27 mm");
+        assert_eq!(specimen.get("provenance").is_some(), share);
+        assert!(!results.to_string().contains("NurFotopfad"));
+        for (q, n) in [
+            ("NurFotopfad", 0),
+            ("Altbestand", i32::from(share)),
+            ("Phacops 1982", i32::from(share)),
+        ] {
+            assert_eq!(
+                client.call("search_specimens", json!({"query":q}))?["total"],
+                n
+            );
+        }
+    }
     Ok(())
 }

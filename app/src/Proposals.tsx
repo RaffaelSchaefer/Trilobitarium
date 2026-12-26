@@ -85,11 +85,11 @@ function Summary({ entry }: { entry: Entry }) {
       </>
     );
   }
-  const { mineral, code, place } = specimen(entry);
+  const { species, code, place } = specimen(entry);
   const isNew = entry.id === null;
   const warning = needsReview(entry);
   const label = isNew
-    ? t("Neue Stufe", "New specimen")
+    ? t("Neues Fossil", "New specimen")
     : t("Änderung", "Change");
   return (
     <>
@@ -100,7 +100,7 @@ function Summary({ entry }: { entry: Entry }) {
       )}
       <span>
         <span className="reviewItemTitle">
-          <strong>{mineral || t("Ohne Namen", "Unnamed")}</strong>
+          <strong>{species || t("Ohne Namen", "Unnamed")}</strong>
           {code && <span>{code}</span>}
         </span>
         <small>
@@ -155,7 +155,6 @@ function ReviewList({
 
 type Props = {
   meta: Meta;
-  showSystem: boolean;
   settings: () => void;
   revision: string;
   view?: ReviewView;
@@ -167,7 +166,6 @@ type Props = {
 
 export default function Proposals({
   meta,
-  showSystem,
   settings,
   revision,
   view = { filter: "all", query: "" },
@@ -204,7 +202,7 @@ export default function Proposals({
   const ready = batch(visible, "accept");
   const tabs = {
     all: t("Alle", "All"),
-    new: t("Neue Stufen", "New specimens"),
+    new: t("Neue Fossilien", "New specimens"),
     edit: t("Änderungen", "Changes"),
     labels: t("Etiketten", "Labels"),
     warning: t("Einzeln prüfen", "Needs review"),
@@ -295,12 +293,12 @@ export default function Proposals({
           />
         ) : (
           <div className="empty proposalsEmpty">
-            <img src="/crystal-journey.svg" alt="" width="68" height="68" />
+            <img src="/trilobitarium.svg" alt="" width="68" height="68" />
             <h2>{t("Keine offenen Vorschläge", "No pending suggestions")}</h2>
             <p>
               {meta.mcp.access === "suggest"
                 ? t(
-                    "Bitte deinen KI-Assistenten um eine neue Stufe, eine Änderung, ein Etikettendesign oder einen Druckauftrag. Hier prüfst du die Vorschläge.",
+                    "Bitte deinen KI-Assistenten um ein neues Fossil, eine Änderung, ein Etikettendesign oder einen Druckauftrag. Hier prüfst du die Vorschläge.",
                     "Ask your AI assistant for a new specimen, a change, a label design or a print job. Review the suggestions here.",
                   )
                 : t(
@@ -325,8 +323,8 @@ export default function Proposals({
           value={query}
           aria-label={t("Vorschläge durchsuchen", "Search suggestions")}
           placeholder={t(
-            "Mineral, Nr., Fundort, Design",
-            "Mineral, no., locality, design",
+            "Art, Nr., Fundort, Design",
+            "Species, no., locality, design",
           )}
           dismiss={{ "aria-label": t("Suche löschen", "Clear search") }}
           onChange={(_, d) => setView({ filter, query: d.value })}
@@ -410,12 +408,7 @@ export default function Proposals({
             <ReviewList entries={visible} index={index} select={select} />
             <div className="proposalInspect">
               <div className="proposalSheet scroll" key={entry.name}>
-                <ProposalDetail
-                  entry={entry}
-                  meta={meta}
-                  open={open}
-                  showSystem={showSystem}
-                />
+                <ProposalDetail entry={entry} meta={meta} open={open} />
               </div>
               <div className="reviewActions">
                 <div className="reviewSteps">

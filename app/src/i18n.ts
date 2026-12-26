@@ -45,7 +45,16 @@ export function localizeError(message: string) {
 
 const nativeErrors = new Map([
   ["Ungültige Etikettengröße.", "Invalid label dimensions."],
-  ["Ungültiger Vorbesitz.", "Invalid previous owner."],
+  [
+    "Diese Sammlung gehört nicht zu Trilobitarium.",
+    "This collection does not belong to Trilobitarium.",
+  ],
+  [
+    "Die Tabelle enthält weitere Daten hinter der Spalte Provenienz.",
+    "There is additional data after the provenance column.",
+  ],
+  ["Ein Tabellenfeld ist zu lang.", "A spreadsheet cell is too long."],
+  ["Die Tabelle ist zu groß.", "The spreadsheet is too large."],
   ["Ungültige Designbibliothek.", "Invalid design library."],
   ["Datenbank nicht verfügbar.", "Database unavailable."],
   [
@@ -59,12 +68,12 @@ const nativeErrors = new Map([
   ],
   ["Kein Zielordner", "No destination folder"],
   [
-    "Keine gültige Sicherung für Crystal journey.",
-    "This is not a valid Crystal journey backup.",
+    "Keine gültige Sicherung für Trilobitarium.",
+    "This is not a valid Trilobitarium backup.",
   ],
   [
-    "Die Tabellen der Sicherung passen nicht zu Crystal journey.",
-    "The backup tables are incompatible with Crystal journey.",
+    "Die Tabellen der Sicherung passen nicht zu Trilobitarium.",
+    "The backup tables are incompatible with Trilobitarium.",
   ],
   [
     "Die Sicherung enthält ungültige Verweise.",
@@ -83,7 +92,7 @@ const nativeErrors = new Map([
     "Photo file missing or unreadable",
   ],
   ["Dieses Fotoformat wird nicht unterstützt.", "Unsupported photo format."],
-  ["Bitte das Mineral eintragen.", "Enter the mineral name."],
+  ["Bitte Art oder Nummer eintragen.", "Enter a species or specimen number."],
   ["Ungültige Erwerbsart.", "Invalid acquisition type."],
   ["Bitte das Jahr vierstellig eintragen.", "Enter a four-digit year."],
   ["Ungültiger Wert.", "Invalid value."],
@@ -95,7 +104,7 @@ const nativeErrors = new Map([
   ["Bitte die doppelte Nummer bestätigen.", "Confirm the duplicate number."],
   ["Foto nicht gefunden.", "Photo not found."],
   [
-    "Diese Stufe ist nicht mehr in deiner Sammlung.",
+    "Dieses Fossil ist nicht mehr in deiner Sammlung.",
     "This specimen is no longer in your collection.",
   ],
   ["Dieser Vorschlag ist nicht lesbar.", "This suggestion could not be read."],
@@ -134,10 +143,10 @@ const nativeErrors = new Map([
     "Could not open the ODS file.",
   ],
   [
-    "Die Spalten dieser Tabelle passen nicht zur Sammlung. Wähle eine ODS-Datei mit den Spalten A Code, Name, Paragenese …",
-    "The columns do not match the collection. Choose an ODS file with the original columns A Code, Name, Paragenese …",
+    "Die Spalten passen nicht zu Trilobitarium. Erwartet werden Nummer, Fotolink, Ordnung, Unterordnung/Superfamilie, Familie, Art, Epoche, Alter, Gruppe, Formation, Schicht, Fundort, Größe Matrix, Länge Fossil, Besonderheiten und optional Provenienz.",
+    "The columns do not match Trilobitarium. Check the German column headings and their order in the import guide.",
   ],
-  ["Die Datei enthält keine Stufen.", "The file contains no specimens."],
+  ["Die Datei enthält keine Fossilien.", "The file contains no specimens."],
   [
     "Keine Fotos gefunden. Überspringe die Fotopfade oder wähle einen Ordner für den Index.",
     "No photos found. Skip the photo paths or choose a folder to index.",
@@ -147,11 +156,11 @@ const nativeErrors = new Map([
     "Importing requires an empty collection.",
   ],
   [
-    "Diese Stufe ist nicht mehr in der Sammlung.",
+    "Dieses Fossil ist nicht mehr in der Sammlung.",
     "This specimen is no longer in the collection.",
   ],
   [
-    "Diese Stufe ist nicht mehr im Papierkorb.",
+    "Dieses Fossil ist nicht mehr im Papierkorb.",
     "This specimen is no longer in the trash.",
   ],
   [

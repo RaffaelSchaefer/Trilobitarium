@@ -693,46 +693,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crystal-journey"
-version = "1.2.0"
-dependencies = [
- "aho-corasick",
- "anyhow",
- "base64 0.23.1",
- "calamine",
- "dirs",
- "flate2",
- "image",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "objc2-pdf-kit",
- "percent-encoding",
- "quick-xml 0.42.0",
- "regex",
- "rfd",
- "rmcp",
- "rquickjs",
- "rusqlite",
- "rust_xlsxwriter",
- "serde",
- "serde_json",
- "svgtypes",
- "tauri",
- "tauri-build",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tempfile",
- "tiny-skia",
- "tokio",
- "ttf-parser",
- "unicode-normalization",
- "windows",
- "zip",
-]
-
-[[package]]
 name = "cssparser"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4681,6 +4641,46 @@ dependencies = [
  "serde",
  "thiserror 2.0.21",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "trilobitarium"
+version = "1.0.0"
+dependencies = [
+ "aho-corasick",
+ "anyhow",
+ "base64 0.23.1",
+ "calamine",
+ "dirs",
+ "flate2",
+ "image",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "objc2-pdf-kit",
+ "percent-encoding",
+ "quick-xml 0.42.0",
+ "regex",
+ "rfd",
+ "rmcp",
+ "rquickjs",
+ "rusqlite",
+ "rust_xlsxwriter",
+ "serde",
+ "serde_json",
+ "svgtypes",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tempfile",
+ "tiny-skia",
+ "tokio",
+ "ttf-parser",
+ "unicode-normalization",
+ "windows",
+ "zip",
 ]
 
 [[package]]

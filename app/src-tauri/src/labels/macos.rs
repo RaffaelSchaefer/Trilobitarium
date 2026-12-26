@@ -1,10 +1,10 @@
 use anyhow::{ensure, Context, Result};
-use crystal_journey::Language;
 use objc2::{rc::Retained, AnyThread, MainThreadMarker};
 use objc2_app_kit::NSPrintInfo;
 use objc2_foundation::{NSData, NSSize, NSString};
 use objc2_pdf_kit::{PDFDisplayBox, PDFDocument, PDFPrintScalingMode};
 use tauri::AppHandle;
+use trilobitarium::Language;
 
 pub(super) fn print(app: &AppHandle, bytes: Vec<u8>, lang: Language) -> Result<&'static str> {
     let (send, receive) = std::sync::mpsc::channel();

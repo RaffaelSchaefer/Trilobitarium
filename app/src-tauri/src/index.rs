@@ -1,4 +1,4 @@
-//! Fotoindex: verknüpft die Bilder eines Ordners über ihren Dateinamen mit den Stufen.
+//! Fotoindex: verknüpft die Bilder eines Ordners über ihren Dateinamen mit den Fossilien.
 use aho_corasick::AhoCorasick;
 use anyhow::{ensure, Result};
 use rusqlite::{params, Connection};
@@ -6,19 +6,20 @@ use serde::Serialize;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use unicode_normalization::UnicodeNormalization;
 
 /// Ergebnis eines Laufs. Die ersten fünf Zahlen zählen Fotos nach der Regel, die entschieden hat.
 #[derive(Serialize, Default, Debug, PartialEq)]
 pub struct Indexed {
-    /// Der Dateiname steht im alten Fotoverweis der Stufe.
+    /// Der Dateiname steht im alten Fotoverweis des Fossils.
     pub link: usize,
-    /// Der Dateiname beginnt mit der Nummer genau einer Stufe.
+    /// Der Dateiname beginnt mit der Nummer genau eines Fossils.
     pub code: usize,
-    /// Die Nummer ist mehrfach vergeben, der Rest des Dateinamens passt nur zu einer Stufe.
+    /// Die Nummer ist mehrfach vergeben, der Rest des Dateinamens passt nur zu einem Fossil.
     pub words: usize,
-    /// Die Nummer ist mehrfach vergeben und keine Stufe passt besser.
+    /// Die Nummer ist mehrfach vergeben und kein Fossil passt besser.
     pub ambiguous: usize,
-    /// Keine Stufe trägt die Nummer.
+    /// Kein Fossil trägt die Nummer.
     pub unknown: usize,
     /// Dateien in einem Format, das die Sammlung nicht anzeigt.
     pub skipped: usize,
@@ -30,29 +31,30 @@ pub struct Indexed {
     pub kept: usize,
 }
 
-/// In der alten Tabelle gehört ein Foto zu höchstens drei Stufen. Steht ein Dateiname in mehr
-/// Fotoverweisen, ist er zu allgemein (etwa „01“) und der Verweis entscheidet nichts.
+/// Bei mehr als drei Treffern im Freitext ist ein Name wie „01“ zu allgemein.
+/// Explizite Hyperlinkziele haben diese Einschränkung nicht.
 const SHARED: usize = 3;
 
-/// Nicht zugeordnetes Foto: Datei, Grund, mögliche Stufen.
+/// Nicht zugeordnetes Foto: Datei, Grund, mögliche Fossilien.
 pub type Unassigned = [String; 3];
-pub(crate) const UNKNOWN_NUMBER: &str = "Keine Stufe mit dieser Nummer";
+pub(crate) const UNKNOWN_NUMBER: &str = "Kein Fossil mit dieser Nummer";
 pub(crate) const DUPLICATE_NUMBER: &str = "Nummer mehrfach vergeben";
 
 struct Entry {
     id: i64,
     code: String,
-    /// Mineral, Fundort und Paragenese für den Wortvergleich.
+    /// Art, Fundort und Familie für den Wortvergleich.
     text: String,
     label: String,
 }
 
-// ponytail: Kleinschreibung und einfache Leerzeichen, keine Unicode-Normalisierung. Schreibt ein
-// Dateisystem Umlaute zerlegt (NFD, ältere macOS-Datenträger), hilft unicode-normalization.
+// macOS kann Dateinamen mit zerlegten Umlauten liefern, ODS speichert sie oft zusammengesetzt.
 fn fold(s: &str) -> String {
     s.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .nfc()
+        .collect::<String>()
         .to_lowercase()
 }
 
@@ -117,30 +119,42 @@ pub fn index(db: &mut Connection, folder: &Path) -> Result<(Indexed, Vec<Unassig
         .map(|file| fold(&file.file_stem().unwrap_or_default().to_string_lossy()))
         .collect();
 
-    // Alle alten Fotoverweise hintereinander, `starts` führt von der Fundstelle zur Stufe.
+    // Alle alten Fotoverweise hintereinander, `starts` führt von der Fundstelle zum Fossil.
+    let mut targets_by_file: HashMap<String, Vec<usize>> = HashMap::new();
     let (mut entries, mut links, mut starts) = (Vec::new(), String::new(), Vec::new());
     {
         let mut stmt = db.prepare(
-            "SELECT s.id,code,mineral,coalesce(name,''),companions,
-            coalesce(json_extract(original,'$.Fotolink1'),''),coalesce(json_extract(original,'$.Fotolink2'),'')
-            FROM active_specimen s LEFT JOIN place p ON p.id=s.place_id ORDER BY s.id",
+            "SELECT s.id,code,species,coalesce(name,''),family,photo_link,photo_targets,
+             taxon_order,suborder,epoch,age,strat_group,formation,bed,notes
+             FROM active_specimen s LEFT JOIN place p ON p.id=s.place_id ORDER BY s.id",
         )?;
         let mut rows = stmt.query([])?;
         while let Some(row) = rows.next()? {
             let text = |i: usize| row.get::<_, String>(i);
-            let (mineral, place, companions) = (text(2)?, text(3)?, text(4)?);
-            for link in [text(5)?, text(6)?] {
-                if !link.trim().is_empty() {
-                    starts.push((links.len(), entries.len()));
-                    links.push_str(&fold(&link));
-                    links.push('\0');
+            let (species, place, family) = (text(2)?, text(3)?, text(4)?);
+            let targets: Vec<String> = serde_json::from_str(&text(6)?)?;
+            // Echte Hyperlinkziele haben Vorrang vor Beschriftungen und Nummern.
+            for target in targets {
+                let hits = targets_by_file.entry(fold(&target)).or_default();
+                if hits.last() != Some(&entries.len()) {
+                    hits.push(entries.len());
                 }
             }
+            let link = text(5)?;
+            if !link.trim().is_empty() {
+                starts.push((links.len(), entries.len()));
+                links.push_str(&fold(&link));
+                links.push('\0');
+            }
+            let context = (7..=14)
+                .map(text)
+                .collect::<rusqlite::Result<Vec<_>>>()?
+                .join(" ");
             entries.push(Entry {
                 id: row.get(0)?,
                 code: fold(&text(1)?),
-                text: fold(&format!("{mineral} {place} {companions}")),
-                label: format!("{mineral}, {place}"),
+                text: fold(&format!("{species} {place} {family} {context}")),
+                label: format!("{species}, {place}"),
             });
         }
     }
@@ -156,7 +170,7 @@ pub fn index(db: &mut Connection, folder: &Path) -> Result<(Indexed, Vec<Unassig
                 continue;
             }
             let entry = starts[starts.partition_point(|start| start.0 <= hit.start()) - 1].1;
-            // Die Fundstellen kommen in der Reihenfolge der Stufen.
+            // Die Fundstellen kommen in der Reihenfolge der Fossilien.
             let hits: &mut Vec<usize> = &mut linked[hit.pattern().as_usize()];
             if hits.len() <= SHARED && hits.last() != Some(&entry) {
                 hits.push(entry);
@@ -192,7 +206,17 @@ pub fn index(db: &mut Connection, folder: &Path) -> Result<(Indexed, Vec<Unassig
         let named = (1..=words.len().min(longest.unwrap_or(0)))
             .rev()
             .find_map(|n| Some((by_code.get(words[..n].join(" ").as_str())?, n)));
+        let filename = fold(
+            &photos[photo]
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy(),
+        );
         let chosen = match named {
+            _ if targets_by_file.contains_key(&filename) => {
+                done.link += 1;
+                targets_by_file[&filename].clone()
+            }
             _ if (1..=SHARED).contains(&linked[photo].len()) => {
                 done.link += 1;
                 linked[photo].clone()

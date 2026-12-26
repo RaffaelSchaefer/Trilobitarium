@@ -1,4 +1,5 @@
 import { readLanguage } from "./i18n.ts";
+import { defaultColumns, readColumns } from "./columns.ts";
 import type { Prefs } from "./api";
 import { defaultFields, readFields } from "./factFields.ts";
 
@@ -12,8 +13,9 @@ export const defaultPrefs: Prefs = {
   size: 1,
   convert: true,
   atlas: false,
-  mineralFacts: true,
+  fossilFacts: true,
   factFields: defaultFields,
+  columns: defaultColumns,
   locationSuggestions: true,
 };
 
@@ -25,6 +27,7 @@ export function getPrefs(): Prefs {
       ...stored,
       language: readLanguage(stored?.language),
       factFields: readFields(stored?.factFields),
+      columns: readColumns(stored?.columns),
     };
   } catch {
     return defaultPrefs;

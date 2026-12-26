@@ -77,13 +77,13 @@ const featureIcons: Partial<Record<Setting["id"], typeof Map20Regular>> = {
 const mcpSetup = {
   mcpConfig: (command: string) =>
     JSON.stringify(
-      { mcpServers: { "crystal-journey": { command, args: ["--mcp"] } } },
+      { mcpServers: { trilobitarium: { command, args: ["--mcp"] } } },
       null,
       2,
     ),
   mcpCommand: (command: string) =>
     // Unter Windows kennt cmd keine einfachen Anführungszeichen, und Pfade enthalten dort kein ".
-    `claude mcp add --scope user crystal-journey -- ${
+    `claude mcp add --scope user trilobitarium -- ${
       /^[a-z]:\\|^\\\\/i.test(command)
         ? `"${command}"`
         : `'${command.replaceAll("'", `'\\''`)}'`
@@ -576,11 +576,11 @@ export default function Settings({
                 {number(meta.photos)}{" "}
                 {meta.photos === 1
                   ? t(
-                      "Stufe mit sichtbaren Fotos",
+                      "Fossil mit sichtbaren Fotos",
                       "specimen with visible photos",
                     )
                   : t(
-                      "Stufen mit sichtbaren Fotos",
+                      "Fossilien mit sichtbaren Fotos",
                       "specimens with visible photos",
                     )}{" "}
                 · {number(meta.refs)}{" "}
@@ -589,10 +589,10 @@ export default function Settings({
             )}
             {(id === "import" || id === "export") && (
               <p>
-                Mineralien.sqlite · {number(meta.count)}{" "}
+                Trilobitarium.sqlite · {number(meta.count)}{" "}
                 {meta.count === 1
-                  ? t("Stufe", "specimen")
-                  : t("Stufen", "specimens")}{" "}
+                  ? t("Fossil", "specimen")
+                  : t("Fossilien", "specimens")}{" "}
                 · {number(meta.places.length)}{" "}
                 {meta.places.length === 1
                   ? t("Fundort", "locality")
@@ -601,7 +601,7 @@ export default function Settings({
             )}
           </div>
         </div>
-        {id === "mineralFacts" ? (
+        {id === "fossilFacts" ? (
           <div className="factControls">
             <FactFieldPicker
               fields={prefs.factFields}
@@ -734,7 +734,7 @@ export default function Settings({
         <Confirm
           title={t("Sammlung wiederherstellen?", "Restore collection?")}
           text={t(
-            "Die Sicherung ersetzt alle Stufen, Fotopfade, Etikettendesigns und die Etikettenliste. Ältere Sicherungen enthalten keine Etikettendaten. Vorher wird die aktuelle Datenbank im Datenordner gesichert.",
+            "Die Sicherung ersetzt alle Fossilien, Fotopfade, Etikettendesigns und die Etikettenliste. Ältere Sicherungen enthalten keine Etikettendaten. Vorher wird die aktuelle Datenbank im Datenordner gesichert.",
             "The backup will replace all specimens, photo paths, label designs and the label list. Older backups contain no label data. The current database will be backed up in the data folder first.",
           )}
           action={t("Sicherung auswählen …", "Select backup…")}

@@ -1,6 +1,6 @@
 ---
 name: Report a bug
-about: Describe a problem with Crystal journey in English.
+about: Describe a problem with Trilobitarium in English.
 title: "[Bug] "
 labels: bug
 ---

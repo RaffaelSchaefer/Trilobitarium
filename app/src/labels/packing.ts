@@ -97,7 +97,7 @@ function strips(sheet: Sheet, count: number, base: SheetLayout): SheetLayout {
 }
 
 // Unterschiedliche Maße in Listenreihenfolge in bündigen Reihen stellen.
-// Nur die Seitengrenzen merken, auch bei vielen Tausend Stufen.
+// Nur die Seitengrenzen merken, auch bei vielen Tausend Fossilien.
 function shelves(
   sheet: Sheet,
   sizes: Size[],
@@ -171,7 +171,7 @@ function shelves(
   return { layout, used };
 }
 
-// Eine Stufe kann durch Kopien auf mehreren Seiten liegen. Beim Umblättern
+// Ein Fossil kann durch Kopien auf mehreren Seiten liegen. Beim Umblättern
 // die gewählte Seite behalten, sonst zur ersten passenden Seite springen.
 export function locate(layout: SheetLayout, active: number, page: number) {
   const slots = page < layout.pages ? layout.page(page) : [];

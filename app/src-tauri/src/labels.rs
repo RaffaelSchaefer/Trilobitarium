@@ -1,7 +1,7 @@
 use anyhow::{ensure, Context, Result};
-use crystal_journey::{files, Language};
 use serde::Deserialize;
 use tauri::{ipc::InvokeBody, AppHandle};
+use trilobitarium::{files, Language};
 
 #[cfg(target_os = "macos")]
 mod macos;

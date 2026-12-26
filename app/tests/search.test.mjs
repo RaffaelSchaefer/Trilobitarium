@@ -25,7 +25,7 @@ test("translated acquisition labels leave stored rules and search text unchanged
   const original = conditions(search);
   setLanguage("en");
   assert.equal(searchFieldLabel("place"), "Locality");
-  assert.equal(searchFieldLabel("form"), "Habit");
+  assert.equal(searchFieldLabel("notes"), "Notes");
   assert.deepEqual(acquisitionKinds.map(acquisitionKind), [
     "Self-collected",
     "Purchase",
@@ -41,7 +41,7 @@ test("translated acquisition labels leave stored rules and search text unchanged
     "Kauf",
     "Tausch",
   ]);
-  assert.equal(searchFieldLabel("form"), "Ausprägung");
+  assert.equal(searchFieldLabel("notes"), "Besonderheiten");
   assert.deepEqual(conditions(search), original);
 });
 
@@ -111,23 +111,23 @@ test("a bare operator selects a mode without sending an empty text rule", () => 
 });
 
 test("the last sign wins within each field, retaining missing field values", () => {
-  const mineral = { field: "mineral", value: "Silber", exclude: false };
+  const species = { field: "species", value: "Silber", exclude: false };
   const place = { field: "place", value: "12", exclude: false };
   const missing = { field: "country", value: "", exclude: true };
-  const old = [text("Silber"), mineral, place, missing];
+  const old = [text("Silber"), species, place, missing];
   const parsed = parseSearch("+silber +Gold -SILBER");
   assert.deepEqual(parsed.rules, [text("Gold"), text("SILBER", true)]);
   assert.deepEqual(mergeRules(old, parsed.rules), [
-    mineral,
+    species,
     place,
     missing,
     text("Gold"),
     text("SILBER", true),
   ]);
-  assert.deepEqual(old, [text("Silber"), mineral, place, missing]);
-  const lower = { ...mineral, value: "silber" };
-  const excluded = { ...mineral, exclude: true };
-  assert.deepEqual(mergeRules([mineral], [lower, excluded]), [lower, excluded]);
+  assert.deepEqual(old, [text("Silber"), species, place, missing]);
+  const lower = { ...species, value: "silber" };
+  const excluded = { ...species, exclude: true };
+  assert.deepEqual(mergeRules([species], [lower, excluded]), [lower, excluded]);
 });
 
 test("preview and committed chips yield the same conditions", () => {
@@ -145,7 +145,7 @@ test("preview and committed chips yield the same conditions", () => {
 
 test("suggestions replace just the active value and retain previous filters", () => {
   const country = { field: "country", value: "Deutschland", exclude: true };
-  const gold = { field: "mineral", value: "Gold", exclude: false };
+  const gold = { field: "species", value: "Gold", exclude: false };
   const typed = { q: "Harz +Silber +Go", rules: [country] };
   assert.deepEqual(acceptSearch(typed, gold), {
     q: "Harz",
@@ -203,4 +203,11 @@ test("a later menu choice overrides pending input, preserving plain search and u
     q: "Harz",
     rules: [],
   });
+});
+
+test("a spaced numeric specimen suffix is not parsed as an exclusion", () => {
+  const full = parseSearch("TR-A -1-2 -Devon");
+  assert.deepEqual(full.required, ["TR-A", "-1-2"]);
+  assert.deepEqual(full.rules, [text("Devon", true)]);
+  assert.deepEqual(parseSearch("TR-A -1982").rules, [text("1982", true)]);
 });

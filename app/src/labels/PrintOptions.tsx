@@ -225,10 +225,10 @@ export function PrintOptions({
                   <div data-fixed={!!owner || undefined}>
                     <strong>
                       {owner
-                        ? t("Vorbesitz für alle", "Owner on all labels")
-                        : t("Vorbesitz", "Previous owner")}
+                        ? t("Provenienz für alle", "Provenance on all labels")
+                        : t("Provenienz", "Provenance")}
                     </strong>{" "}
-                    {owner || selectedOwner || t("je Stufe", "per specimen")}
+                    {owner || selectedOwner || t("je Fossil", "per specimen")}
                   </div>
                 )}
                 {footer && (
@@ -342,7 +342,7 @@ export function PrintOptions({
             {sheet.copies > 1 && (
               <span>
                 {t(
-                  `${sheet.copies} Kopien je Stufe`,
+                  `${sheet.copies} Kopien je Fossil`,
                   `${sheet.copies} copies per specimen`,
                 )}
               </span>

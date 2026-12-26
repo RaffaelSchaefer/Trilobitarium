@@ -215,20 +215,20 @@ export function SizeList({
   return (
     <div className="sizeList" aria-busy={writing}>
       <div className="queueHeading">
-        <h2>{t("Stufen", "Specimens")}</h2>
+        <h2>{t("Fossilien", "Specimens")}</h2>
         <Button
           size="small"
           appearance="subtle"
           icon={<Add20Regular />}
           disabled={writing}
-          aria-label={t("Stufen hinzufügen", "Add specimens")}
+          aria-label={t("Fossilien hinzufügen", "Add specimens")}
           onClick={add}
         >
           {t("Hinzufügen", "Add")}
         </Button>
       </div>
       <QueueSearch
-        label={t("Mineral oder Nummer", "Mineral or number")}
+        label={t("Art oder Nummer", "Species or number")}
         value={query}
         change={search}
         enter={() => navigate(0)}
@@ -245,7 +245,7 @@ export function SizeList({
             filtered
               ? t("Alle Treffer markieren", "Select all results")
               : t(
-                  "Alle Stufen im Auftrag markieren",
+                  "Alle Fossilien im Auftrag markieren",
                   "Select all specimens in job",
                 )
           }
@@ -259,7 +259,7 @@ export function SizeList({
             {!manual && (
               <SizeMenu
                 label={t(
-                  "Größe für markierte Stufen",
+                  "Größe für markierte Fossilien",
                   "Size for selected specimens",
                 )}
                 sheet={sheet}
@@ -271,7 +271,7 @@ export function SizeList({
                     ids: [...picked],
                     size: sheet,
                     name: t(
-                      `${number(count)} markierte Stufen`,
+                      `${number(count)} markierte Fossilien`,
                       `${number(count)} selected specimens`,
                     ),
                   })
@@ -346,7 +346,7 @@ export function SizeList({
           <div className="noQueueMatches">
             <p>
               {t(
-                "Keine passende Stufe im Auftrag.",
+                "Kein passendes Fossil im Auftrag.",
                 "No matching specimen in the job.",
               )}
             </p>
@@ -358,16 +358,16 @@ export function SizeList({
           <ul
             style={list.style}
             aria-label={t(
-              "Etikettengrößen je Stufe",
+              "Etikettengrößen je Fossil",
               "Label sizes by specimen",
             )}
           >
             {matches.slice(list.start, list.end).map((index, i) => {
-              const { id, mineral, code } = rows[index];
+              const { id, species, code } = rows[index];
               const selected = index === active;
               const size = sizes.get(index) ?? sheet;
               const name =
-                (mineral || t("Ohne Namen", "Unnamed")) +
+                (species || t("Ohne Namen", "Unnamed")) +
                 " · " +
                 (code || t("Ohne Nummer", "No number"));
               const dim = dimensions(size) + " mm";
@@ -409,7 +409,7 @@ export function SizeList({
                     {...keys}
                     onClick={() => focus(index)}
                   >
-                    <strong>{mineral || t("Ohne Namen", "Unnamed")}</strong>
+                    <strong>{species || t("Ohne Namen", "Unnamed")}</strong>
                     <span>{code || t("Ohne Nummer", "No number")}</span>
                   </button>
                   {manual ? (

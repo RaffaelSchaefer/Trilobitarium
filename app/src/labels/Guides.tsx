@@ -23,7 +23,7 @@ export const DraftGuides = memo(function DraftGuides({
       paths[Number(i % 5 === 0)] += `M0 ${i * step}H${width}`;
   }
   return (
-    <g pointerEvents="none" aria-hidden="true" fill="none" stroke="#146a98">
+    <g pointerEvents="none" aria-hidden="true" fill="none" stroke="#a23c00">
       {paths.map(
         (d, i) =>
           d && (
@@ -38,7 +38,7 @@ export const DraftGuides = memo(function DraftGuides({
       {axes && (
         <path
           d={`M${width / 2} 0V${height}M0 ${height / 2}H${width}`}
-          stroke="#0f6cbd"
+          stroke="#b64700"
           strokeOpacity={0.75}
           strokeDasharray="6 4"
           vectorEffect="non-scaling-stroke"

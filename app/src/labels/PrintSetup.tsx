@@ -190,7 +190,7 @@ export default function PrintSetup({
     (data.length !== visible.length ||
       data.some((row, i) => row.id !== visible[i]))
       ? t(
-          "Die Sammlung hat sich geändert. Wähle die Stufen erneut aus.",
+          "Die Sammlung hat sich geändert. Wähle die Fossilien erneut aus.",
           "The collection has changed. Select the specimens again.",
         )
       : undefined);
@@ -308,7 +308,7 @@ export default function PrintSetup({
               onClick={() => showOptions(false)}
             >
               <List20Regular />
-              {t("Stufen", "Specimens")}
+              {t("Fossilien", "Specimens")}
             </button>
             <button
               type="button"
@@ -372,7 +372,7 @@ export default function PrintSetup({
               <Pager
                 page={zoom ? active : index}
                 count={zoom ? ids.length : layout.pages}
-                label={zoom ? t("Stufe", "Specimen") : t("Blatt", "Sheet")}
+                label={zoom ? t("Fossil", "Specimen") : t("Blatt", "Sheet")}
                 go={(n) => {
                   if (zoom) focus(n);
                   else {
@@ -442,11 +442,11 @@ export default function PrintSetup({
                       type="button"
                       onClick={() => openSpecimen(ids[active])}
                       disabled={writing}
-                      title={t("Stufe öffnen", "Open specimen")}
-                      aria-label={t("Stufe öffnen", "Open specimen")}
+                      title={t("Fossil öffnen", "Open specimen")}
+                      aria-label={t("Fossil öffnen", "Open specimen")}
                     >
                       <strong>
-                        {job.rows[active].mineral} {job.rows[active].code}
+                        {job.rows[active].species} {job.rows[active].code}
                       </strong>
                       <ChevronRight20Regular />
                     </button>
@@ -514,7 +514,7 @@ export default function PrintSetup({
                           {issues.length === 1
                             ? issue.name + " · " + issue.reasons[0]
                             : t(
-                                `${number(issues.length)} Stufen auf diesem Blatt prüfen`,
+                                `${number(issues.length)} Fossilien auf diesem Blatt prüfen`,
                                 `Review ${number(issues.length)} specimens on this sheet`,
                               )}
                         </span>
@@ -602,7 +602,7 @@ export default function PrintSetup({
         <Confirm
           title={t("Druckeinstellungen zurücksetzen?", "Reset print settings?")}
           text={t(
-            "Zurück zu DIN A4, 3 mm Abstand und einer Kopie pro Stufe. Die Größen und das Design bleiben erhalten.",
+            "Zurück zu DIN A4, 3 mm Abstand und einer Kopie pro Fossil. Die Größen und das Design bleiben erhalten.",
             "Return to A4, 3 mm spacing and one copy per specimen. Label sizes and the design will stay the same.",
           )}
           action={t("Zurücksetzen", "Reset")}
@@ -633,7 +633,7 @@ export default function PrintSetup({
         <Confirm
           title={t("Einzelgrößen zurücksetzen?", "Reset individual sizes?")}
           text={t(
-            `Die gespeicherten Dosenmaße aller Stufen in dieser Liste werden gelöscht. Sie verwenden dann die Standardgröße ${mm(sheet.width)} × ${mm(sheet.height)} mm.`,
+            `Die gespeicherten Dosenmaße aller Fossilien in dieser Liste werden gelöscht. Sie verwenden dann die Standardgröße ${mm(sheet.width)} × ${mm(sheet.height)} mm.`,
             `Saved box sizes for every specimen in this list will be cleared. They will use the default size of ${mm(sheet.width)} × ${mm(sheet.height)} mm.`,
           )}
           action={t("Zurücksetzen", "Reset")}
@@ -658,11 +658,11 @@ export default function PrintSetup({
             number(remove.length) +
             " " +
             (remove.length === 1
-              ? t("Stufe", "specimen")
-              : t("Stufen", "specimens")) +
+              ? t("Fossil", "specimen")
+              : t("Fossilien", "specimens")) +
             " · " +
             t(
-              "Stufen und gespeicherte Maße bleiben in der Sammlung.",
+              "Fossilien und gespeicherte Maße bleiben in der Sammlung.",
               "Specimens and saved box sizes stay in your collection.",
             )
           }

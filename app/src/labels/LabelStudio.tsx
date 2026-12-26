@@ -591,13 +591,13 @@ function Studio({
                     <h2>{t("Etiketten drucken", "Print labels")}</h2>
                     <p>
                       {t(
-                        "Wähle Stufen aus deiner Sammlung. Das Design kannst du jederzeit wechseln.",
+                        "Wähle Fossilien aus deiner Sammlung. Das Design kannst du jederzeit wechseln.",
                         "Choose specimens from your collection. You can switch designs at any time.",
                       )}
                     </p>
                   </div>
                   <Button icon={<Add20Regular />} onClick={() => add(true)}>
-                    {t("Stufen auswählen", "Select specimens")}
+                    {t("Fossilien auswählen", "Select specimens")}
                   </Button>
                 </div>
               )}
@@ -605,7 +605,7 @@ function Studio({
                 <p className="libraryPreview">
                   {t("Vorschau mit", "Previewing")}{" "}
                   <strong>
-                    {previewEntry.mineral} {previewEntry.code}
+                    {previewEntry.species} {previewEntry.code}
                   </strong>
                 </p>
               )}
@@ -642,13 +642,13 @@ function Studio({
                 <div>
                   <h2>
                     {t(
-                      "Welche Stufen möchtest du beschriften?",
+                      "Welche Fossilien möchtest du beschriften?",
                       "Which specimens would you like to label?",
                     )}
                   </h2>
                   <p>
                     {t(
-                      "Wähle Stufen aus deiner Sammlung aus. Dein Druckauftrag bleibt auch nach einem Neustart erhalten.",
+                      "Wähle Fossilien aus deiner Sammlung aus. Dein Druckauftrag bleibt auch nach einem Neustart erhalten.",
                       "Select specimens from your collection. Your print job is saved when you close the app.",
                     )}
                   </p>
@@ -658,7 +658,7 @@ function Studio({
                       appearance="primary"
                       onClick={() => add(true)}
                     >
-                      {t("Stufen auswählen", "Select specimens")}
+                      {t("Fossilien auswählen", "Select specimens")}
                     </Button>
                     <Button appearance="subtle" onClick={collection}>
                       {t("In Sammlung filtern", "Filter in Collection")}

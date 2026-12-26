@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
-import {
-  language,
-  locale,
-  localizeError,
-  setLanguage,
-  t,
-} from "../src/i18n.ts";
+import { language, localizeError, setLanguage, t } from "../src/i18n.ts";
 import { defaultPrefs } from "../src/preferences.ts";
 import { settingsGroups, tabLabel } from "../src/settingsSearch.ts";
 import { tutorialSteps } from "../src/tutorialSteps.ts";
-import { mineralInfo } from "../src/mineralInfo.ts";
-import { allFields } from "../src/factFields.ts";
-import { propertyText } from "../src/propertyText.ts";
+import {
+  allFields,
+  fieldLabel,
+  importFields,
+  fossilFields,
+} from "../src/factFields.ts";
 
 afterEach(() => setLanguage("de"));
 
@@ -84,50 +81,35 @@ test("native errors preserve technical details and can be translated after a swi
   assert.equal(localizeError("test.ods"), "test.ods");
 });
 
-test("German and English names resolve offline without overwriting original data or guessing ambiguous aliases", () => {
-  for (const [de, en] of [
-    ["Quarz", "Quartz"],
-    ["Pyrit", "Pyrite"],
-    ["Silber", "silver"],
-    ["Kupfer", "native copper"],
-  ]) {
-    const record = mineralInfo(de, allFields);
-    assert.ok(record);
-    assert.equal(mineralInfo(en, allFields).entry, record.entry);
-  }
-  assert.equal(mineralInfo("Litharge", allFields), undefined);
-});
-
-test("localize reference properties, numbers and element names, leaving formulas and codes intact", () => {
-  const row = () =>
-    Object.fromEntries(
-      mineralInfo("Pyrit", allFields)
-        .groups.flat()
-        .map(({ field, value }) => [field, value]),
+test("all ODS headers and field names retain their order when switching language", () => {
+  const keys = [...importFields];
+  const headers =
+    "Nummer|Fotolink|Ordnung|Unterordnung/Superfamilie|Familie|Art|Epoche|Alter|Gruppe|Formation|Schicht|Fundort|Größe Matrix|Länge Fossil|Besonderheiten|Provenienz".split(
+      "|",
     );
-  const de = row();
-  assert.equal(locale(), "de-DE");
-  assert.equal(de.system, "kubisch");
+  assert.deepEqual(importFields.map(fieldLabel), headers);
   setLanguage("en");
-  assert.equal(locale(), "en-US");
-  const en = row();
-  for (const field of ["formula", "lapis", "strunz", "dana"])
-    assert.equal(en[field], de[field]);
-  assert.equal(en.system, "cubic");
-  assert.equal(en.density, "5.018 g/cm³");
-  assert.equal(en.spaceGroup, "No. 205");
-  assert.equal(en.lustre, "metallic");
-  assert.equal(en.imaStatus, "grandfathered");
-  assert.equal(propertyText("mohs", "2,5–3"), "2.5–3");
-  assert.equal(propertyText("color", "rot bis braun"), "red to brown");
-  assert.equal(
-    propertyText("color", "rot bis Sonderfarbe"),
-    "rot bis Sonderfarbe",
-  );
   assert.deepEqual(
-    mineralInfo("Pyrite", allFields).chemistry.elements.map((e) => e.name),
-    ["Iron", "Sulfur"],
+    importFields.map(fieldLabel),
+    "Number|Photo link|Order|Suborder/Superfamily|Family|Species|Epoch|Age|Group|Formation|Bed|Locality|Matrix size|Fossil length|Notes|Provenance".split(
+      "|",
+    ),
   );
-  setLanguage("de");
-  assert.deepEqual(row(), de);
+  assert.deepEqual(importFields, keys);
+  assert.deepEqual(
+    Object.values(fossilFields).map(([de]) => de),
+    headers,
+  );
+  assert.deepEqual(allFields, [
+    "order",
+    "suborder",
+    "family",
+    "epoch",
+    "age",
+    "group",
+    "formation",
+    "bed",
+    "matrixSize",
+    "fossilLength",
+  ]);
 });

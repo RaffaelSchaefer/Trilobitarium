@@ -48,10 +48,9 @@ pub fn open(value: &str) -> Result<()> {
 }
 
 #[test]
-fn mineral_names_and_unicode_paths_remain_encoded() {
+fn locality_and_unicode_paths_remain_encoded() {
     for link in [
-        "https://www.mineralienatlas.de/lexikon/index.php/MineralData?mineral=H%C3%A4matit",
-        "https://www.mineralienatlas.de/lexikon/index.php/MineralData?mineral=Monazit-(Ce)",
+        "https://www.mineralienatlas.de/lexikon/index.php/USA/Utah/House%20Range",
         "https://www.mineralienatlas.de/lexikon/index.php/Deutschland/Th%C3%BCringen/Ort%201#Lage",
     ] {
         assert_eq!(checked(link).unwrap(), link);

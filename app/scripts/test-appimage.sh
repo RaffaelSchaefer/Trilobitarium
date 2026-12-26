@@ -12,9 +12,9 @@ trap 'kill "$pid" 2>/dev/null || true' EXIT
 
 for _ in {1..40}; do
   kill -0 "$pid"
-  if [[ -s "$XDG_DATA_HOME/de.mineraldb.sammlung/Mineralien.sqlite" ]] &&
-    xdotool search --onlyvisible --name '^Crystal journey$' >/dev/null; then
-    echo "Crystal journey opened its window and created the collection database."
+  if [[ -s "$XDG_DATA_HOME/de.trilobitarium.sammlung/Trilobitarium.sqlite" ]] &&
+    xdotool search --onlyvisible --name '^Trilobitarium$' >/dev/null; then
+    echo "Trilobitarium opened its window and created the collection database."
     exit 0
   fi
   sleep 1

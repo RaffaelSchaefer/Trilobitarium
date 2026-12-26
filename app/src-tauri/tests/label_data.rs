@@ -1,18 +1,31 @@
 use anyhow::Result;
-use crystal_journey::{catalog, files, label_data, Request, Store};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use tempfile::tempdir;
+use trilobitarium::{catalog, files, label_data, Request, Store};
 
 fn run(store: &mut Store, request: Value) -> Result<Value> {
     store.execute(serde_json::from_value(request)?)
 }
 
 fn add(store: &mut Store, code: &str, label: Value) -> Result<Value> {
+    add_with_provenance(store, code, label, "")
+}
+
+fn add_with_provenance(
+    store: &mut Store,
+    code: &str,
+    label: Value,
+    provenance: &str,
+) -> Result<Value> {
     let fields = catalog::Fields {
         code: code.into(),
-        mineral: "Fluorit".into(),
-        form: "Würfel".into(),
+        species: "Phacops".into(),
+        family: "Phacopidae".into(),
+        epoch: "Devon".into(),
+        photo_link: "/private/Privatarchiv.jpg".into(),
+        provenance: provenance.into(),
+        notes: "Pygidium".into(),
         source: "Privatarchiv".into(),
         cents: Some(9999),
         currency: "EUR".into(),
@@ -45,9 +58,9 @@ fn the_queue_is_ordered_deduplicated_and_independent_of_box_sizes() -> Result<()
     assert_eq!(
         store.execute(Request::LabelQueue)?,
         json!([
-            {"id":3,"code":"3","mineral":"Fluorit","size":null},
-            {"id":2,"code":"2","mineral":"Fluorit","size":{"width":25.5,"height":30.0}},
-            {"id":1,"code":"1","mineral":"Fluorit","size":{"width":25.5,"height":30.0}}
+            {"id":3,"code":"3","species":"Phacops","size":null},
+            {"id":2,"code":"2","species":"Phacops","size":{"width":25.5,"height":30.0}},
+            {"id":1,"code":"1","species":"Phacops","size":{"width":25.5,"height":30.0}}
         ])
     );
     run(&mut store, assign(json!([1, 2]), Value::Null))?;
@@ -59,16 +72,28 @@ fn the_queue_is_ordered_deduplicated_and_independent_of_box_sizes() -> Result<()
 fn specimen_save_is_atomic_and_label_rows_are_public_only() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
-    let invalid = json!({"size":{"width":0,"height":30},"provenance":"Fehler", "enqueue":true});
+    let invalid = json!({"size":{"width":0,"height":30}, "enqueue":true});
     assert!(add(&mut store, "A", invalid).is_err());
     assert_eq!(store.execute(Request::Meta)?["count"], 0);
-    let label = json!({"size":{"width":40.0,"height":30.0},"provenance":"ex. coll. Muster", "enqueue":true});
-    let id = add(&mut store, "A", label)?.as_i64().unwrap();
+    let label = json!({"size":{"width":40.0,"height":30.0}, "enqueue":true});
+    let id = add_with_provenance(&mut store, "A", label, "ex. coll. Muster")?
+        .as_i64()
+        .unwrap();
     add(&mut store, "B", Value::Null)?;
     let rows = store.execute(Request::LabelRows { ids: vec![id] })?;
+    assert_eq!(rows[0]["family"], "Phacopidae");
+    assert_eq!(rows[0]["epoch"], "Devon");
     assert_eq!(rows[0]["provenance"], "ex. coll. Muster");
     for key in [
-        "source", "price", "currency", "cents", "kind", "original", "photos",
+        "source",
+        "price",
+        "currency",
+        "cents",
+        "kind",
+        "original",
+        "photos",
+        "photoLink",
+        "photoTargets",
     ] {
         assert!(rows[0].get(key).is_none());
     }
@@ -110,7 +135,7 @@ fn specimen_save_is_atomic_and_label_rows_are_public_only() -> Result<()> {
         json!({"action":"assignLabelSize","ids":[id],"size":null}),
     )?;
     assert_eq!(
-        store.execute(Request::Detail { id })?["label"]["provenance"],
+        store.execute(Request::Detail { id })?["fields"]["provenance"],
         "ex. coll. Muster"
     );
     Ok(())
@@ -119,7 +144,7 @@ fn specimen_save_is_atomic_and_label_rows_are_public_only() -> Result<()> {
 #[test]
 fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
     let dir = tempdir()?;
-    let path = dir.path().join("Mineralien.sqlite");
+    let path = dir.path().join("Trilobitarium.sqlite");
     let mut store = Store::new(dir.path().into())?;
     let doc =
         json!({"version":1,"favorite":"saved:A","templates":[{"name":"A","design":{"items":[]}}]});
@@ -134,11 +159,7 @@ fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
     );
     assert_eq!(store.execute(Request::LabelLibrary)?, doc);
     assert!(store.execute(migrate(json!({}))).is_err());
-    add(
-        &mut store,
-        "A",
-        json!({"provenance":"Muster","enqueue":true}),
-    )?;
+    add_with_provenance(&mut store, "A", json!({"enqueue":true}), "Muster")?;
     let queue = store.execute(Request::LabelQueue)?;
     drop(store);
     let backup = dir.path().join("backup.sqlite");
@@ -147,7 +168,10 @@ fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
     files::restore(&mut other, &backup, dir.path())?;
     assert_eq!(label_data::library(&other)?, doc);
     assert_eq!(label_data::queue(&other)?, queue);
-    assert_eq!(label_data::detail(&other, 1)?["provenance"], "Muster");
+    assert_eq!(
+        catalog::detail(&other, 1)?["fields"]["provenance"],
+        "Muster"
+    );
     let old = dir.path().join("v6.sqlite");
     let mut v6 = Connection::open(&old)?;
     for sql in [
@@ -164,8 +188,8 @@ fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
         None,
         catalog::Fields {
             code: "V6-17".into(),
-            mineral: "Quarz".into(),
-            form: "ex coll. nur in der Ausprägung".into(),
+            species: "Quarz".into(),
+            notes: "ex coll. nur in der Ausprägung".into(),
             source: "Privatarchiv".into(),
             currency: "EUR".into(),
             ..Default::default()
@@ -185,7 +209,7 @@ fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
     );
     let restored = label_data::rows(&other, &[id])?;
     assert_eq!(restored[0]["code"], "V6-17");
-    assert_eq!(restored[0]["mineral"], "Quarz");
+    assert_eq!(restored[0]["species"], "Quarz");
     assert_eq!(restored[0]["provenance"], "");
     assert!(label_data::detail(&other, id)?.is_null());
     assert!(label_data::library(&other)?.is_null());
@@ -193,7 +217,10 @@ fn library_migration_and_backups_keep_collection_data_together() -> Result<()> {
     let previous = catalog::open(&safety)?;
     assert_eq!(label_data::library(&previous)?, doc);
     assert_eq!(label_data::queue(&previous)?, queue);
-    assert_eq!(label_data::detail(&previous, 1)?["provenance"], "Muster");
+    assert_eq!(
+        catalog::detail(&previous, 1)?["fields"]["provenance"],
+        "Muster"
+    );
     assert_eq!(label_data::change_queue(&mut other, &[id], false)?, 1);
     assert_eq!(label_data::queue(&other)?[0]["id"], id);
     Ok(())
@@ -221,18 +248,21 @@ fn export_preserves_json_unicode_and_never_replaces_files() -> Result<()> {
 fn a_save_without_the_label_feature_keeps_existing_label_data() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
-    let existing = json!({"size":{"width":27.5,"height":31.0},"provenance":"Anna","enqueue":true});
-    let id = add(&mut store, "A", existing)?.as_i64().unwrap();
+    let existing = json!({"size":{"width":27.5,"height":31.0},"enqueue":true});
+    let id = add_with_provenance(&mut store, "A", existing, "Anna")?
+        .as_i64()
+        .unwrap();
     let before = store.execute(Request::Detail { id })?;
     let mut fields = before["fields"].clone();
-    fields["mineral"] = json!("Calcit");
+    fields["species"] = json!("Calcit");
     run(
         &mut store,
         json!({"action":"save","id":id,"fields":fields,"confirmed":false,"paths":[]}),
     )?;
     let after = store.execute(Request::Detail { id })?;
-    assert_eq!(after["fields"]["mineral"], "Calcit");
+    assert_eq!(after["fields"]["species"], "Calcit");
     assert_eq!(after["label"], before["label"]);
+    assert_eq!(after["fields"]["provenance"], "Anna");
     assert_eq!(
         store.execute(Request::LabelQueue)?[0]["size"],
         before["label"]["size"]

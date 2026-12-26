@@ -548,7 +548,7 @@ button.labelAppearance.plain[aria-pressed="true"] {
 .graphicControl .labelUpload[data-loaded] span {
   flex: 1;
 }
-.graphicControl img {
+.graphicControl .labelUpload img {
   width: 42px;
   height: 42px;
   object-fit: contain;

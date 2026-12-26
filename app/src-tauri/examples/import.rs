@@ -1,11 +1,11 @@
-use crystal_journey::{catalog, import, index};
 use std::path::PathBuf;
+use trilobitarium::{catalog, import, index};
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args_os().skip(1);
     let source = PathBuf::from(args.next().expect("Quelldatei fehlt"));
     let target = PathBuf::from(args.next().expect("Zielordner fehlt"));
     std::fs::create_dir_all(&target)?;
-    let mut db = catalog::open(&target.join("Mineralien.sqlite"))?;
+    let mut db = catalog::open(&target.join("Trilobitarium.sqlite"))?;
     let table = import::read(&source)?;
     let link_photos = table.preview(None)?.photos > 0;
     println!("{:?}", table.import(&mut db, link_photos, None)?);

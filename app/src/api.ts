@@ -1,8 +1,9 @@
 import { language, locale, localizeError, type Language } from "./i18n";
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect } from "react";
+import type { Column } from "./columns";
 import type { Rule } from "./search";
-import type { FactField } from "./factFields";
+import type { FactField, FossilField } from "./factFields";
 
 export interface Place {
   id: number;
@@ -32,17 +33,12 @@ export interface Meta {
   photos: number;
   /** Fotoordner für „Fotos zuordnen“. */
   folder: string | null;
-  /** Fotos, die der letzte Lauf keiner Stufe zuordnen konnte. */
+  /** Fotos, die der letzte Lauf keinem Fossil zuordnen konnte. */
   unassigned: number;
-  minerals: [string, number][];
+  species: [string, number][];
   places: Place[];
 }
-export interface Fields {
-  code: string;
-  mineral: string;
-  place: string;
-  form: string;
-  companions: string;
+export interface Fields extends Record<FossilField, string> {
   kind: string;
   source: string;
   year: string;
@@ -50,7 +46,7 @@ export interface Fields {
   cents: number | null;
   currency: "EUR" | "DM";
 }
-export interface Row extends Omit<Fields, "price"> {
+export interface Row extends Fields {
   id: number;
   placeId: number | null;
   country: string;
@@ -61,18 +57,10 @@ export interface Row extends Omit<Fields, "price"> {
 }
 export type LabelRow = Pick<
   Row,
-  | "id"
-  | "code"
-  | "mineral"
-  | "place"
-  | "country"
-  | "form"
-  | "companions"
-  | "year"
-> & { provenance: string };
+  Exclude<FossilField, "photoLink"> | "id" | "country" | "year"
+>;
 export type SpecimenLabel = {
   size: { width: number; height: number } | null;
-  provenance: string;
 };
 export interface Detail {
   label: SpecimenLabel | null;
@@ -82,6 +70,7 @@ export interface Detail {
   country: string;
   placeId: number | null;
   original: Record<string, string> | null;
+  photoTargets: string[];
   photos: { id: number; path: string; favorite: boolean; hidden: boolean }[];
 }
 export type Filter = {
@@ -118,8 +107,9 @@ export type Prefs = Features & {
   size: number;
   convert: boolean;
   atlas: boolean;
-  mineralFacts: boolean;
+  fossilFacts: boolean;
   factFields: FactField[];
+  columns: Column[];
   locationSuggestions: boolean;
 };
 export type Notice = (text: string, error?: boolean) => void;

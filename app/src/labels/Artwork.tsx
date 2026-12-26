@@ -580,7 +580,7 @@ export function PrintPreview({
                     onDoubleClick={() => inspect(slot.index)}
                   >
                     <title>
-                      {t("Stufe", "Specimen")} {number(slot.index + 1)} ·{" "}
+                      {t("Fossil", "Specimen")} {number(slot.index + 1)} ·{" "}
                       {mm(w)} × {mm(h)} mm
                       {t(
                         " · Doppelklick für Einzelansicht",

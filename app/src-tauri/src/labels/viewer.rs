@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
-use crystal_journey::Language;
 use std::io::Write;
 use tauri::{AppHandle, Manager};
+use trilobitarium::Language;
 
 // Das PDF-Programm liest die Datei möglicherweise erst nach der Rückkehr
 // von open_path. Tauri gibt die Ressource beim Beenden der App wieder frei.

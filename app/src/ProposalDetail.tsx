@@ -11,11 +11,7 @@ import {
   LockClosed16Regular,
 } from "@fluentui/react-icons";
 import { amount, type Fields, type Meta } from "./api";
-import { catalogue } from "./catalogue";
-import { Crystal } from "./Crystal";
 import { localizeError, t } from "./i18n";
-import { mineralLookup } from "./minerals";
-import { propertyText } from "./propertyText";
 import {
   privateFields,
   publicFields,
@@ -28,7 +24,6 @@ import { acquisitionKind, searchFieldLabel } from "./search";
 const DesignPreview = lazy(() => import("./labels/DesignPreview"));
 const PrintProposal = lazy(() => import("./labels/PrintProposal"));
 
-const lookup = mineralLookup(catalogue);
 type Field = (typeof publicFields)[number] | (typeof privateFields)[number];
 
 function fieldName(field: Field) {
@@ -126,12 +121,10 @@ function Comparison({ entry, fields }: { entry: Review; fields: Field[] }) {
 export function ProposalDetail({
   entry,
   meta,
-  showSystem,
   open,
 }: {
   entry: Entry;
   meta: Meta;
-  showSystem: boolean;
   open: (id: number) => void;
 }) {
   if (entry.error !== undefined)
@@ -160,18 +153,18 @@ export function ProposalDetail({
       </Suspense>
     );
   const { id, before, after, duplicate, stale } = entry;
-  const { mineral, code, place } = specimen(entry);
-  const system = showSystem && lookup(mineral)?.system;
+  const { species, code, place } = specimen(entry);
   const changed = (field: Field) => before[field] !== after[field];
   const fields = publicFields.filter(
     (field) =>
       changed(field) &&
-      (id !== null || (field !== "code" && field !== "mineral")),
+      (id !== null || (field !== "code" && field !== "species")),
   );
   const financial = privateFields.filter(changed);
-  const newMineral =
-    changed("mineral") &&
-    !meta.minerals.some(([name]) => name === after.mineral);
+  const newSpecies =
+    changed("species") &&
+    !!after.species &&
+    !meta.species.some(([name]) => name === after.species);
   const newPlace =
     changed("place") &&
     after.place &&
@@ -179,26 +172,14 @@ export function ProposalDetail({
   return (
     <>
       <div className="reviewIdentity">
-        {system && (
-          <span
-            className="reviewCrystal"
-            title={
-              t("Kristallsystem", "Crystal system") +
-              ": " +
-              propertyText("system", system)
-            }
-          >
-            <Crystal system={system} />
-          </span>
-        )}
         <div className="reviewName">
           <h2>
-            {mineral || t("Ohne Namen", "Unnamed")}
+            {species || t("Ohne Namen", "Unnamed")}
             {code && <span>{code}</span>}
           </h2>
           <p>
             {id === null
-              ? t("Neue Stufe", "New specimen")
+              ? t("Neues Fossil", "New specimen")
               : place || t("Ohne Fundort", "No locality")}
           </p>
         </div>
@@ -209,7 +190,7 @@ export function ProposalDetail({
             iconPosition="after"
             onClick={() => open(id)}
           >
-            {t("Stufe öffnen", "Open specimen")}
+            {t("Fossil öffnen", "Open specimen")}
           </Button>
         )}
       </div>
@@ -219,7 +200,7 @@ export function ProposalDetail({
             {duplicate !== null && (
               <p>
                 {t(
-                  `Die Nummer „${after.code}“ gehört schon zu „${duplicate}“. Beide Stufen bleiben getrennt.`,
+                  `Die Nummer „${after.code}“ gehört schon zu „${duplicate}“. Beide Fossilien bleiben getrennt.`,
                   `Number “${after.code}” is already assigned to “${duplicate}”. Both specimens will remain separate.`,
                 )}
               </p>
@@ -227,7 +208,7 @@ export function ProposalDetail({
             {stale && (
               <p>
                 {t(
-                  "Die Stufe wurde inzwischen geändert. Prüfe, ob der Vorschlag noch passt.",
+                  "Das Fossil wurde inzwischen geändert. Prüfe, ob der Vorschlag noch passt.",
                   "The specimen has changed since this suggestion was made. Check that it still fits.",
                 )}
               </p>
@@ -254,18 +235,18 @@ export function ProposalDetail({
           <Comparison entry={entry} fields={financial} />
         </details>
       )}
-      {(newMineral || newPlace) && (
+      {(newSpecies || newPlace) && (
         <p className="reviewNote">
           <Info16Regular />
-          {newMineral && newPlace
+          {newSpecies && newPlace
             ? t(
-                "Mineral und Fundort sind neu in deiner Sammlung.",
-                "Both the mineral and locality are new to your collection.",
+                "Art und Fundort sind neu in deiner Sammlung.",
+                "Both the species and locality are new to your collection.",
               )
-            : newMineral
+            : newSpecies
               ? t(
-                  "Dieses Mineral ist neu in deiner Sammlung.",
-                  "This mineral is new to your collection.",
+                  "Diese Art ist neu in deiner Sammlung.",
+                  "This species is new to your collection.",
                 )
               : t(
                   "Dieser Fundort ist neu in deiner Sammlung.",

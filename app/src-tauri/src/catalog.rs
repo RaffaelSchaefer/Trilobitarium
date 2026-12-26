@@ -13,6 +13,14 @@ use std::{
 
 pub(crate) const SCHEMA_VERSION: i64 = 7;
 
+pub(crate) fn check_identity(db: &Connection) -> Result<()> {
+    ensure!(
+        db.query_row("PRAGMA application_id", [], |row| row.get::<_, i64>(0))? == 0x5452494c,
+        "Diese Sammlung gehört nicht zu Trilobitarium."
+    );
+    Ok(())
+}
+
 pub fn open(path: &Path) -> Result<Connection> {
     let db = Connection::open(path)?;
     db.execute_batch("PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;")?;
@@ -30,6 +38,7 @@ pub fn open(path: &Path) -> Result<Connection> {
 /// keinen Papierkorb. Ausgeblendete Fotos bleiben hier immer unsichtbar.
 pub fn open_read_only(path: &Path) -> Result<Connection> {
     let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    check_identity(&db)?;
     let version: i64 = db.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     ensure!(
         version == SCHEMA_VERSION,
@@ -44,7 +53,7 @@ pub fn open_read_only(path: &Path) -> Result<Connection> {
 
 /// Funktionen und Ansichten für alle Abfragen. Sie gehören zur Verbindung, nicht zur Datei.
 fn prepare(db: &Connection) -> Result<()> {
-    // SQLite lower() kennt nur ASCII. Auch Feldfilter sollen z. B. „HÄMATIT“ finden.
+    // SQLite lower() kennt nur ASCII. Auch Feldfilter sollen z. B. „GEHÄUSE“ finden.
     db.create_scalar_function(
         "lower_unicode",
         1,
@@ -63,12 +72,13 @@ fn prepare(db: &Connection) -> Result<()> {
 
 /// Bestehende Sammlungen und wiederhergestellte Sicherungen durchlaufen dieselben Schritte.
 pub(crate) fn migrate(db: &Connection) -> Result<()> {
+    check_identity(db)?;
     let version: i64 = db.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     ensure!(
         (1..=SCHEMA_VERSION).contains(&version),
         "Unbekannte Datenbankversion {version}."
     );
-    // Version 1 durchsuchte nur Nummer, Mineral und Fundort.
+    // Version 1 durchsuchte nur Nummer, Species und Fundort.
     if version == 1 {
         reindex(db)?;
     }
@@ -104,48 +114,53 @@ pub(crate) fn migrate(db: &Connection) -> Result<()> {
 /// Trennt die Felder im Suchtext. Das Zeichen kommt in keiner Eingabe vor.
 const SEPARATOR: &str = "\u{1f}";
 
-/// Suchtext einer Stufe: die Spalten A, B, C, D, E und G der Tabelle in dieser Reihenfolge,
-/// also Nummer, Mineral, Paragenese, Fundort, Ausbildung und Erwerb.
+// Der Assistent darf nie nach Fotopfaden suchen. Erwerb und Provenienz
+// sind separat freigebbar. Die Grenzen bleiben auch bei leeren Feldern erhalten.
+const PRIVATE: &str = "\u{1e}";
+const PHOTO: &str = "\u{1d}";
+
 fn terms(f: &Fields) -> String {
-    // Der Import trennt „Müller 01.2023“ in Quelle und Jahr. Ohne Lücke bleibt „01.2023“ auffindbar.
     let gap = if f.source.ends_with('.') { "" } else { " " };
     let bought = format!("{} {}{gap}{}", f.kind, f.source, f.year);
-    [
+    let public = [
         &f.code,
-        &f.mineral,
-        &f.companions,
+        &f.species,
+        &f.family,
         &f.place,
-        &f.form,
-        bought.trim(),
+        &f.order,
+        &f.suborder,
+        &f.epoch,
+        &f.age,
+        &f.group,
+        &f.formation,
+        &f.bed,
+        &f.matrix_size,
+        &f.fossil_length,
+        &f.notes,
     ]
-    .join(SEPARATOR)
+    .map(String::as_str)
+    .join(SEPARATOR);
+    format!(
+        "{public}{PRIVATE}{}{SEPARATOR}{}{PHOTO}{}",
+        f.provenance,
+        bought.trim(),
+        f.photo_link
+    )
     .to_lowercase()
 }
 
-/// Baut den Suchindex aus den Stufen neu auf.
 pub fn reindex(db: &Connection) -> Result<()> {
     let tx = db.unchecked_transaction()?;
     tx.execute("DELETE FROM search", [])?;
     {
         let mut stmt = tx.prepare(
-            "SELECT s.id,code,mineral,companions,coalesce(name,''),form,kind,source,year
-            FROM specimen s LEFT JOIN place p ON s.place_id=p.id",
+            "SELECT s.*, coalesce(p.name,'') AS locality
+             FROM specimen s LEFT JOIN place p ON s.place_id=p.id",
         )?;
         let mut insert = tx.prepare("INSERT INTO search(rowid,terms) VALUES(?,?)")?;
         let mut rows = stmt.query([])?;
         while let Some(r) = rows.next()? {
-            let fields = Fields {
-                code: r.get(1)?,
-                mineral: r.get(2)?,
-                companions: r.get(3)?,
-                place: r.get(4)?,
-                form: r.get(5)?,
-                kind: r.get(6)?,
-                source: r.get(7)?,
-                year: r.get(8)?,
-                ..Default::default()
-            };
-            insert.execute(params![r.get::<_, i64>(0)?, terms(&fields)])?;
+            insert.execute(params![r.get::<_, i64>("id")?, terms(&Fields::read(r)?)])?;
         }
     }
     tx.execute_batch("PRAGMA user_version=2")?;
@@ -176,27 +191,72 @@ fn quality(field: &str, word: &str) -> u64 {
 }
 
 /// Relevanz eines Treffers. Die Felder zählen streng in ihrer Reihenfolge: Erst wenn zwei
-/// Stufen in einem Feld gleich gut treffen, entscheidet das nächste.
-fn score(terms: &str, words: &[String]) -> u64 {
-    terms.split(SEPARATOR).take(6).fold(0, |total, field| {
-        // Höchstens 64 Wörter mit Güte 4 bleiben unter den 10 Bit je Feld.
-        (total << 10) + words.iter().map(|word| quality(field, word)).sum::<u64>()
-    })
+/// Fossilien in einem Feld gleich gut treffen, entscheidet das nächste.
+fn score(terms: &str, words: &[String]) -> [u16; 17] {
+    let mut scores = [0; 17];
+    for (slot, field) in scores
+        .iter_mut()
+        .zip(terms.split(['\u{1f}', '\u{1e}', '\u{1d}']))
+    {
+        *slot = words.iter().map(|word| quality(field, word)).sum::<u64>() as u16;
+    }
+    scores
 }
 
 #[derive(Serialize, Deserialize, Default, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct Fields {
     pub code: String,
-    pub mineral: String,
+    pub photo_link: String,
+    pub order: String,
+    pub suborder: String,
+    pub family: String,
+    pub species: String,
+    pub epoch: String,
+    pub age: String,
+    pub group: String,
+    pub formation: String,
+    pub bed: String,
     pub place: String,
-    pub form: String,
-    pub companions: String,
+    pub matrix_size: String,
+    pub fossil_length: String,
+    pub notes: String,
+    pub provenance: String,
     pub kind: String,
     pub source: String,
     pub year: String,
     pub price: String,
     pub cents: Option<i64>,
     pub currency: String,
+}
+
+impl Fields {
+    fn read(row: &rusqlite::Row) -> rusqlite::Result<Self> {
+        Ok(Self {
+            code: row.get("code")?,
+            photo_link: row.get("photo_link")?,
+            order: row.get("taxon_order")?,
+            suborder: row.get("suborder")?,
+            family: row.get("family")?,
+            species: row.get("species")?,
+            epoch: row.get("epoch")?,
+            age: row.get("age")?,
+            group: row.get("strat_group")?,
+            formation: row.get("formation")?,
+            bed: row.get("bed")?,
+            place: row.get("locality")?,
+            matrix_size: row.get("matrix_size")?,
+            fossil_length: row.get("fossil_length")?,
+            notes: row.get("notes")?,
+            provenance: row.get("provenance")?,
+            kind: row.get("kind")?,
+            source: row.get("source")?,
+            year: row.get("year")?,
+            price: row.get("price")?,
+            cents: row.get("cents")?,
+            currency: row.get("currency")?,
+        })
+    }
 }
 
 fn country(place: &str) -> &'static str {
@@ -243,11 +303,31 @@ pub fn write(
                 .query_row([&f.place], |r| r.get::<_, i64>(0))?,
         )
     };
-    let id=tx.prepare_cached("INSERT INTO specimen(id,code,sort_key,mineral,place_id,form,companions,kind,source,year,price,cents,currency,photo_ref,original)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET code=excluded.code,sort_key=excluded.sort_key,mineral=excluded.mineral,
-        place_id=excluded.place_id,form=excluded.form,companions=excluded.companions,kind=excluded.kind,source=excluded.source,
-        year=excluded.year,price=excluded.price,cents=excluded.cents,currency=excluded.currency RETURNING id")?
-        .query_row(params![id,f.code,sort_key(&f.code),f.mineral,place,f.form,f.companions,f.kind,f.source,f.year,f.price,f.cents,f.currency,photo_ref,original],|r|r.get::<_,i64>(0))?;
+    // Ein geänderter Fotolink ersetzt beim nächsten Indexlauf die alte Zuordnungshilfe.
+    // Bereits verknüpfte Bilder und die Originalzeile bleiben unberührt.
+    let id = tx.prepare_cached(
+        "INSERT INTO specimen(
+            id,code,sort_key,photo_link,taxon_order,suborder,family,species,epoch,age,
+            strat_group,formation,bed,place_id,matrix_size,fossil_length,notes,provenance,
+            kind,source,year,price,cents,currency,photo_ref,original)
+         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+         ON CONFLICT(id) DO UPDATE SET
+            code=excluded.code,sort_key=excluded.sort_key,photo_link=excluded.photo_link,
+            photo_ref=CASE WHEN photo_link=excluded.photo_link THEN photo_ref ELSE excluded.photo_ref END,
+            photo_targets=CASE WHEN photo_link=excluded.photo_link THEN photo_targets ELSE '[]' END,
+            taxon_order=excluded.taxon_order,suborder=excluded.suborder,family=excluded.family,
+            species=excluded.species,epoch=excluded.epoch,age=excluded.age,strat_group=excluded.strat_group,
+            formation=excluded.formation,bed=excluded.bed,place_id=excluded.place_id,
+            matrix_size=excluded.matrix_size,fossil_length=excluded.fossil_length,
+            notes=excluded.notes,provenance=excluded.provenance,kind=excluded.kind,source=excluded.source,
+            year=excluded.year,price=excluded.price,cents=excluded.cents,currency=excluded.currency
+         RETURNING id")?
+        .query_row(params![
+            id, f.code, sort_key(&f.code), f.photo_link, f.order, f.suborder, f.family, f.species,
+            f.epoch, f.age, f.group, f.formation, f.bed, place, f.matrix_size, f.fossil_length,
+            f.notes, f.provenance, f.kind, f.source, f.year, f.price, f.cents, f.currency,
+            photo_ref || !f.photo_link.trim().is_empty(), original,
+        ], |r|r.get::<_,i64>(0))?;
     tx.prepare_cached("INSERT OR REPLACE INTO search(rowid,terms) VALUES(?,?)")?
         .execute(params![id, terms(f)])?;
     Ok(id)
@@ -259,7 +339,7 @@ pub fn duplicate(db: &Connection, code: &str, exclude: Option<i64>) -> Result<Op
     }
     Ok(db
         .query_row(
-            "SELECT coalesce(nullif(mineral,''),'Ohne Namen') || coalesce(', ' || name,'')
+            "SELECT coalesce(nullif(species,''),'Ohne Namen') || coalesce(', ' || name,'')
              FROM active_specimen s LEFT JOIN place p ON s.place_id=p.id
              WHERE code=? AND s.id IS NOT ? LIMIT 1",
             params![code.trim(), exclude],
@@ -271,8 +351,11 @@ pub fn duplicate(db: &Connection, code: &str, exclude: Option<i64>) -> Result<Op
 /// Regeln des Editors. Sie gelten auch für Vorschläge eines KI-Assistenten.
 pub(crate) fn check(f: &Fields, lang: Language) -> Result<()> {
     ensure!(
-        !f.mineral.trim().is_empty(),
-        lang.t("Bitte das Mineral eintragen.", "Enter the mineral name.")
+        !f.species.trim().is_empty() || !f.code.trim().is_empty(),
+        lang.t(
+            "Bitte Art oder Nummer eintragen.",
+            "Enter a species or specimen number."
+        )
     );
     ensure!(
         matches!(f.kind.as_str(), "" | "Eigenfund" | "Kauf" | "Tausch"),
@@ -312,7 +395,7 @@ pub(crate) fn save_with_label(
 ) -> Result<i64> {
     let tx = db.transaction()?;
     f.code = f.code.trim().to_owned();
-    f.mineral = f.mineral.trim().to_owned();
+    f.species = f.species.trim().to_owned();
     f.place = f.place.trim().to_owned();
     check(&f, Language::De)?;
     let changed = if let Some(id) = id {
@@ -355,20 +438,53 @@ pub(crate) fn save_with_label(
 #[serde(rename_all = "camelCase")]
 pub enum FilterField {
     Text,
-    Mineral,
-    Companions,
-    Form,
+    Species,
+    Code,
+    PhotoLink,
+    Order,
+    Suborder,
+    Family,
+    Epoch,
+    Age,
+    Group,
+    Formation,
+    Bed,
+    MatrixSize,
+    FossilLength,
+    Notes,
+    Provenance,
     Country,
     Kind,
     Place,
 }
 
+impl FilterField {
+    // Ausschließlich feste Spaltennamen an SQLite übergeben.
+    fn text_column(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Code => "code",
+            Self::PhotoLink => "photo_link",
+            Self::Order => "taxon_order",
+            Self::Suborder => "suborder",
+            Self::Family => "family",
+            Self::Epoch => "epoch",
+            Self::Age => "age",
+            Self::Group => "strat_group",
+            Self::Formation => "formation",
+            Self::Bed => "bed",
+            Self::MatrixSize => "matrix_size",
+            Self::FossilLength => "fossil_length",
+            Self::Notes => "notes",
+            Self::Provenance => "provenance",
+            _ => return None,
+        })
+    }
+}
+
 // Die langen Freitexte erst beim Öffnen des jeweiligen Filters laden.
 pub fn filter_values(db: &Connection, field: FilterField, term: &str) -> Result<Vec<String>> {
-    let column = match field {
-        FilterField::Companions => "companions",
-        FilterField::Form => "form",
-        _ => bail!("Unbekanntes Textfeld."),
+    let Some(column) = field.text_column() else {
+        bail!("Unbekanntes Textfeld.");
     };
     let mut stmt = db.prepare(&format!(
         "SELECT {column} FROM active_specimen
@@ -395,7 +511,7 @@ pub struct Filter {
     pub rules: Vec<Rule>,
     // Einfache Abfragen aus früheren Aufrufern.
     pub q: String,
-    pub mineral: String,
+    pub species: String,
     pub country: String,
     pub kind: String,
     pub place: Option<i64>,
@@ -409,6 +525,8 @@ pub struct Filter {
     /// `q` kennt keine Ausschlüsse. Ausgeschlossener Text aus `rules` bliebe ungeprüft.
     #[serde(skip)]
     pub hide_acquisition: bool,
+    #[serde(skip)]
+    pub hide_photo_links: bool,
 }
 
 /// Pro Feld und Wert entscheidet das letzte Vorzeichen. Bei „enthält“
@@ -417,7 +535,7 @@ fn groups(f: &Filter) -> BTreeMap<(FilterField, bool), Vec<String>> {
     use FilterField::*;
     let mut signs = BTreeMap::new();
     for (field, value) in [
-        (Mineral, &f.mineral),
+        (Species, &f.species),
         (Country, &f.country),
         (Kind, &f.kind),
     ] {
@@ -434,7 +552,7 @@ fn groups(f: &Filter) -> BTreeMap<(FilterField, bool), Vec<String>> {
         signs.insert((Place, place.to_string()), false);
     }
     for rule in &f.rules {
-        let value = if matches!(rule.field, Text | Companions | Form) {
+        let value = if rule.field == Text || rule.field.text_column().is_some() {
             if rule.field == Text && rule.value.trim().is_empty() {
                 continue;
             }
@@ -465,7 +583,7 @@ fn text_clause(words: &[String], mode: TextMatch, args: &mut Vec<String>) -> Res
     ensure!(
         words
             .iter()
-            .all(|w| !w.contains('\0') && !w.contains(SEPARATOR)),
+            .all(|w| !w.contains(['\0', '\u{1d}', '\u{1e}', '\u{1f}'])),
         "Ungültiges Steuerzeichen im Suchtext."
     );
     let op = if mode == TextMatch::All {
@@ -548,7 +666,8 @@ pub fn find(db: &Connection, f: Filter) -> Result<Vec<i64>> {
     // Nach Relevanz ordnet die Liste nur, solange keine Spalte gewählt ist.
     let ranked = f.sort == "rank" && !words.is_empty();
     let hide_acquisition = f.hide_acquisition && !words.is_empty();
-    let terms = if ranked || hide_acquisition {
+    let hide_photo_links = f.hide_photo_links && !words.is_empty();
+    let terms = if ranked || hide_acquisition || hide_photo_links {
         "terms"
     } else {
         "''"
@@ -558,16 +677,15 @@ pub fn find(db: &Connection, f: Filter) -> Result<Vec<i64>> {
         // ausdrücklich der leere Wert ("Ohne Angabe") ausgeschlossen wird.
         let column = match field {
             FilterField::Text => unreachable!(),
-            FilterField::Mineral => "s.mineral",
-            FilterField::Companions => "s.companions",
-            FilterField::Form => "s.form",
+            FilterField::Species => "s.species",
             FilterField::Country => "coalesce(p.country,'')",
             FilterField::Kind => "s.kind",
             // Bei der Auswahl auf der Karte den Index by_place weiter nutzen.
             FilterField::Place if !exclude && !values.iter().any(String::is_empty) => "s.place_id",
             FilterField::Place => "coalesce(cast(s.place_id AS TEXT),'')",
+            _ => field.text_column().expect("text field"),
         };
-        if matches!(field, FilterField::Companions | FilterField::Form) {
+        if field.text_column().is_some() {
             let mut parts = Vec::new();
             for value in values {
                 if value.is_empty() {
@@ -586,16 +704,27 @@ pub fn find(db: &Connection, f: Filter) -> Result<Vec<i64>> {
         args.push(serde_json::to_string(&values)?);
     }
     // Nur die Galerie schränkt die Treffer ein. Die Fotospalte sortiert
-    // alle Stufen, auch solche ohne sichtbares Foto oder mit bloßem ODS-Verweis.
+    // alle Fossilien, auch solche ohne sichtbares Foto oder mit bloßem ODS-Verweis.
     const HAS_PHOTO: &str = "EXISTS(SELECT 1 FROM visible_photo WHERE specimen_id=s.id)";
     if f.photos {
         clauses.push(HAS_PHOTO.into());
     }
     let order = match f.sort.as_str() {
         "photo" => HAS_PHOTO,
-        "mineral" => "mineral COLLATE NOCASE",
-        "companions" => "companions COLLATE NOCASE",
-        "form" => "form COLLATE NOCASE",
+        "species" => "species COLLATE NOCASE",
+        "order" => "taxon_order COLLATE NOCASE",
+        "suborder" => "suborder COLLATE NOCASE",
+        "family" => "family COLLATE NOCASE",
+        "epoch" => "epoch COLLATE NOCASE",
+        "age" => "age COLLATE NOCASE",
+        "group" => "strat_group COLLATE NOCASE",
+        "formation" => "formation COLLATE NOCASE",
+        "bed" => "bed COLLATE NOCASE",
+        "matrixSize" => "matrix_size COLLATE NOCASE",
+        "fossilLength" => "fossil_length COLLATE NOCASE",
+        "provenance" => "provenance COLLATE NOCASE",
+        "photoLink" => "photo_link COLLATE NOCASE",
+        "notes" => "notes COLLATE NOCASE",
         "place" => "name COLLATE NOCASE",
         "country" => "country COLLATE NOCASE",
         "kind" => "kind",
@@ -635,11 +764,10 @@ pub fn find(db: &Connection, f: Filter) -> Result<Vec<i64>> {
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    if hide_acquisition {
+    if hide_acquisition || hide_photo_links {
+        let boundary = if hide_acquisition { PRIVATE } else { PHOTO };
         hits.retain_mut(|(_, terms, _)| {
-            // Der Erwerb ist das sechste Feld. Ein Trennzeichen in der Quelle verschiebt die Grenze nicht.
-            let acquisition = terms.match_indices(SEPARATOR).nth(4);
-            terms.truncate(acquisition.map_or(0, |(at, _)| at));
+            terms.truncate(terms.find(boundary).unwrap_or(0));
             words.iter().all(|word| terms.contains(word.as_str()))
         });
     }
@@ -653,30 +781,43 @@ pub fn find(db: &Connection, f: Filter) -> Result<Vec<i64>> {
 }
 
 pub fn rows(db: &Connection, ids: Vec<i64>) -> Result<Vec<Value>> {
-    let mut stmt=db.prepare("SELECT s.id,code,mineral,name,country,kind,source,cents,currency,photo_ref,
-        companions,form,place_id,year,
-        cover.id,cover.favorite,cover.hidden FROM json_each(?) j JOIN active_specimen s ON s.id=j.value
-        LEFT JOIN resolved_place p ON p.id=s.place_id
-        LEFT JOIN photo cover ON cover.id=(SELECT id FROM visible_photo WHERE specimen_id=s.id ORDER BY favorite DESC,id LIMIT 1)
-        ORDER BY j.key")?;
-    let rows=stmt.query_map([serde_json::to_string(&ids)?],|r|{
-        let text=|i:usize|r.get::<_,Option<String>>(i).map(Option::unwrap_or_default);
-        Ok(json!({"id":r.get::<_,i64>(0)?,"code":text(1)?,"mineral":text(2)?,"place":text(3)?,"country":text(4)?,
-        "kind":text(5)?,"source":text(6)?,"cents":r.get::<_,Option<i64>>(7)?,"currency":text(8)?,
-        "reference":r.get::<_,bool>(9)?,"companions":text(10)?,"form":text(11)?,
-        "placeId":r.get::<_,Option<i64>>(12)?,"year":text(13)?,"photo":r.get::<_,Option<i64>>(14)?,"favorite":r.get::<_,Option<bool>>(15)?.unwrap_or(false),"hidden":r.get::<_,Option<bool>>(16)?.unwrap_or(false)}))
-    })?.collect::<rusqlite::Result<_>>()?;
+    let mut stmt = db.prepare(
+        "SELECT s.*,coalesce(p.name,'') AS locality,coalesce(p.country,'') AS country,
+         cover.id AS cover_id,cover.favorite,cover.hidden
+         FROM json_each(?) j JOIN active_specimen s ON s.id=j.value
+         LEFT JOIN resolved_place p ON p.id=s.place_id
+         LEFT JOIN photo cover ON cover.id=(SELECT id FROM visible_photo WHERE specimen_id=s.id ORDER BY favorite DESC,id LIMIT 1)
+         ORDER BY j.key")?;
+    let rows = stmt
+        .query_map([serde_json::to_string(&ids)?], |r| {
+            let mut row = json!(Fields::read(r)?);
+            row["id"] = json!(r.get::<_, i64>("id")?);
+            row["placeId"] = json!(r.get::<_, Option<i64>>("place_id")?);
+            row["country"] = json!(r.get::<_, String>("country")?);
+            row["reference"] = json!(r.get::<_, bool>("photo_ref")?);
+            row["photo"] = json!(r.get::<_, Option<i64>>("cover_id")?);
+            row["favorite"] = json!(r.get::<_, Option<bool>>("favorite")?.unwrap_or(false));
+            row["hidden"] = json!(r.get::<_, Option<bool>>("hidden")?.unwrap_or(false));
+            Ok(row)
+        })?
+        .collect::<rusqlite::Result<_>>()?;
     Ok(rows)
 }
 
 pub fn detail(db: &Connection, id: i64) -> Result<Value> {
-    let mut data=db.query_row("SELECT code,mineral,coalesce(name,''),form,companions,kind,source,year,price,cents,currency,
-        coalesce(country,''),place_id,original,photo_ref FROM active_specimen s LEFT JOIN resolved_place p ON s.place_id=p.id WHERE s.id=?",[id],|r|{
-        let t=|i:usize|r.get::<_,String>(i);
-        Ok(json!({"id":id,"fields":Fields{code:t(0)?,mineral:t(1)?,place:t(2)?,form:t(3)?,companions:t(4)?,kind:t(5)?,source:t(6)?,year:t(7)?,price:t(8)?,cents:r.get(9)?,currency:t(10)?},
-            "country":t(11)?,"placeId":r.get::<_,Option<i64>>(12)?,"original":r.get::<_,Option<String>>(13)?,
-            "reference":r.get::<_,bool>(14)?}))
+    let mut data=db.query_row(
+        "SELECT s.*,coalesce(p.name,'') AS locality,coalesce(p.country,'') AS country
+         FROM active_specimen s LEFT JOIN resolved_place p ON s.place_id=p.id WHERE s.id=?",
+        [id],|r|{
+        Ok(json!({
+            "id":id, "fields":Fields::read(r)?,
+            "country":r.get::<_,String>("country")?, "placeId":r.get::<_,Option<i64>>("place_id")?,
+            "original":r.get::<_,Option<String>>("original")?,
+            "reference":r.get::<_,bool>("photo_ref")?,
+            "photoTargets": r.get::<_,String>("photo_targets")?
+        }))
     })?;
+    data["photoTargets"] = serde_json::from_str(data["photoTargets"].as_str().unwrap_or("[]"))?;
     if let Some(s) = data["original"].as_str() {
         data["original"] = serde_json::from_str(s)?
     }
@@ -741,8 +882,8 @@ pub fn meta(db: &Connection) -> Result<Value> {
         [],
         |r| r.get(0),
     )?;
-    let mut stmt=db.prepare("SELECT mineral,count(*) FROM active_specimen WHERE mineral<>'' GROUP BY mineral ORDER BY mineral COLLATE NOCASE")?;
-    let minerals = stmt
+    let mut stmt=db.prepare("SELECT species,count(*) FROM active_specimen WHERE species<>'' GROUP BY species ORDER BY species COLLATE NOCASE")?;
+    let species = stmt
         .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let (count,refs,photos):(i64,i64,i64)=db.query_row("SELECT count(*),coalesce(sum(photo_ref),0),(SELECT count(DISTINCT specimen_id) FROM visible_photo) FROM active_specimen",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
@@ -751,6 +892,6 @@ pub fn meta(db: &Connection) -> Result<Value> {
     })?;
     let trashed: i64 = db.query_row("SELECT count(*) FROM trash", [], |r| r.get(0))?;
     Ok(
-        json!({"showHidden":show_hidden,"trashed":trashed,"places":places,"undoLocations":undo_locations,"minerals":minerals,"count":count,"refs":refs,"photos":photos,"valueLimit":value_limit}),
+        json!({"showHidden":show_hidden,"trashed":trashed,"places":places,"undoLocations":undo_locations,"species":species,"count":count,"refs":refs,"photos":photos,"valueLimit":value_limit}),
     )
 }

@@ -35,7 +35,7 @@ function Picker({ fields, save, close }: Props & { close: () => void }) {
     >
       <div className="factPickerHeading">
         <h2 id="fact-title">
-          {t("Kenndaten auswählen", "Choose mineral properties")}
+          {t("Fossildaten auswählen", "Choose fossil details")}
         </h2>
         <Button
           appearance="subtle"
@@ -47,12 +47,12 @@ function Picker({ fields, save, close }: Props & { close: () => void }) {
       <p id="fact-description">
         {t("Diese Auswahl gilt für", "This selection applies to")}{" "}
         <strong>
-          {t("alle Stufen auf diesem Gerät", "all specimens on this device")}
+          {t("alle Fossilien auf diesem Gerät", "all specimens on this device")}
         </strong>
         .{" "}
         {t(
-          "Pro Mineral erscheinen nur die verfügbaren Werte.",
-          "Only available properties appear for each mineral.",
+          "In der Detailansicht erscheinen nur ausgefüllte Felder.",
+          "Only filled fields appear in the detail view.",
         )}
       </p>
       <div className="factPickerActions">
@@ -124,11 +124,11 @@ export default function FactFieldPicker(props: Props) {
         appearance={props.compact ? "subtle" : "secondary"}
         icon={<Options20Regular />}
         aria-label={t(
-          "Kenndaten für alle Stufen auswählen",
-          "Choose mineral properties for all specimens",
+          "Fossildaten für alle Fossilien auswählen",
+          "Choose fossil details for all specimens",
         )}
         title={t(
-          "Sichtbare Felder für alle Stufen auswählen",
+          "Sichtbare Felder für alle Fossilien auswählen",
           "Choose visible fields for all specimens",
         )}
         onClick={() => setOpen(true)}

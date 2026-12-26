@@ -93,10 +93,10 @@ export default function DesignPreview({ layout }: { layout: Layout }) {
             <dt>{t("Vorschau", "Preview")}</dt>
             <dd>
               {row
-                ? [row.code, row.mineral].filter(Boolean).join(" · ")
+                ? [row.code, row.species].filter(Boolean).join(" · ")
                 : id
                   ? t(
-                      "Die Stufe ist nicht verfügbar. Die Vorschau zeigt eine Beispielstufe.",
+                      "Das Fossil ist nicht verfügbar. Die Vorschau zeigt eine Beispielstufe.",
                       "Specimen unavailable. The preview shows a sample specimen.",
                     )
                   : t("Beispielstufe", "Sample specimen")}

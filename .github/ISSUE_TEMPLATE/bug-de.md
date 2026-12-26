@@ -1,6 +1,6 @@
 ---
 name: Fehler melden
-about: Beschreibe einen Fehler in Crystal journey auf Deutsch.
+about: Beschreibe einen Fehler in Trilobitarium auf Deutsch.
 title: "[Bug] "
 labels: bug
 ---

@@ -1,6 +1,6 @@
 import { t } from "./i18n.ts";
 import type { Meta, Prefs } from "./api";
-import { fieldLabels } from "./factFields.ts";
+import { fossilFields } from "./factFields.ts";
 
 export const settingsTabs = [
   "Allgemein",
@@ -28,7 +28,7 @@ export type SettingsView = {
 
 export type Setting = {
   id:
-    | Exclude<keyof Prefs, "factFields">
+    | Exclude<keyof Prefs, "factFields" | "columns">
     | "tutorial"
     | "licenses"
     | "chooseFolder"
@@ -80,7 +80,7 @@ export const mcpAccess = [
     value: "read",
     title: ["Nur lesen", "Read only"],
     hint: [
-      "Der Assistent kann Stufen, Fundorte, die Etikettenliste, Fotovorschauen und Etikettenvorschauen abrufen.",
+      "Der Assistent kann Fossilien, Fundorte, die Etikettenliste, Fotovorschauen und Etikettenvorschauen abrufen.",
       "The assistant can view specimens, localities, the label list, photo previews and label previews.",
     ],
   },
@@ -88,7 +88,7 @@ export const mcpAccess = [
     value: "suggest",
     title: ["Lesen und vorschlagen", "Read and suggest"],
     hint: [
-      "Du prüfst neue Stufen, Änderungen, Etikettendesigns und Druckaufträge in der App.",
+      "Du prüfst neue Fossilien, Änderungen, Etikettendesigns und Druckaufträge in der App.",
       "You review new specimens, changes, label designs and print jobs in the app.",
     ],
   },
@@ -199,7 +199,7 @@ const groups: Section[] = [
         id: "mapEnabled",
         title: ["Fundstellenkarte", "Locality map"],
         hint: [
-          "Öffne die Karte über die Seitenleiste oder direkt aus einer Stufe.",
+          "Öffne die Karte über die Seitenleiste oder direkt aus einem Fossil.",
           "Open the map from the sidebar or directly from a specimen.",
         ],
         keywords:
@@ -209,17 +209,17 @@ const groups: Section[] = [
         id: "labelsEnabled",
         title: ["Etiketten", "Labels"],
         hint: [
-          "Sammle Stufen in der Etikettenliste, gestalte und drucke Etiketten.",
+          "Sammle Fossilien in der Etikettenliste, gestalte und drucke Etiketten.",
           "Add specimens to the label list, design and print labels.",
         ],
         keywords:
-          "Drucken Druck PDF Vorlage Design Dosengröße Dosenformat Vorbesitz Blattprofil QR-Code Link Logo Icon Hintergrundbild Deckkraft template printing box size previous owner paper profile background image opacity",
+          "Drucken Druck PDF Vorlage Design Dosengröße Dosenformat Provenienz Blattprofil QR-Code Link Logo Icon Hintergrundbild Deckkraft template printing box size provenance paper profile background image opacity",
       },
       {
         id: "excelEnabled",
         title: ["Liste als Excel", "Excel export in the list"],
         hint: [
-          "Zeigt die Export-Schaltfläche für Treffer und markierte Stufen.",
+          "Zeigt die Export-Schaltfläche für Treffer und markierte Fossilien.",
           "Show the export button for search results and selected specimens.",
         ],
         keywords: "Auswahl xlsx Tabelle exportieren selection spreadsheet",
@@ -231,15 +231,15 @@ const groups: Section[] = [
     title: ["Nachschlagen", "Reference"],
     rows: [
       {
-        id: "mineralFacts",
-        title: ["Kenndaten anzeigen", "Show mineral properties"],
+        id: "fossilFacts",
+        title: ["Fossildaten anzeigen", "Show fossil details"],
         hint: [
-          "Wähle die sichtbaren Mineralwerte für alle Stufen. Die Daten sind offline verfügbar.",
-          "Choose which properties appear for all specimens. The reference data is available offline.",
+          "Wähle, welche Angaben zu Systematik, Stratigraphie und Maßen in der Detailansicht erscheinen.",
+          "Choose which taxonomy, stratigraphy and measurements appear in the detail view.",
         ],
         keywords:
-          "Mineral Eigenschaften Felder Wikidata Massenanteil Atomanteil mass fraction atomic fraction fields properties " +
-          Object.values(fieldLabels).flat().join(" "),
+          "Fossil Kenndaten Systematik Stratigraphie Felder taxonomy stratigraphy fields " +
+          Object.values(fossilFields).flat().join(" "),
       },
       {
         id: "atlas",
@@ -248,8 +248,8 @@ const groups: Section[] = [
           "Show links to Mineralienatlas",
         ],
         hint: [
-          "Erst beim Öffnen im Browser erhält mineralienatlas.de den Mineralnamen oder den gespeicherten Fundort-Link.",
-          "The site receives the mineral name or saved locality link only when you open it in your browser.",
+          "Der gespeicherte Fundort-Link wird erst beim Öffnen im Browser an mineralienatlas.de gesendet.",
+          "The site receives the saved locality link only when you open it in your browser.",
         ],
         keywords: "Web Internet",
       },
@@ -286,8 +286,8 @@ const groups: Section[] = [
         id: "indexPhotos",
         title: ["Automatische Zuordnung", "Automatic matching"],
         hint: [
-          "Der Fotoindex durchsucht auch Unterordner. Er eignet sich für Dateinamen, die mit der Stufennummer beginnen, etwa „M-2043 Fluorit.jpg“. Verknüpfungen zu fehlenden Dateien werden entfernt.",
-          "The photo index also searches subfolders. It works best when file names start with the specimen number, such as “M-2043 Fluorit.jpg”. Links to missing files are removed.",
+          "Der Fotoindex durchsucht auch Unterordner. Er prüft zuerst die Fotolinks und danach die Nummer am Dateianfang, etwa „TR-42 Elrathia.jpg“. Verknüpfungen zu fehlenden Dateien werden entfernt.",
+          "The photo index also searches subfolders. It checks photo links first, then the specimen number at the start of each file name, such as “TR-42 Elrathia.jpg”. Links to missing files are removed.",
         ],
         keywords:
           "Fotos zuordnen Fotoindex suchen Bilder verknüpfen aktualisieren photo index match photos",
@@ -327,7 +327,7 @@ const groups: Section[] = [
         id: "backup",
         title: ["Sammlung sichern", "Back up collection"],
         hint: [
-          "Enthält Stufen, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. Sichere die Fotodateien separat.",
+          "Enthält Fossilien, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. Sichere die Fotodateien separat.",
           "Includes specimens, trash, localities, photo paths, the label list and designs. Back up photo files separately.",
         ],
         keywords: "Jetzt sichern Backup Sicherheitskopie SQLite Datenbank",
@@ -352,8 +352,8 @@ const groups: Section[] = [
         available: ({ count }) => count === 0,
         title: ["Sammlung importieren", "Import collection"],
         hint: [
-          "Für den Import in die leere Sammlung brauchst du eine ODS-Datei im ursprünglichen Sammlungsformat mit 13 festgelegten Spalten.",
-          "Importing into an empty collection requires an ODS file in the original collection format with 13 specific columns.",
+          "Übernimm deine Fossiliensammlung aus einer ODS-Tabelle mit bis zu 16 Spalten. Die Sammlung muss leer sein.",
+          "Import your fossil collection from a 16-column ODS spreadsheet into an empty collection.",
         ],
         keywords: "ODS importieren LibreOffice",
       },
@@ -365,7 +365,7 @@ const groups: Section[] = [
           "Exportiert die gesamte Sammlung als Excel-Tabelle (.xlsx).",
           "Export the entire collection as an Excel spreadsheet (.xlsx).",
         ],
-        keywords: "Excel-Datei exportieren Datenbank Mineralien.sqlite",
+        keywords: "Excel-Datei exportieren Datenbank Trilobitarium.sqlite",
       },
     ],
   },
@@ -392,8 +392,8 @@ const groups: Section[] = [
         available: ({ mcp }) => mcp,
         title: ["Erwerb und Wert einbeziehen", "Include acquisition and value"],
         hint: [
-          "Gibt auch Erwerbsart, Quelle, Vorbesitz, Jahr, Preis und Wert frei.",
-          "Also share acquisition type, source, previous owner, year, price and value.",
+          "Gibt auch Erwerbsart, Quelle, Provenienz, Jahr, Preis und Wert frei.",
+          "Also share acquisition type, source, provenance, year, price and value.",
         ],
         keywords: "MCP Claude KI AI Datenschutz privacy",
       },
@@ -405,8 +405,8 @@ const groups: Section[] = [
           "Claude Desktop and other programs",
         ],
         hint: [
-          "Öffne in Claude Desktop „Einstellungen → Entwickler → Konfiguration bearbeiten“, füge den Eintrag ein und starte Claude neu. Gibt es „mcpServers“ dort schon, ergänze darin nur „crystal-journey“.",
-          "In Claude Desktop, open Settings → Developer → Edit Config, add this entry and restart Claude. If the file already contains “mcpServers”, add only “crystal-journey” to it.",
+          "Öffne in Claude Desktop „Einstellungen → Entwickler → Konfiguration bearbeiten“, füge den Eintrag ein und starte Claude neu. Gibt es „mcpServers“ dort schon, ergänze darin nur „trilobitarium“.",
+          "In Claude Desktop, open Settings → Developer → Edit Config, add this entry and restart Claude. If the file already contains “mcpServers”, add only “trilobitarium” to it.",
         ],
         keywords:
           "MCP KI AI verbinden einrichten connect setup JSON Eintrag kopieren Copy entry",

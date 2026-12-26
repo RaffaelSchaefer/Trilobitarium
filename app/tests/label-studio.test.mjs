@@ -38,13 +38,13 @@ test("language changes translate presets and new content without changing stored
   assert.equal(textItem().text, "Custom text");
   const fresh = builtin("Sammlungsdose");
   const caption = (d) => d.design.items.find((i) => i.field === "caption").text;
-  assert.equal(caption(fresh), "Mineral collection");
-  assert.equal(caption(saved), "Mineraliensammlung");
+  assert.equal(caption(fresh), "Fossil collection");
+  assert.equal(caption(saved), "Fossiliensammlung");
   assert.equal(JSON.stringify(saved), original);
 
   setLanguage("de");
   assert.equal(designName(fresh), "Sammlungsdose");
-  assert.equal(caption(fresh), "Mineral collection");
+  assert.equal(caption(fresh), "Fossil collection");
   assert.equal(textItem().text, "Eigener Text");
   assert.match(invalid.error, /Etikettenmaße/);
 });
@@ -125,7 +125,7 @@ test("migrate the old library, draft and default together, retaining unreadable 
 test("old designs gain only hidden fields and imported designs never overwrite an existing one", () => {
   const draft = { ...builtin("Systematik"), name: "Test" };
   draft.design.items = draft.design.items.filter(
-    (i) => !["strunz", "system", "lapis"].includes(i.field),
+    (i) => !["epoch", "order", "formation"].includes(i.field),
   );
   const file = { version: 1, template: draft };
   const imported = importDesign(file, [draft]);
@@ -133,9 +133,9 @@ test("old designs gain only hidden fields and imported designs never overwrite a
   assert.deepEqual(
     imported.design.items.slice(-3).map((i) => [i.field, i.visible]),
     [
-      ["system", false],
-      ["strunz", false],
-      ["lapis", false],
+      ["order", false],
+      ["epoch", false],
+      ["formation", false],
     ],
   );
   assert.equal(draft.name, "Test");

@@ -406,8 +406,8 @@ export default function MapPage({
                 )
               : approxCount
                 ? t(
-                    "Die Zahlen zeigen die Anzahl der Stufen. Blau markiert ungefähre Gebiete oder Länder, Grün gespeicherte Fundorte.",
-                    "The numbers show specimen counts. Blue marks approximate areas or countries, green marks saved localities.",
+                    "Die Zahlen zeigen die Anzahl der Fossilien. Orange markiert ungefähre Gebiete oder Länder, Grün gespeicherte Fundorte.",
+                    "The numbers show specimen counts. Orange marks approximate areas or countries, green marks saved localities.",
                   )
                 : exactCount
                   ? t(
@@ -518,7 +518,7 @@ export default function MapPage({
                   <div className="areaRow areaHead">
                     <span>{t("Land", "Country")}</span>
                     <span>{t("Fundorte", "Localities")}</span>
-                    <span>{t("Stufen", "Specimens")}</span>
+                    <span>{t("Fossilien", "Specimens")}</span>
                   </div>
                   {countryRows.map((row) => (
                     <button
@@ -569,7 +569,7 @@ export default function MapPage({
                     <div className="areaRow areaHead">
                       <span>{t("Gebiet", "Area")}</span>
                       <span>{t("Fundorte", "Localities")}</span>
-                      <span>{t("Stufen", "Specimens")}</span>
+                      <span>{t("Fossilien", "Specimens")}</span>
                     </div>
                     {areas.map((area) => (
                       <button

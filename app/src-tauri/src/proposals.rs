@@ -1,4 +1,4 @@
-//! Eine Datei pro vorgeschlagener Stufe, Etikettendesign oder Druckauftrag.
+//! Eine Datei pro vorgeschlagenem Fossil, Etikettendesign oder Druckauftrag.
 //! Der MCP-Prozess legt sie nur ab. In die Sammlung schreibt erst die App.
 use crate::{
     catalog::{self, Fields},
@@ -24,9 +24,9 @@ pub(crate) const MOST: usize = 500;
 
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Proposal {
-    /// Fehlt bei einer neuen Stufe.
+    /// Fehlt bei einem neuen Fossil.
     pub id: Option<i64>,
-    /// Stand der Stufe beim Vorschlagen.
+    /// Stand des Fossils beim Vorschlagen.
     pub before: Fields,
     pub after: Fields,
 }
@@ -54,11 +54,11 @@ impl Proposal {
                 text.chars().count() <= 2000,
                 "A text is longer than 2000 characters."
             );
-            // Nur die Ausprägung hat im Editor mehrere Zeilen.
+            // Besonderheiten dürfen mehrere Zeilen enthalten.
             ensure!(
                 !text
                     .chars()
-                    .any(|c| c.is_control() && !(c == '\n' && name == "form")),
+                    .any(|c| c.is_control() && !(c == '\n' && name == "notes")),
                 "A text contains a line break or another control character."
             );
         }
@@ -73,9 +73,9 @@ struct Review {
     id: Option<i64>,
     before: Fields,
     after: Fields,
-    /// Die Stufe, die eine vorgeschlagene Nummer schon trägt.
+    /// Das Fossil, die eine vorgeschlagene Nummer schon trägt.
     duplicate: Option<String>,
-    /// Die Stufe ist nicht mehr so, wie der Assistent sie gesehen hat.
+    /// Das Fossil ist nicht mehr so, wie der Assistent es gesehen hat.
     stale: bool,
 }
 
@@ -129,7 +129,7 @@ pub(crate) fn submit(folder: &Path, proposals: &[impl Serialize]) -> Result<Vec<
     Ok(names)
 }
 
-/// Heutige Angaben einer Stufe, für eine neue Stufe leere.
+/// Heutige Angaben eines Fossils, für ein neues Fossil leere.
 pub(crate) fn current(db: &Connection, id: Option<i64>) -> Result<Fields> {
     let Some(id) = id else {
         return Ok(Fields {
@@ -141,7 +141,7 @@ pub(crate) fn current(db: &Connection, id: Option<i64>) -> Result<Fields> {
     Ok(serde_json::from_value(detail["fields"].take())?)
 }
 
-// Das bisherige Dateiformat für Stufen bleibt lesbar.
+// Das bisherige Dateiformat für Fossilien bleibt lesbar.
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum Entry {
@@ -181,11 +181,11 @@ pub(crate) fn design(folder: &Path, name: &str) -> Result<Layout> {
 
 fn review(db: &Connection, name: &str, proposal: Proposal) -> Result<Review> {
     let before =
-        current(db, proposal.id).context("Diese Stufe ist nicht mehr in deiner Sammlung.")?;
+        current(db, proposal.id).context("Dieses Fossil ist nicht mehr in deiner Sammlung.")?;
     let (seen, today, changes) = (json!(proposal.before), json!(before), proposal.changes());
-    // Nummer und Mineral zählen immer. Nach einer Wiederherstellung kann dieselbe ID eine andere
-    // Stufe meinen.
-    let stale = ["code", "mineral"]
+    // Nummer und Species zählen immer. Nach einer Wiederherstellung kann dieselbe ID eine andere
+    // Fossil meinen.
+    let stale = ["code", "species"]
         .into_iter()
         .chain(changes.keys().map(String::as_str))
         .any(|field| seen[field] != today[field]);
@@ -231,7 +231,7 @@ pub(crate) fn list(db: &Connection, folder: &Path) -> Result<Vec<Value>> {
 }
 
 /// Übernimmt nur die angezeigten Vorschläge. Was inzwischen fehlt, ist schon erledigt, etwa nach
-/// einem Doppelklick. Ohne Bestätigung bleiben doppelte Nummern und geänderte Stufen offen.
+/// einem Doppelklick. Ohne Bestätigung bleiben doppelte Nummern und geänderte Fossilien offen.
 pub(crate) fn accept(
     db: &mut Connection,
     folder: &Path,
@@ -260,9 +260,9 @@ pub(crate) fn accept(
             }
         };
         // Erst aus dem Eingang nehmen, dann speichern. Bliebe die Datei nach dem Speichern liegen,
-        // legte ein zweiter Versuch die Stufe doppelt an.
+        // legte ein zweiter Versuch das Fossil doppelt an.
         // ponytail: Ein Absturz zwischen beiden Schritten verliert den Vorschlag. Sonst die
-        // übernommenen Namen in derselben Transaktion wie die Stufe festhalten.
+        // übernommenen Namen in derselben Transaktion wie das Fossil festhalten.
         let (file, taken) = (
             path(folder, name),
             path(folder, name).with_extension("done"),

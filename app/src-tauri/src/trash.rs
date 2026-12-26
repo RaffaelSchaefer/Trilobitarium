@@ -7,7 +7,7 @@ use serde::Serialize;
 pub struct Entry {
     id: i64,
     code: String,
-    mineral: String,
+    species: String,
     place: String,
     deleted_at: i64,
     expires_at: i64,
@@ -22,7 +22,7 @@ pub fn move_to_trash(db: &Connection, id: i64) -> Result<()> {
              FROM active_specimen WHERE id=?",
             [id],
         )? == 1,
-        "Diese Stufe ist nicht mehr in der Sammlung."
+        "Dieses Fossil ist nicht mehr in der Sammlung."
     );
     Ok(())
 }
@@ -33,14 +33,14 @@ pub fn recover(db: &Connection, id: i64) -> Result<()> {
             "DELETE FROM trash WHERE specimen_id=? AND expires_at>unixepoch()",
             [id]
         )? == 1,
-        "Diese Stufe ist nicht mehr im Papierkorb."
+        "Dieses Fossil ist nicht mehr im Papierkorb."
     );
     Ok(())
 }
 
 pub fn list(db: &Connection) -> Result<Vec<Entry>> {
     let mut stmt = db.prepare(
-        "SELECT s.id, code, mineral, coalesce(name,''), deleted_at, expires_at
+        "SELECT s.id, code, species, coalesce(name,''), deleted_at, expires_at
          FROM trash t JOIN specimen s ON t.specimen_id=s.id
          LEFT JOIN place p ON p.id=s.place_id
          ORDER BY deleted_at DESC, s.id DESC",
@@ -49,7 +49,7 @@ pub fn list(db: &Connection) -> Result<Vec<Entry>> {
         Ok(Entry {
             id: r.get(0)?,
             code: r.get(1)?,
-            mineral: r.get(2)?,
+            species: r.get(2)?,
             place: r.get(3)?,
             deleted_at: r.get(4)?,
             expires_at: r.get(5)?,
@@ -58,7 +58,7 @@ pub fn list(db: &Connection) -> Result<Vec<Entry>> {
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
-/// Nur Datenbankeinträge entfernen. Eine Fotodatei kann mehreren Stufen gehören.
+/// Nur Datenbankeinträge entfernen. Eine Fotodatei kann mehreren Fossilien gehören.
 pub fn purge_expired(db: &Connection) -> Result<usize> {
     let tx = db.unchecked_transaction()?;
     let now: i64 = tx.query_row("SELECT unixepoch()", [], |r| r.get(0))?;

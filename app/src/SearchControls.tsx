@@ -59,21 +59,15 @@ function options(meta: Meta, region: string) {
     ...new Set(meta.places.map((p) => p.country).filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b, region));
   const places = new Map(meta.places.map((p) => [String(p.id), p.name]));
-  const values: Record<SearchField, Choice[]> = {
-    text: [],
-    mineral: [],
-    companions: [],
-    form: [],
-    country: [],
-    kind: [],
-    place: [],
-  };
+  const values = Object.fromEntries(
+    searchFields.map((key) => [key, [] as Choice[]]),
+  ) as Record<SearchField, Choice[]>;
   for (const field of searchFields) {
     if (field !== "text")
       values[field].push({ field, value: "", name: missing() });
   }
-  for (const [name] of meta.minerals)
-    values.mineral.push({ field: "mineral", value: name, name });
+  for (const [name] of meta.species)
+    values.species.push({ field: "species", value: name, name });
   for (const name of countries)
     values.country.push({ field: "country", value: name, name });
   for (const value of acquisitionKinds)
@@ -116,7 +110,7 @@ export function SearchControls({ search, meta, change, reset }: Props) {
   const matchTerm = useMemo(() => matchTerms([term]), [term]);
   const { data: suggestions } = useQuery<string[]>(
     "filterValues",
-    editor && (editor.field === "companions" || editor.field === "form")
+    editor && editor.field !== "text" && isTextField(editor.field)
       ? { field: editor.field, term }
       : null,
     0,
@@ -127,7 +121,8 @@ export function SearchControls({ search, meta, change, reset }: Props) {
     const results: Choice[] = [];
     for (const field of editor ? [editor.field] : searchFields) {
       if (isTextField(field)) {
-        if (term) results.push({ field, value: term, name: term });
+        if (term && (editor || field === "text"))
+          results.push({ field, value: term, name: term });
         if (editor && field !== "text") {
           if (!term) results.push(...values[field]);
           for (const name of suggestions ?? []) {
@@ -140,7 +135,7 @@ export function SearchControls({ search, meta, change, reset }: Props) {
           ...matches(
             values[field],
             term,
-            editor ? 40 : field === "mineral" ? 3 : 2,
+            editor ? 40 : field === "species" ? 3 : 2,
           ),
         );
       }
@@ -195,7 +190,7 @@ export function SearchControls({ search, meta, change, reset }: Props) {
     setSuggest(false);
     setEditor({
       original,
-      field: original?.field ?? "mineral",
+      field: original?.field ?? "species",
       term: original?.value ? nameOf(original) : "",
     });
   }
@@ -279,8 +274,8 @@ export function SearchControls({ search, meta, change, reset }: Props) {
             rules.length
               ? t("Weitere Begriffe …", "More search terms …")
               : t(
-                  "Nummer, Mineral, Fundort … oder + Silber − Quarz",
-                  "Number, mineral, locality … or + Silver − Quartz",
+                  "Nummer, Art, Fundort … oder + Devon − Eifel",
+                  "Number, species, locality … or + Devonian − Eifel",
                 )
           }
           aria-controls={suggest ? "searchChoices" : undefined}
@@ -392,7 +387,7 @@ export function SearchControls({ search, meta, change, reset }: Props) {
                     : isTextField(c.field)
                       ? t(
                           " enthält ",
-                          c.field === "companions" ? " contain " : " contains ",
+                          c.field === "family" ? " contain " : " contains ",
                         )
                       : t(" ist ", " is "));
                 const title = prefix + c.name;

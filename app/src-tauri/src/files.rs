@@ -47,11 +47,12 @@ pub fn backup(db: &Connection, path: &Path) -> Result<()> {
 pub fn restore(db: &mut Connection, path: &Path, folder: &Path) -> Result<PathBuf> {
     let source = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     source.execute_batch("PRAGMA trusted_schema=OFF;BEGIN")?;
+    crate::catalog::check_identity(&source)?;
     let version: i64 = source.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     ensure!(
         (1..=crate::catalog::SCHEMA_VERSION).contains(&version)
             && source.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? == "ok",
-        "Keine gültige Sicherung für Crystal journey."
+        "Keine gültige Sicherung für Trilobitarium."
     );
     let mut schema =
         source.prepare("SELECT name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY name")?;
@@ -80,7 +81,7 @@ pub fn restore(db: &mut Connection, path: &Path, folder: &Path) -> Result<PathBu
     };
     ensure!(
         read(&mut schema)? == read(&mut current)?,
-        "Die Tabellen der Sicherung passen nicht zu Crystal journey."
+        "Die Tabellen der Sicherung passen nicht zu Trilobitarium."
     );
     drop(current);
     ensure!(
@@ -116,7 +117,7 @@ fn workbook(
     let sheet = book.add_worksheet_with_constant_memory()?;
     sheet
         .set_name(name)?
-        .set_tab_color(0x0F6CBD)
+        .set_tab_color(0xCF570B)
         .set_row_height(0, 25)?
         .set_landscape()
         .set_print_fit_to_pages(1, 0)
@@ -124,7 +125,7 @@ fn workbook(
     let header = Format::new()
         .set_bold()
         .set_font_color(0xFFFFFF)
-        .set_background_color(0x115EA3)
+        .set_background_color(0x9E3D00)
         .set_align(FormatAlign::VerticalCenter);
     for (col, &(label, width)) in columns.iter().enumerate() {
         sheet
@@ -132,7 +133,7 @@ fn workbook(
             .write_string_with_format(0, col as u16, label, &header)?;
     }
     let body = Format::new().set_align(FormatAlign::Top).set_text_wrap();
-    let formats = [body.clone().set_background_color(0xEFF6FC), body];
+    let formats = [body.clone().set_background_color(0xFFF3E8), body];
     let last = write_rows(sheet, &formats).map_err(|error| match error.downcast_ref() {
         Some(XlsxError::MaxStringLengthExceeded) => {
             anyhow!("Ein Feld ist zu lang für Excel. Eine Zelle darf höchstens 32.767 Zeichen enthalten.")
@@ -148,7 +149,7 @@ fn workbook(
     Ok(())
 }
 
-/// Liste der Fotos, die der Fotoindex keiner Stufe zuordnen konnte.
+/// Liste der Fotos, die der Fotoindex keinem Fossil zuordnen konnte.
 pub fn unassigned(path: &Path, rows: &[index::Unassigned]) -> Result<()> {
     unassigned_in(path, rows, Language::default())
 }
@@ -157,7 +158,7 @@ pub fn unassigned_in(path: &Path, rows: &[index::Unassigned], lang: Language) ->
     let columns = [
         (lang.t("Datei", "File"), 65),
         (lang.t("Grund", "Reason"), 30),
-        (lang.t("Mögliche Stufen", "Possible specimens"), 60),
+        (lang.t("Mögliche Fossilien", "Possible specimens"), 60),
     ];
     let name = lang.unassigned_photos();
     workbook(path, name, &columns, |sheet, formats| {
@@ -183,12 +184,26 @@ pub fn export(db: &Connection, path: &Path, ids: &[i64]) -> Result<()> {
 
 pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> Result<()> {
     let columns = [
-        (lang.t("Nummer", "Number"), 22),
-        ("Mineral", 23),
+        (lang.t("Nummer", "Number"), 28),
+        (lang.t("Fotolink", "Photo link"), 45),
+        (lang.t("Ordnung", "Order"), 20),
+        (
+            lang.t("Unterordnung/Superfamilie", "Suborder/Superfamily"),
+            31,
+        ),
+        (lang.t("Familie", "Family"), 23),
+        (lang.t("Art", "Species"), 36),
+        (lang.t("Epoche", "Epoch"), 24),
+        (lang.t("Alter", "Age"), 22),
+        (lang.t("Gruppe", "Group"), 22),
+        ("Formation", 28),
+        (lang.t("Schicht", "Bed"), 24),
         (lang.t("Fundort", "Locality"), 48),
+        (lang.t("Größe Matrix", "Matrix size"), 22),
+        (lang.t("Länge Fossil", "Fossil length"), 22),
+        (lang.t("Besonderheiten", "Notes"), 42),
+        (lang.t("Provenienz", "Provenance"), 30),
         (lang.t("Land", "Country"), 20),
-        (lang.t("Ausbildung", "Habit"), 38),
-        (lang.t("Paragenese", "Associated minerals"), 38),
         (lang.t("Erwerb", "Acquisition"), 15),
         (lang.t("Quelle", "Source"), 30),
         (lang.t("Jahr", "Year"), 10),
@@ -197,7 +212,9 @@ pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> R
         (lang.t("Währung", "Currency"), 13),
         (lang.t("Fotopfade", "Photo paths"), 65),
     ];
-    workbook(path, lang.minerals(), &columns, |sheet, formats| {
+    const YEAR: usize = 19;
+    const VALUE: usize = 21;
+    workbook(path, lang.collection(), &columns, |sheet, formats| {
         // Die Nummer bleibt auch rechts bei den Werten und Fotopfaden sichtbar.
         sheet.set_freeze_panes(1, 1)?;
         let years = formats.clone().map(|f| f.set_align(FormatAlign::Center));
@@ -207,7 +224,8 @@ pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> R
                 .set_indent(1)
         });
         let mut stmt = db.prepare(
-            "SELECT code,mineral,coalesce(name,''),coalesce(country,''),form,companions,
+            "SELECT code,photo_link,taxon_order,suborder,family,species,epoch,age,strat_group,
+                    formation,bed,coalesce(name,''),matrix_size,fossil_length,notes,provenance,coalesce(country,''),
                     kind,source,year,price,cents,currency,
                     coalesce((SELECT group_concat(path,char(10) ORDER BY favorite DESC,id)
                               FROM visible_photo WHERE specimen_id=s.id),'')
@@ -223,27 +241,30 @@ pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> R
             let text = |col| row.get::<_, String>(col);
             // Alle Freitexte, auch Nummern mit führenden Nullen und Eingaben
             // wie „=1+2“, bleiben unverändert als Text in der Arbeitsmappe.
-            for col in (0..columns.len()).filter(|&i| i != 8 && i != 10) {
+            for col in (0..columns.len()).filter(|&i| i != YEAR && i != VALUE) {
                 sheet.write_string_with_format(n, col as u16, text(col)?, format)?;
             }
-            let year = text(8)?;
+            let year = text(YEAR)?;
             if let Ok(year @ 1000..=9999) = year.parse::<u16>() {
-                sheet.write_number_with_format(n, 8, year, &years[stripe])?;
+                sheet.write_number_with_format(n, YEAR as u16, year, &years[stripe])?;
             } else {
-                sheet.write_string_with_format(n, 8, year, format)?;
+                sheet.write_string_with_format(n, YEAR as u16, year, format)?;
             }
-            match row.get::<_, Option<i64>>(10)? {
-                None => sheet.write_blank(n, 10, format)?,
+            match row.get::<_, Option<i64>>(VALUE)? {
+                None => sheet.write_blank(n, VALUE as u16, format)?,
                 // Excel speichert höchstens 15 signifikante Stellen als Zahl.
                 Some(cents) if cents >= 1_000_000_000_000_000 => sheet.write_string_with_format(
                     n,
-                    10,
+                    VALUE as u16,
                     format!("{},{:02}", cents / 100, cents % 100),
                     format,
                 )?,
-                Some(cents) => {
-                    sheet.write_number_with_format(n, 10, cents as f64 / 100.0, &amounts[stripe])?
-                }
+                Some(cents) => sheet.write_number_with_format(
+                    n,
+                    VALUE as u16,
+                    cents as f64 / 100.0,
+                    &amounts[stripe],
+                )?,
             };
         }
         if n > 0 {

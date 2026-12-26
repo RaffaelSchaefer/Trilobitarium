@@ -39,8 +39,8 @@ import {
 } from "./GraphicControls";
 
 function fieldName(field: Field) {
-  return field === "companions"
-    ? t("Paragenese separat", "Separate associated minerals")
+  return field === "family"
+    ? t("Familie separat", "Separate family")
     : fields[field]();
 }
 
@@ -101,7 +101,7 @@ export function FieldList({
             field === "logo"
               ? design.logo
                 ? t("Eigenes Bild", "Custom image")
-                : t("Kristall", "Crystal")
+                : t("Trilobit", "Trilobite")
               : field === "rule"
                 ? undefined
                 : value || t("Keine Angabe", "No value");

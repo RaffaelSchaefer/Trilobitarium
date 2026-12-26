@@ -182,18 +182,6 @@
   flex-shrink: 0;
   color: var(--accent);
 }
-.reviewCrystal {
-  display: flex;
-  color: var(--accent);
-}
-.reviewCrystal:empty {
-  display: none;
-}
-.reviewCrystal .crystal {
-  width: 52px;
-  height: 52px;
-  stroke-width: 0.95;
-}
 .proposalComparison {
   width: 100%;
   table-layout: fixed;
@@ -321,10 +309,6 @@
   .reviewIdentity {
     gap: 10px;
     margin-bottom: 18px;
-  }
-  .reviewCrystal .crystal {
-    width: 40px;
-    height: 40px;
   }
   .proposalComparison :is(th, td) {
     padding: 10px 8px;

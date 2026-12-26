@@ -128,7 +128,7 @@ export default function Tutorial({
             }
           >
             {offerEntry
-              ? t("Erste Stufe anlegen", "Add first specimen")
+              ? t("Erstes Fossil anlegen", "Add first specimen")
               : last
                 ? t("Fertig", "Done")
                 : t("Weiter", "Next")}

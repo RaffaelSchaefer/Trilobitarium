@@ -2,8 +2,8 @@
 // Das temporäre PDF muss weder auf die Platte noch an ein Fremdprogramm.
 use super::print_size::{raster_size, PageSize};
 use anyhow::{ensure, Context, Result};
-use crystal_journey::Language;
 use std::mem::size_of;
+use trilobitarium::Language;
 use windows::{
     core::{HSTRING, PCWSTR},
     Data::Pdf::{PdfDocument, PdfPage, PdfPageRenderOptions},

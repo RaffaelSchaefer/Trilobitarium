@@ -4,30 +4,39 @@ use percent_encoding::percent_decode_str;
 use quick_xml::escape::resolve_xml_entity;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::XmlVersion;
-use regex::Regex;
 use rusqlite::{params, Connection};
 use serde::Serialize;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
-// Kopfzeile der Tabelle. Die leere elfte Spalte trennt die Fotolinks ab.
-const HEADER: [&str; 13] = [
-    "A Code",
-    "Name",
-    "Paragenese",
+// Spalte P hat in älteren Vorlagen keine Überschrift, enthält aber Provenienzen.
+const HEADER: [&str; 16] = [
+    "Nummer",
+    "Fotolink",
+    "Ordnung",
+    "Unterordnung/Superfamilie",
+    "Familie",
+    "Art",
+    "Epoche",
+    "Alter",
+    "Gruppe",
+    "Formation",
+    "Schicht",
     "Fundort",
-    "Ausbildung",
-    "Funddatum",
-    "Kaufdatum",
-    "Tauschdat.",
-    "Kauf-Tauschpreis",
-    "Wert DM",
-    "",
-    "Fotolink auf Datenbank",
-    "Zweiter Fotolink auf Datenbank",
+    "Größe Matrix",
+    "Länge Fossil",
+    "Besonderheiten",
+    "Provenienz",
 ];
 type Row = [String; HEADER.len()];
+
+fn matches_header(row: &Row) -> bool {
+    row.iter().zip(HEADER).all(|(value, expected)| {
+        let value = value.trim();
+        value.to_lowercase() == expected.to_lowercase()
+            || (expected == "Provenienz" && value.is_empty())
+    })
+}
 
 // Laufwerksbuchstaben auch auf macOS erkennen. So kann beim Umzug der alte
 // Fotoordner ersetzt werden, ohne einen fremden Pfad auf dem Gerät zu öffnen.
@@ -108,8 +117,7 @@ impl PhotoLink {
                 }
             }
         }
-        // Auch außerhalb der Fotospalten können Bilder verlinkt sein. Verweise
-        // auf Dokumente lösen keine Fotofrage aus.
+        // Verweise auf Dokumente lösen keine Fotofrage aus.
         let supported = match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
             "jpg" | "jpeg" | "png" | "webp" => true,
             "tif" | "tiff" | "cpt" | "bmp" | "gif" | "heic" | "heif" | "avif" | "dng" | "raw"
@@ -132,6 +140,17 @@ impl PhotoLink {
                 } else {
                     &self.path
                 };
+            // Neben der gesamten Fotodatenbank darf auch der darin enthaltene
+            // Sammlungsordner gewählt werden. Kein Raten bei fremden Ordnernamen.
+            let relative = match (folder.path.file_name(), relative.parent()) {
+                (Some(name), Some(parent))
+                    if parent.components().count() == 1
+                        && parent.as_os_str().eq_ignore_ascii_case(name) =>
+                {
+                    Path::new(relative.file_name()?)
+                }
+                _ => relative,
+            };
             let file = folder.path.join(relative);
             // Auch Verknüpfungen in Unterordnern dürfen nicht aus dem gewählten
             // Ordner führen. Gespeichert wird der Pfad wie im Fotoindex.
@@ -168,56 +187,46 @@ impl PhotoFolder {
     }
 }
 
-#[derive(Serialize)]
-struct Legacy {
-    #[serde(rename = "A_Code")]
-    code: String,
-    #[serde(rename = "Name")]
-    name: String,
-    #[serde(rename = "Fundort")]
-    place: String,
-    #[serde(rename = "Ausbildung")]
-    form: String,
-    #[serde(rename = "Paragenese")]
-    companions: String,
-    #[serde(rename = "Funddatum")]
-    found: String,
-    #[serde(rename = "Kaufdatum")]
-    bought: String,
-    #[serde(rename = "Tauschdatum")]
-    traded: String,
-    #[serde(rename = "Kauf_Tauschpreis")]
-    price: String,
-    #[serde(rename = "Wert_DM")]
-    value: String,
-    #[serde(rename = "Fotolink1")]
-    photo1: String,
-    #[serde(rename = "Fotolink2")]
-    photo2: String,
-    // Ziele aller Verweise der Zeile. Fotos sind auch außerhalb der Fotospalten verlinkt.
-    #[serde(skip)]
+#[derive(Clone)]
+struct Record {
+    original: Row,
     links: Vec<PhotoLink>,
 }
 
-impl From<(Row, Vec<PhotoLink>)> for Legacy {
-    fn from((row, links): (Row, Vec<PhotoLink>)) -> Self {
-        let [code, name, companions, place, form, found, bought, traded, price, value, _, photo1, photo2] =
-            row;
-        Legacy {
+impl Record {
+    fn fields(&self) -> Fields {
+        let [code, photo_link, order, suborder, family, species, epoch, age, group, formation, bed, place, matrix_size, fossil_length, notes, provenance] =
+            self.original
+                .each_ref()
+                .map(|value| value.trim().to_owned());
+        Fields {
             code,
-            name,
+            photo_link,
+            order,
+            suborder,
+            family,
+            species,
+            epoch,
+            age,
+            group,
+            formation,
+            bed,
             place,
-            form,
-            companions,
-            found,
-            bought,
-            traded,
-            price,
-            value,
-            photo1,
-            photo2,
-            links,
+            matrix_size,
+            fossil_length,
+            notes,
+            provenance,
+            currency: "EUR".into(),
+            ..Default::default()
         }
+    }
+
+    fn original_json(&self) -> Result<String> {
+        let values = HEADER
+            .into_iter()
+            .zip(&self.original)
+            .collect::<std::collections::BTreeMap<_, _>>();
+        Ok(serde_json::to_string(&values)?)
     }
 }
 
@@ -233,9 +242,10 @@ fn repeated(element: &BytesStart, attribute: &str) -> Result<usize> {
 /// Absätze sind durch Zeilenumbrüche getrennt.
 // ponytail: erkennt Elemente an den üblichen Präfixen (table:, text:, office:), die LibreOffice,
 // Excel und Google schreiben. Bei frei gewählten Präfixen auf quick_xml::NsReader umstellen.
-fn rows(xml: impl BufRead) -> Result<Vec<(Row, Vec<PhotoLink>)>> {
+fn rows(xml: impl BufRead) -> Result<Vec<Record>> {
     let mut reader = quick_xml::Reader::from_reader(xml);
     reader.config_mut().expand_empty_elements = true;
+    let mut bytes = 0usize;
     let (mut buf, mut skipped, mut rows) = (Vec::new(), Vec::new(), Vec::new());
     let (mut row, mut column, mut cell) = (Row::default(), 0usize, String::new());
     let mut links = Vec::new();
@@ -266,7 +276,7 @@ fn rows(xml: impl BufRead) -> Result<Vec<(Row, Vec<PhotoLink>)>> {
                     paragraphs += 1;
                     in_paragraph = true;
                 }
-                "text:a" => {
+                "text:a" if column == 1 => {
                     if let Some(href) = e.try_get_attribute("xlink:href")? {
                         has_href = true;
                         let href = href.normalized_value(XmlVersion::Implicit1_0)?;
@@ -277,7 +287,14 @@ fn rows(xml: impl BufRead) -> Result<Vec<(Row, Vec<PhotoLink>)>> {
                         }
                     }
                 }
-                "text:s" => cell.push_str(&" ".repeat(repeated(&e, "text:c")?)),
+                "text:s" => {
+                    let count = repeated(&e, "text:c")?;
+                    ensure!(
+                        cell.len().saturating_add(count) <= 1_048_576,
+                        "Ein Tabellenfeld ist zu lang."
+                    );
+                    cell.push_str(&" ".repeat(count));
+                }
                 "text:tab" => cell.push('\t'),
                 "text:line-break" => cell.push('\n'),
                 _ => {}
@@ -292,28 +309,43 @@ fn rows(xml: impl BufRead) -> Result<Vec<(Row, Vec<PhotoLink>)>> {
             },
             Event::End(e) => match e.name().0 {
                 "text:p" => in_paragraph = false,
-                // Ab der vierzehnten Spalte folgt nur noch Füllung bis zum Blattrand.
+                // Leere Wiederholungen am rechten Blattrand benötigen keinen Speicher.
                 "table:table-cell" | "table:covered-table-cell" => {
                     // Vollständige Pfade kommen auch als Text ohne Hyperlink vor.
                     // Bei einem Hyperlink zählt nur das Ziel, nicht seine Beschriftung.
-                    if !has_href && (11..=12).contains(&column) {
+                    if !has_href && column == 1 {
                         for line in cell.lines() {
                             if let Some(link) = PhotoLink::parse(line) {
-                                if matches!(link.root, PhotoRoot::Absolute(_))
-                                    && !links.contains(&link)
-                                {
+                                if !links.contains(&link) {
                                     links.push(link);
                                 }
                             }
                         }
                     }
+                    ensure!(
+                        cell.trim().is_empty() || column.saturating_add(cell_count) <= HEADER.len(),
+                        "Die Tabelle enthält weitere Daten hinter der Spalte Provenienz."
+                    );
                     for slot in row.iter_mut().skip(column).take(cell_count) {
                         slot.clone_from(&cell);
                     }
                     column = column.saturating_add(cell_count);
                 }
-                "table:table-row" if row.iter().any(|c| !c.trim().is_empty()) => {
-                    let filled = (std::mem::take(&mut row), std::mem::take(&mut links));
+                "table:table-row"
+                    if !links.is_empty() || row.iter().any(|c| !c.trim().is_empty()) =>
+                {
+                    let size = row.iter().map(String::len).sum::<usize>()
+                        + links
+                            .iter()
+                            .map(|l| l.path.as_os_str().len() + std::mem::size_of::<PhotoLink>())
+                            .sum::<usize>()
+                        + std::mem::size_of::<Record>();
+                    bytes = bytes.saturating_add(size.saturating_mul(row_count));
+                    ensure!(bytes <= 256 * 1024 * 1024, "Die Tabelle ist zu groß.");
+                    let filled = Record {
+                        original: std::mem::take(&mut row),
+                        links: std::mem::take(&mut links),
+                    };
                     rows.resize(rows.len() + row_count, filled);
                 }
                 "table:table" if !rows.is_empty() => break,
@@ -327,67 +359,11 @@ fn rows(xml: impl BufRead) -> Result<Vec<(Row, Vec<PhotoLink>)>> {
     Ok(rows)
 }
 
-pub fn cents(s: &str) -> Option<i64> {
-    let s = s.trim().replace(',', ".");
-    let (a, b) = s.split_once('.').unwrap_or((&s, ""));
-    if !a.bytes().chain(b.bytes()).all(|x| x.is_ascii_digit()) || b.len() > 2 {
-        return None;
-    }
-    a.parse::<i64>()
-        .ok()?
-        .checked_mul(100)?
-        .checked_add(format!("{b:0<2}").parse::<i64>().ok()?)
-}
-
-impl Legacy {
-    fn fields(&self) -> Fields {
-        static YEAR: LazyLock<Regex> =
-            LazyLock::new(|| Regex::new(r"\b(?:19|20)[0-9]{2}\b").unwrap());
-        let k = self.bought.trim();
-        let t = self.traded.trim();
-        let lower = k.to_lowercase();
-        let (kind, source) = if lower.starts_with("fund") || lower.starts_with("eigenf") {
-            ("Eigenfund", k)
-        } else if !k.is_empty() {
-            ("Kauf", k)
-        } else if !t.is_empty() {
-            ("Tausch", t)
-        } else if YEAR.is_match(&self.found) {
-            ("Eigenfund", self.found.trim())
-        } else {
-            ("", "")
-        };
-        let year = YEAR.find(source).map(|m| m.as_str()).unwrap_or("");
-        let source = if kind == "Eigenfund" {
-            String::new()
-        } else {
-            // Remove an isolated year, keeping parentheses around other source details.
-            YEAR.replace(source, "")
-                .replace("()", "")
-                .trim_matches([' ', ','])
-                .to_owned()
-        };
-        Fields {
-            code: self.code.trim().into(),
-            mineral: self.name.trim().into(),
-            place: self.place.trim().into(),
-            form: self.form.trim().into(),
-            companions: self.companions.trim().into(),
-            kind: kind.into(),
-            source,
-            year: year.into(),
-            price: self.price.trim().into(),
-            cents: cents(&self.value),
-            currency: "DM".into(),
-        }
-    }
-}
-
 /// Die geprüften Daten bleiben bis zum Import im Speicher. Eine spätere Änderung
 /// der ODS-Datei kann den bestätigten Umfang nicht mehr verändern.
 pub struct Table {
     path: PathBuf,
-    records: Vec<Legacy>,
+    records: Vec<Record>,
 }
 
 #[derive(Serialize, Debug, Default, PartialEq)]
@@ -411,16 +387,21 @@ pub fn read(path: &Path) -> Result<Table> {
     let expected = "Erwartet wird die .ods Tabelle der Sammlung";
     let file = std::fs::File::open(&path).context("Die ODS-Datei konnte nicht geöffnet werden.")?;
     let mut archive = zip::ZipArchive::new(file).context(expected)?;
-    let content = BufReader::new(archive.by_name("content.xml").context(expected)?);
+    let content = archive.by_name("content.xml").context(expected)?;
+    ensure!(
+        content.size() <= 256 * 1024 * 1024,
+        "Die Tabelle ist zu groß."
+    );
+    let content = BufReader::new(content);
     let mut table = rows(content).context(expected)?.into_iter();
     ensure!(
         table
             .next()
-            .is_some_and(|(header, _)| header.iter().map(|c| c.trim()).eq(HEADER)),
-        "Die Spalten dieser Tabelle passen nicht zur Sammlung. Wähle eine ODS-Datei mit den Spalten A Code, Name, Paragenese …"
+            .is_some_and(|header| matches_header(&header.original)),
+        "Die Spalten passen nicht zu Trilobitarium. Erwartet werden Nummer, Fotolink, Ordnung, Unterordnung/Superfamilie, Familie, Art, Epoche, Alter, Gruppe, Formation, Schicht, Fundort, Größe Matrix, Länge Fossil, Besonderheiten und optional Provenienz."
     );
-    let records: Vec<Legacy> = table.map(Legacy::from).collect();
-    ensure!(!records.is_empty(), "Die Datei enthält keine Stufen.");
+    let records: Vec<Record> = table.collect();
+    ensure!(!records.is_empty(), "Die Datei enthält keine Fossilien.");
     Ok(Table { path, records })
 }
 
@@ -496,15 +477,26 @@ impl Table {
         );
         let mut ids = Vec::with_capacity(self.specimens());
         for r in &self.records {
-            let photo =
-                !r.links.is_empty() || !r.photo1.trim().is_empty() || !r.photo2.trim().is_empty();
-            ids.push(write(
+            let id = write(
                 &tx,
                 None,
                 &r.fields(),
-                photo,
-                Some(serde_json::to_string(r)?),
-            )?);
+                !r.links.is_empty(),
+                Some(r.original_json()?),
+            )?;
+            // Die Beschriftung kann fehlen oder aus mehreren zusammengelaufenen
+            // Dateinamen bestehen. Für einen späteren Index reichen die Zielnamen.
+            let targets: Vec<_> = r
+                .links
+                .iter()
+                .filter(|link| link.supported)
+                .filter_map(|link| link.path.file_name()?.to_str())
+                .collect();
+            if !targets.is_empty() {
+                tx.prepare_cached("UPDATE specimen SET photo_targets=? WHERE id=?")?
+                    .execute(params![serde_json::to_string(&targets)?, id])?;
+            }
+            ids.push(id);
         }
         let mut photos = 0;
         {

@@ -17,10 +17,10 @@ export function tutorialSteps(
     const first: Step[] = [
       {
         target: "add",
-        title: t("Deine erste Stufe", "Your first specimen"),
+        title: t("Dein erstes Fossil", "Your first specimen"),
         text: t(
-          "Gib unter „Neue Stufe“ einen Mineralnamen wie Quarz ein. Eine Nummer brauchst du nur, wenn du deine Stücke nummerierst.",
-          "Select “New specimen” and enter a mineral name such as Quartz. Add a number only if you use one in your collection.",
+          "Gib unter „Neues Fossil“ eine Art wie Elrathia kingii oder eine Sammlungsnummer ein. Alle weiteren Angaben sind freiwillig.",
+          "Select “New specimen” and enter a species such as Elrathia kingii or a specimen number. The other fields are optional.",
         ),
       },
     ];
@@ -29,7 +29,7 @@ export function tutorialSteps(
         target: "Fotos",
         title: t("Fotos direkt hinzufügen", "Attach photos"),
         text: t(
-          "Wähle beim Anlegen „Fotos hinzufügen“. Die Dateinamen spielen keine Rolle. Unter „Fotos“ siehst du die Bilder deiner Stufen zusammen.",
+          "Wähle beim Anlegen „Fotos hinzufügen“. Die Dateinamen spielen keine Rolle. Unter „Fotos“ siehst du die Bilder deiner Fossilien zusammen.",
           "Choose “Add photos” when adding a specimen. The files can have any name. The Photos tab brings all your specimen photos together.",
         ),
         position: "right",
@@ -47,18 +47,18 @@ export function tutorialSteps(
   }
   const add = {
     target: "add",
-    title: t("Eine Stufe anlegen", "Add a specimen"),
+    title: t("Ein Fossil anlegen", "Add a specimen"),
     text: t(
-      "Mit „Neue Stufe“ erfasst du einen Fund. Zum Speichern reicht der Mineralname. Nummer, Fundort und Fotos kannst du später ergänzen.",
-      "Select “New specimen” to record a find. You only need the mineral name to save it. You can add a number, locality and photos later.",
+      "Mit „Neues Fossil“ erfasst du einen Fund. Zum Speichern reicht die Art oder die Nummer. Fundort, Formation und Fotos kannst du später ergänzen.",
+      "Select “New specimen” to record a find. Enter a species or specimen number to save it. You can add a locality, formation and photos later.",
     ),
   };
   const search = {
     target: "search",
-    title: t("Stufen finden", "Find specimens"),
+    title: t("Fossilien finden", "Find specimens"),
     text: t(
-      "Suche nach Nummer, Mineral oder Fundort. Mit „Filter hinzufügen“ grenzt du die Treffer ein. Ein Klick auf eine Zeile öffnet die Stufe.",
-      "Search by number, mineral or locality. Use “Add filter” to narrow the results. Click a row to open the specimen.",
+      "Suche nach Nummer, Art, Formation oder Fundort. Mit „Filter hinzufügen“ grenzt du die Treffer ein. Ein Klick auf eine Zeile öffnet das Fossil.",
+      "Search by number, species, formation or locality. Use “Add filter” to narrow the results. Click a row to open the specimen.",
     ),
   };
   const steps: Step[] = [search, add];
@@ -67,16 +67,16 @@ export function tutorialSteps(
       target: "excel",
       title: t("Liste exportieren", "Export the list"),
       text: t(
-        "„Treffer als Excel“ speichert die aktuelle Liste. Markiere einzelne Stufen über die Kästchen, um mit „Auswahl als Excel“ nur diese zu exportieren.",
+        "„Treffer als Excel“ speichert die aktuelle Liste. Markiere einzelne Fossilien über die Kästchen, um mit „Auswahl als Excel“ nur diese zu exportieren.",
         "“Results to Excel” saves the current list. Use the checkboxes to select specimens, then choose “Selection to Excel” to export just those entries.",
       ),
     });
   if (prefs.labelsEnabled)
     steps.push({
       target: "labels",
-      title: t("Stufen für Etiketten wählen", "Choose specimens for labels"),
+      title: t("Fossilien für Etiketten wählen", "Choose specimens for labels"),
       text: t(
-        "Markiere Stufen oder grenze die Treffer ein. „Zur Etikettenliste“ fügt sie in Listenreihenfolge hinzu. Die Liste bleibt auch nach einer neuen Suche und einem Neustart erhalten.",
+        "Markiere Fossilien oder grenze die Treffer ein. „Zur Etikettenliste“ fügt sie in Listenreihenfolge hinzu. Die Liste bleibt auch nach einer neuen Suche und einem Neustart erhalten.",
         "Select specimens or narrow your results. “Add to label list” adds them in order. The list survives new searches and restarts.",
       ),
     });
@@ -88,11 +88,11 @@ export function tutorialSteps(
         : t("Fotos hinzufügen", "Add photos"),
       text: photos
         ? t(
-            "Unter „Fotos“ siehst du alle Stufen mit Bildern. Klicke auf ein Foto für die Großansicht oder auf den Namen, um die Stufe zu öffnen.",
+            "Unter „Fotos“ siehst du alle Fossilien mit Bildern. Klicke auf ein Foto für die Großansicht oder auf den Namen, um das Fossil zu öffnen.",
             "Photos shows all specimens with images. Click a photo to enlarge it or the name to open the specimen.",
           )
         : t(
-            "Öffne eine Stufe und wähle „Foto hinzufügen“. Unter „Fotos“ siehst du dann alle Stufen mit verknüpften Bildern.",
+            "Öffne ein Fossil und wähle „Foto hinzufügen“. Unter „Fotos“ siehst du dann alle Fossilien mit verknüpften Bildern.",
             "Open a specimen and choose “Add photo”. Photos shows all specimens with linked images.",
           ),
       position: "right",
@@ -102,7 +102,7 @@ export function tutorialSteps(
       target: "Fundstellenkarte",
       title: t("Fundort markieren", "Mark a locality"),
       text: t(
-        "Wähle auf der Fundstellenkarte einen Fundort und klicke auf die passende Stelle. „Position speichern“ übernimmt die Koordinaten für alle Stufen dieses Fundorts.",
+        "Wähle auf der Fundstellenkarte einen Fundort und klicke auf die passende Stelle. „Position speichern“ übernimmt die Koordinaten für alle Fossilien dieses Fundorts.",
         "Choose a locality on the map and click its position. “Save position” applies the coordinates to all specimens from that locality.",
       ),
       position: "right",
@@ -112,7 +112,7 @@ export function tutorialSteps(
       target: "Etiketten",
       title: t("Gestalten und drucken", "Design and print"),
       text: t(
-        "Füge Stufen im Druckauftrag hinzu. Klicke auf die Maße neben einer Stufe, um die Größe zu ändern. Unter „Designs“ passt du Vorlagen an. Prüfe alle Blätter und drucke mit 100 %.",
+        "Füge Fossilien im Druckauftrag hinzu. Klicke auf die Maße neben einem Fossil, um die Größe zu ändern. Unter „Designs“ passt du Vorlagen an. Prüfe alle Blätter und drucke mit 100 %.",
         "Add specimens to the print job. Click the dimensions next to a specimen to change its label size. Customize templates in Designs. Check all sheets and print at 100% for accurate dimensions.",
       ),
       position: "right",

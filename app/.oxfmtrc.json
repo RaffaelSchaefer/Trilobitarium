@@ -6,8 +6,6 @@
     "dist/**",
     "coverage/**",
     "src-tauri/**",
-    "src/minerals.json",
-    "src/properties.json",
     "package-lock.json"
   ]
 }

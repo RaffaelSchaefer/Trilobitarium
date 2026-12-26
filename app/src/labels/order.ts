@@ -10,7 +10,7 @@ export const orderSheet: Sheet = {
 };
 
 export type Size = Pick<Sheet, "width" | "height">;
-export type QueueRow = { id: number; code: string; mineral: string };
+export type QueueRow = { id: number; code: string; species: string };
 export type QueueEntry = QueueRow & { size: Size | null };
 export type Job = {
   ids: number[];
@@ -19,9 +19,9 @@ export type Job = {
 };
 export function queued(entries: QueueEntry[]): Job {
   const byId = new Map<number, Size>();
-  const rows = entries.map(({ id, code, mineral, size }) => {
+  const rows = entries.map(({ id, code, species, size }) => {
     if (size) byId.set(id, size);
-    return { id, code, mineral };
+    return { id, code, species };
   });
   return { ids: rows.map((row) => row.id), rows, byId };
 }
@@ -36,10 +36,10 @@ const fold = (text: string) =>
 export function queueMatches(rows: QueueRow[], query: string) {
   const words = fold(query.trim()).split(/\s+/u);
   const indices: number[] = [];
-  rows.forEach(({ code, mineral }, index) => {
+  rows.forEach(({ code, species }, index) => {
     if (!words[0]) indices.push(index);
     else {
-      const haystack = fold(mineral + " " + code);
+      const haystack = fold(species + " " + code);
       if (words.every((word) => haystack.includes(word))) indices.push(index);
     }
   });
@@ -158,7 +158,7 @@ export function printPreferences(): Preferences {
 }
 
 // Der erste freie Platz gehört ausschließlich zum gerade eingelegten Bogen.
-// Keine IDs, Designtexte oder Stufendaten in den Geräteeinstellungen ablegen.
+// Keine IDs, Designtexte oder Sammlungsdaten in den Geräteeinstellungen ablegen.
 export function forNextSheet({
   sheet,
   mode,

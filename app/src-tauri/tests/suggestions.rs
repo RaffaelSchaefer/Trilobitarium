@@ -1,7 +1,7 @@
 use anyhow::Result;
-use crystal_journey::{catalog::Fields, Store};
 use serde_json::{json, Value};
 use tempfile::tempdir;
+use trilobitarium::{catalog::Fields, Store};
 
 fn add(store: &mut Store, data: Value) -> Result<i64> {
     let mut fields = serde_json::to_value(Fields::default())?;
@@ -30,7 +30,7 @@ fn no_context_gives_no_frequency_advantage() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
     for source in ["Zürich", "Zürich", "Aachen"] {
-        add(&mut store, json!({"mineral": "Quarz", "source": source}))?;
+        add(&mut store, json!({"species": "Quarz", "source": source}))?;
     }
     assert_eq!(
         suggestions(&mut store, "source", json!({}), None)?,
@@ -52,14 +52,14 @@ fn only_the_best_matching_specimens_count_for_each_place() -> Result<()> {
     ] {
         add(
             &mut store,
-            json!({"mineral": "Quarz", "place": place, "year": year}),
+            json!({"species": "Quarz", "place": place, "year": year}),
         )?;
     }
     assert_eq!(
         suggestions(
             &mut store,
             "place",
-            json!({"mineral": "quarz", "year": "2024"}),
+            json!({"species": "quarz", "year": "2024"}),
             None
         )?,
         json!([["Clara", 2, 3], ["Lengenbach", 3, 1]])
@@ -73,20 +73,20 @@ fn code_prefix_matches_only_at_the_start_and_skips_the_edited_specimen() -> Resu
     let mut store = Store::new(dir.path().into())?;
     let id = add(
         &mut store,
-        json!({"mineral": "Amethyst", "code": "Q-Quarz-1-1-1"}),
+        json!({"species": "Amethyst", "code": "Q-Quarz-1-1-1"}),
     )?;
     add(
         &mut store,
-        json!({"mineral": "Quarz", "code": "Q-Quarz-2-1-2"}),
+        json!({"species": "Quarz", "code": "Q-Quarz-2-1-2"}),
     )?;
     add(
         &mut store,
-        json!({"mineral": "Achat", "code": "Alt-Q-Quarz-2-1-2"}),
+        json!({"species": "Achat", "code": "Alt-Q-Quarz-2-1-2"}),
     )?;
     assert_eq!(
         suggestions(
             &mut store,
-            "mineral",
+            "species",
             json!({"codePrefix": "q-quarz-"}),
             Some(id)
         )?,
@@ -96,15 +96,31 @@ fn code_prefix_matches_only_at_the_start_and_skips_the_edited_specimen() -> Resu
 }
 
 #[test]
-fn companions_are_individual_candidates_across_different_lists() -> Result<()> {
+fn family_is_one_value_and_suggestions_use_stratigraphy() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
-    for list in ["Calcit, Pyrit", " Pyrit ; Baryt ; ", ""] {
-        add(&mut store, json!({"mineral": "Quarz", "companions": list}))?;
+    for (family, formation) in [
+        ("Phacopidae, cf.", "Schiefer"),
+        ("Phacopidae", "Kalk"),
+        ("", "Kalk"),
+    ] {
+        add(
+            &mut store,
+            json!({"species":"Phacops", "family":family, "epoch":"Devon", "formation":formation}),
+        )?;
     }
     assert_eq!(
-        suggestions(&mut store, "companions", json!({"mineral": "Quarz"}), None)?,
-        json!([["Baryt", 2, 1], ["Calcit", 2, 1], ["Pyrit", 2, 2]])
+        suggestions(
+            &mut store,
+            "family",
+            json!({"species":"Phacops","formation":"Kalk"}),
+            None
+        )?,
+        json!([["Phacopidae", 4, 1], ["Phacopidae, cf.", 2, 1]])
+    );
+    assert_eq!(
+        suggestions(&mut store, "formation", json!({"epoch":"Devon"}), None)?,
+        json!([["Kalk", 2, 2], ["Schiefer", 2, 1]])
     );
     Ok(())
 }
@@ -115,13 +131,13 @@ fn missing_place_preserves_matches_in_other_fields() -> Result<()> {
     let mut store = Store::new(dir.path().into())?;
     add(
         &mut store,
-        json!({"mineral": "Quarz", "source": "Börse", "kind": "Kauf"}),
+        json!({"species": "Quarz", "source": "Börse", "kind": "Kauf"}),
     )?;
     assert_eq!(
         suggestions(
             &mut store,
             "source",
-            json!({"mineral": "Quarz", "kind": "Kauf", "place": "Clara"}),
+            json!({"species": "Quarz", "kind": "Kauf", "place": "Clara"}),
             None
         )?,
         json!([["Börse", 3, 1]])
@@ -138,13 +154,13 @@ fn value_warning_needs_enough_history_and_resists_an_extreme_price() -> Result<(
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
     for _ in 0..19 {
-        add(&mut store, json!({"mineral":"Fluorit", "cents":4500}))?;
+        add(&mut store, json!({"species":"Fluorit", "cents":4500}))?;
     }
-    add(&mut store, json!({"mineral":"Calcit", "cents":0}))?;
-    assert!(store.execute(crystal_journey::Request::Meta)?["valueLimit"].is_null());
-    add(&mut store, json!({"mineral":"Quarz", "cents":2_000_000}))?;
+    add(&mut store, json!({"species":"Calcit", "cents":0}))?;
+    assert!(store.execute(trilobitarium::Request::Meta)?["valueLimit"].is_null());
+    add(&mut store, json!({"species":"Quarz", "cents":2_000_000}))?;
     assert_eq!(
-        store.execute(crystal_journey::Request::Meta)?["valueLimit"],
+        store.execute(trilobitarium::Request::Meta)?["valueLimit"],
         45_000.0
     );
     Ok(())
@@ -154,9 +170,9 @@ fn value_warning_needs_enough_history_and_resists_an_extreme_price() -> Result<(
 fn duplicate_hint_names_the_other_specimen_only() -> Result<()> {
     let dir = tempdir()?;
     let mut store = Store::new(dir.path().into())?;
-    let id = add(&mut store, json!({"code": "Mz-1", "mineral": "Fluorit"}))?;
+    let id = add(&mut store, json!({"code": "Mz-1", "species": "Fluorit"}))?;
     let mut lookup = |exclude| {
-        store.execute(crystal_journey::Request::Duplicate {
+        store.execute(trilobitarium::Request::Duplicate {
             code: " mz-1 ".into(),
             id: exclude,
         })

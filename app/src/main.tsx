@@ -11,8 +11,6 @@ import {
 import { createRoot } from "react-dom/client";
 import {
   FluentProvider,
-  webLightTheme,
-  webDarkTheme,
   Spinner,
   Button,
   MessageBar,
@@ -81,6 +79,7 @@ import { getPrefs } from "./preferences";
 import type { Order } from "./labels/order";
 import { migrateDesigns } from "./labels/migrate";
 import { TitleBar } from "./TitleBar";
+import { lightTheme, darkTheme } from "./theme";
 import "./style.css";
 
 const LabelStudio = lazy(() => import("./labels/LabelStudio"));
@@ -339,7 +338,9 @@ function App() {
         added
           ? t(
               number(added) +
-                (added === 1 ? " Stufe hinzugefügt." : " Stufen hinzugefügt."),
+                (added === 1
+                  ? " Fossil hinzugefügt."
+                  : " Fossilien hinzugefügt."),
               number(added) +
                 (added === 1 ? " specimen added." : " specimens added."),
             )
@@ -359,7 +360,7 @@ function App() {
     if (!id) return;
     working(
       t(
-        "Stufe wird in den Papierkorb verschoben …",
+        "Fossil wird in den Papierkorb verschoben …",
         "Moving specimen to trash…",
       ),
     );
@@ -369,7 +370,7 @@ function App() {
       refresh();
       notify(
         t(
-          "Stufe in den Papierkorb verschoben. Dort kannst du sie drei Monate lang wiederherstellen.",
+          "Fossil in den Papierkorb verschoben. Dort kannst du es drei Monate lang wiederherstellen.",
           "Specimen moved to trash. You can restore it within three months.",
         ),
       );
@@ -532,12 +533,13 @@ function App() {
           label={busy || t("Sammlung wird geladen …", "Loading collection…")}
         />
       );
-    if (setup && m.onboarding)
+    if (setup && m.onboarding && !manualImport)
       return (
         <Welcome
           language={prefs.language}
           changeLanguage={(language) => changePrefs({ ...prefs, language })}
           finish={(action) => {
+            if (action === "import") return startImport();
             if (action === "add") edit(true);
             if (action === "tour") setTutorial(true);
             if (action === "restore")
@@ -597,10 +599,10 @@ function App() {
             notify(
               queued
                 ? t(
-                    "Stufe gespeichert und zur Etikettenliste hinzugefügt.",
+                    "Fossil gespeichert und zur Etikettenliste hinzugefügt.",
                     "Specimen saved and added to the label list.",
                   )
-                : t("Stufe gespeichert.", "Specimen saved."),
+                : t("Fossil gespeichert.", "Specimen saved."),
             );
           }}
         />
@@ -662,9 +664,6 @@ function App() {
         <Suspense fallback={<Spinner />}>
           <Proposals
             meta={m}
-            showSystem={
-              prefs.mineralFacts && prefs.factFields.includes("system")
-            }
             settings={() =>
               display(
                 visit(snapshot(), {
@@ -752,6 +751,7 @@ function App() {
           refresh={refresh}
           results={results}
           features={prefs}
+          setColumns={(columns) => setPrefs((p) => ({ ...p, columns }))}
           selection={history.current.selection}
           setSelection={(selection) =>
             setHistory((h) => ({
@@ -837,7 +837,7 @@ function App() {
     );
   }
   const theme = {
-    ...(dark ? webDarkTheme : webLightTheme),
+    ...(dark ? darkTheme : lightTheme),
     fontFamilyBase: '"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif',
     fontFamilyMonospace: "Consolas,ui-monospace,monospace",
     fontSizeBase300: ["13px", "14px", "17px"][prefs.size],

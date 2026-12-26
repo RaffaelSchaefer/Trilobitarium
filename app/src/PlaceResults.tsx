@@ -15,7 +15,7 @@ import type { Country } from "./countries";
 export function specimens(n: number) {
   return (
     number(n) +
-    (n === 1 ? t(" Stufe", " specimen") : t(" Stufen", " specimens"))
+    (n === 1 ? t(" Fossil", " specimen") : t(" Fossilien", " specimens"))
   );
 }
 
@@ -52,7 +52,7 @@ export function PlaceResults({
   }
   const action = {
     title: t(
-      "Alle Stufen dieses Fundorts in der Sammlung öffnen",
+      "Alle Fossilien dieses Fundorts in der Sammlung öffnen",
       "Open all specimens from this locality in the collection",
     ),
     onClick: () => related(place),
@@ -70,7 +70,7 @@ export function PlaceResults({
             menuButton={{
               ...props,
               "aria-label": t(
-                "Stufen nach Fundort oder Land anzeigen",
+                "Fossilien nach Fundort oder Land anzeigen",
                 "Show specimens by locality or country",
               ),
               title: t(

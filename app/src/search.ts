@@ -1,13 +1,11 @@
 import { t } from "./i18n.ts";
 
+import { fossilFields } from "./factFields.ts";
 const fieldLabels = {
   text: ["Volltext", "Full text"],
-  mineral: ["Mineral", "Mineral"],
-  companions: ["Paragenese", "Associated minerals"],
-  form: ["Ausprägung", "Habit"],
+  ...fossilFields,
   country: ["Land", "Country"],
   kind: ["Erwerbsart", "Acquisition type"],
-  place: ["Fundort", "Locality"],
 } as const;
 export type SearchField = keyof typeof fieldLabels;
 export const searchFields = Object.keys(fieldLabels) as SearchField[];
@@ -40,7 +38,7 @@ export type Rule = {
 };
 
 export function isTextField(field: SearchField) {
-  return field === "text" || field === "companions" || field === "form";
+  return !["species", "place", "country", "kind"].includes(field);
 }
 
 function ruleKey({ field, value }: Rule) {
@@ -87,9 +85,15 @@ export function parseSearch(input: string) {
     } else if (
       !quoted &&
       "+-−".includes(char) &&
-      (i === 0 || /\s/.test(input[i - 1]))
+      (i === 0 || /\s/.test(input[i - 1])) &&
+      // Einige Nummern haben vor dem mehrteiligen Ziffernblock ein Leerzeichen.
+      !(
+        char === "-" &&
+        i > 0 &&
+        active.words.length &&
+        /^-\d+-\d+(?:-\d+)?(?:\s|$)/u.test(input.slice(i))
+      )
     ) {
-      // Das Minus in Hst-Ag-5 gehört zur Nummer.
       active = { start: i, words: [] };
       parts.push(active);
     } else {

@@ -1,9 +1,8 @@
--- Die Dosenmaße und der ausdrücklich eingetragene Vorbesitz gehören zur Stufe.
+-- Die Provenienz gehört zum Fossil, die Dosengröße zum Etikett.
 CREATE TABLE specimen_label (
     specimen_id INTEGER PRIMARY KEY REFERENCES specimen(id) ON DELETE CASCADE,
     width REAL,
     height REAL,
-    provenance TEXT NOT NULL DEFAULT '' CHECK(length(provenance) <= 500),
     CHECK((width IS NULL) = (height IS NULL)),
     CHECK(width > 0 AND width <= 5080 AND height > 0 AND height <= 5080)
 );

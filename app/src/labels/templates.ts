@@ -92,8 +92,7 @@ function valid(value: unknown): value is Draft {
         i.text.length <= 500 &&
         typeof i.visible === "boolean" &&
         typeof i.bold === "boolean" &&
-        (i.withCompanions === undefined ||
-          typeof i.withCompanions === "boolean") &&
+        (i.withFamily === undefined || typeof i.withFamily === "boolean") &&
         ["left", "center", "right"].includes(i.align) &&
         color(i.color) &&
         Number.isFinite(i.size) &&
@@ -192,7 +191,7 @@ export function legacyLibrary([list, draft, favorite]: (string | null)[]):
     if (valid(last)) {
       const original =
         data.templates.find((d) => d.name === last.name)?.design ??
-        createDesign(last.design.preset, "Mineraliensammlung");
+        createDesign(last.design.preset, "Fossiliensammlung");
       const entry = upgrade({
         ...last,
         name: unusedName(t("Letzter Entwurf", "Last draft"), data.templates),

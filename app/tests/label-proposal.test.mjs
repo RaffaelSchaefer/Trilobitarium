@@ -12,7 +12,7 @@ const design = {
 };
 
 test("a proposal is a new editable template without the preview specimen", () => {
-  const items = [{ field: "mineral" }, { field: "place" }];
+  const items = [{ field: "species" }, { field: "place" }];
   const existing = { ...builtin("Kabinett"), name: "Clara" };
   const saved = proposedDesign({ design, items }, [existing]);
   assert.equal(existing.design.preset, "Kabinett");
@@ -21,7 +21,7 @@ test("a proposal is a new editable template without the preview specimen", () =>
   assert.equal(saved.sheet.height, 30);
   assert.equal(saved.design.frame, "double");
   assert.equal(saved.design.items[0].font, "Tinos");
-  assert.equal(saved.design.items[0].withCompanions, true);
+  assert.equal(saved.design.items[0].withFamily, true);
   assert.equal(
     saved.design.items.find((i) => i.field === "code").visible,
     false,
@@ -38,7 +38,7 @@ test("a proposal is a new editable template without the preview specimen", () =>
     library.templates[0].design.items
       .filter((i) => i.visible)
       .map((i) => i.field),
-    ["mineral", "place"],
+    ["species", "place"],
   );
 });
 
@@ -55,13 +55,13 @@ test("layout overrides, captions and repeated text fields use the editor's rende
       },
       items: [
         {
-          field: "mineral",
+          field: "species",
           box,
           font: "Serif",
           size: 12,
           align: "right",
           bold: false,
-          with_companions: false,
+          with_family: false,
           color: "#aabbcc",
         },
         { field: "caption" },
@@ -87,8 +87,8 @@ test("layout overrides, captions and repeated text fields use the editor's rende
   const row = {
     code: "M1",
     place: "Clara",
-    mineral: "Fluorit",
-    companions: "Baryt",
+    species: "Fluorit",
+    family: "Baryt",
   };
   assert.equal(fieldText(title, result, row), "Fluorit");
   assert.equal(fieldText(caption, result, row), "Archiv");

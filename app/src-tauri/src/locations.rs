@@ -59,7 +59,7 @@ pub fn apply(db: &mut Connection, locations: &[Location]) -> Result<Value> {
     let mut specimens = 0;
     {
         // Seit der Vorschau können Positionen geändert oder die letzten
-        // zugehörigen Stufen in den Papierkorb verschoben worden sein.
+        // zugehörigen Fossilien in den Papierkorb verschoben worden sein.
         let mut update = tx.prepare(
             "UPDATE place SET lat=?1,lon=?2
              WHERE id=?3 AND name=?4 AND lat IS NULL AND lon IS NULL

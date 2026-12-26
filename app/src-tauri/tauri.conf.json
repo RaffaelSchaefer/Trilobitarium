@@ -1,18 +1,18 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Crystal journey",
-  "version": "1.2.0",
-  "identifier": "de.mineraldb.sammlung",
+  "productName": "Trilobitarium",
+  "version": "1.0.0",
+  "identifier": "de.trilobitarium.sammlung",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://127.0.0.1:1420",
+    "devUrl": "http://127.0.0.1:1421",
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
-        "title": "Crystal journey",
+        "title": "Trilobitarium",
         "width": 1440,
         "height": 900,
         "minWidth": 820,
@@ -27,21 +27,20 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBFNjcwNTI0Q0MxRkFGQjEKUldTeHJ4L01KQVZuRG9Tby9XaDVlVE8xY2RIWWF4cnRtYUkrWEJuMEtPSjFIWkFQb1E5RXcxL2wK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJFQTA4NjZFQzYyOTEyMTQKUldRVUVpbkdib2FnTHJmWENCZnBtSTZEUFJiT2lMQU55MWpySHFPOXp1YnFIN0lzMzBKNTFtd1AK",
       "endpoints": [
-        "https://github.com/RaffaelSchaefer/mineralDB/releases/latest/download/latest.json"
+        "https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest/download/latest.json"
       ],
       "windows": { "installMode": "passive" }
     }
   },
   "bundle": {
     "active": true,
-    "publisher": "Crystal journey",
+    "publisher": "Trilobitarium",
     "targets": ["app", "dmg", "nsis", "appimage"],
     "macOS": { "signingIdentity": "-" },
     "windows": {
       "nsis": {
-        "installerHooks": "installer-hooks.nsh",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico"
       }

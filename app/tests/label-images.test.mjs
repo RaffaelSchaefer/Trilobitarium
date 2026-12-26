@@ -9,7 +9,7 @@ const image =
 const background = { image, opacity: 0.25, fit: "cover" };
 
 test("logo and background retain independent opacity and fit through storage and import", () => {
-  const template = { ...builtin("Kabinett"), name: "Mineralien" };
+  const template = { ...builtin("Kabinett"), name: "Fossilien" };
   const legacy = JSON.parse(JSON.stringify(template));
   Object.assign(template.design, {
     logo: image,
@@ -23,7 +23,7 @@ test("logo and background retain independent opacity and fit through storage and
   assert.deepEqual(copy.design, template.design);
   const library = readLibrary({
     version: 1,
-    favorite: "saved:Mineralien",
+    favorite: "saved:Fossilien",
     templates: [legacy, copy],
   });
   assert.deepEqual(library.templates, [legacy, copy]);

@@ -48,7 +48,7 @@ impl Access {
 
 const ACQUISITION_HIDDEN: &str =
     "The user does not share acquisition and value. Only the user can \
-    change this in Crystal journey, in the settings for AI assistants.";
+    change this in Trilobitarium, in the settings for AI assistants.";
 
 /// Programmpfad für die Einrichtung im Assistenten. Ein AppImage hängt das Programm nur
 /// vorübergehend ein, dort zählt der Pfad des Pakets.
@@ -106,7 +106,7 @@ enum Sort {
     #[default]
     Relevance,
     Code,
-    Mineral,
+    Species,
     Locality,
     Country,
     Value,
@@ -115,18 +115,27 @@ enum Sort {
 #[derive(Deserialize, Default, schemars::JsonSchema)]
 #[serde(default, deny_unknown_fields)]
 struct Search {
-    /// Words that must all occur in the number, mineral, companions, locality or form. Parts of words match too.
+    /// Words to find across the number, taxonomy, stratigraphy, locality, measurements and notes. All words must match.
     query: String,
-    /// Exact mineral name as spelled in the collection, for example "Fluorit".
-    mineral: String,
+    /// Exact species name as entered in the collection, for example "Elrathia kingii".
+    species: String,
     /// Exact German country name, for example "Deutschland".
     country: String,
-    /// Part of the locality name, for example "Grube Clara".
+    /// Part of the locality name.
     locality: String,
-    /// Part of the companions, for example "Quarz".
-    companions: String,
-    /// Part of the form, for example "Kristall".
-    form: String,
+    /// Part of the family name.
+    family: String,
+    /// Part of the notes, for example "Erhaltung".
+    notes: String,
+    order: String,
+    suborder: String,
+    epoch: String,
+    age: String,
+    group: String,
+    formation: String,
+    bed: String,
+    matrix_size: String,
+    fossil_length: String,
     /// Only specimens with a photo.
     with_photo: bool,
     /// `relevance` (default) puts the best match for `query` first, `code` is the natural order of specimen numbers. `value` compares in euros and needs access to acquisition and value.
@@ -143,7 +152,15 @@ struct Search {
 #[serde(rename_all = "snake_case")]
 #[schemars(inline)]
 enum Field {
-    Mineral,
+    Species,
+    Order,
+    Suborder,
+    Epoch,
+    Age,
+    Group,
+    Formation,
+    Bed,
+    Family,
     Country,
     Locality,
 }
@@ -203,14 +220,28 @@ struct Change {
     id: Option<i64>,
     /// Specimen number.
     code: Option<String>,
-    /// Required for a new specimen.
-    mineral: Option<String>,
-    /// From the place to the country, separated by commas, for example "Grube Clara, Oberwolfach, Schwarzwald, Deutschland".
+    /// Scientific name. Supply a species or number for a new specimen.
+    species: Option<String>,
+    /// From the place to the country, separated by commas, for example "Wheeler Shale, Utah, USA".
     locality: Option<String>,
-    /// Associated minerals, for example "Quarz, Baryt".
-    companions: Option<String>,
-    /// Habit, size and notes, for example "Zwilling, 51 mm × 22 mm".
-    form: Option<String>,
+    /// Taxonomic family.
+    family: Option<String>,
+    /// Preservation and other observations.
+    notes: Option<String>,
+    /// Taxonomic order (Ordnung).
+    order: Option<String>,
+    /// Suborder or superfamily (Unterordnung/Superfamilie).
+    suborder: Option<String>,
+    epoch: Option<String>,
+    age: Option<String>,
+    /// Stratigraphic group (Gruppe).
+    group: Option<String>,
+    formation: Option<String>,
+    bed: Option<String>,
+    matrix_size: Option<String>,
+    fossil_length: Option<String>,
+    /// Former collections or ownership, private like acquisition details.
+    provenance: Option<String>,
     /// "Eigenfund" (self-collected), "Kauf" (purchase) or "Tausch" (trade).
     acquisition: Option<String>,
     /// Where or from whom the specimen was acquired.
@@ -228,7 +259,8 @@ impl Change {
         let before =
             proposals::current(db, self.id).context("There is no specimen with this id")?;
         let mut after = before.clone();
-        let hidden = self.acquisition.is_some()
+        let hidden = self.provenance.is_some()
+            || self.acquisition.is_some()
             || self.source.is_some()
             || self.year.is_some()
             || self.price.is_some()
@@ -239,10 +271,20 @@ impl Change {
         );
         for (field, text) in [
             (&mut after.code, self.code),
-            (&mut after.mineral, self.mineral),
+            (&mut after.species, self.species),
             (&mut after.place, self.locality),
-            (&mut after.companions, self.companions),
-            (&mut after.form, self.form),
+            (&mut after.family, self.family),
+            (&mut after.notes, self.notes),
+            (&mut after.order, self.order),
+            (&mut after.suborder, self.suborder),
+            (&mut after.epoch, self.epoch),
+            (&mut after.age, self.age),
+            (&mut after.group, self.group),
+            (&mut after.formation, self.formation),
+            (&mut after.bed, self.bed),
+            (&mut after.matrix_size, self.matrix_size),
+            (&mut after.fossil_length, self.fossil_length),
+            (&mut after.provenance, self.provenance),
             (&mut after.kind, self.acquisition),
             (&mut after.source, self.source),
             (&mut after.year, self.year),
@@ -272,10 +314,18 @@ struct Changes {
     changes: Vec<Change>,
 }
 
-/// Namen mit der Zahl ihrer Stufen, die häufigsten zuerst.
+/// Namen mit der Zahl ihrer Fossilien, die häufigsten zuerst.
 fn tally(db: &Connection, field: Field, contains: &str) -> rusqlite::Result<Vec<Value>> {
     let column = match field {
-        Field::Mineral => "s.mineral",
+        Field::Species => "s.species",
+        Field::Order => "s.taxon_order",
+        Field::Suborder => "s.suborder",
+        Field::Epoch => "s.epoch",
+        Field::Age => "s.age",
+        Field::Group => "s.strat_group",
+        Field::Formation => "s.formation",
+        Field::Bed => "s.bed",
+        Field::Family => "s.family",
         Field::Country => "p.country",
         Field::Locality => "p.name",
     };
@@ -291,20 +341,30 @@ fn tally(db: &Connection, field: Field, contains: &str) -> rusqlite::Result<Vec<
     .collect()
 }
 
-/// Angaben einer Stufe. Leere Felder entfallen, Erwerb und Wert gibt es nur mit Freigabe.
+/// Angaben eines Fossils. Leere Felder entfallen, Erwerb und Wert gibt es nur mit Freigabe.
 fn specimen(row: &Value, acquisition: bool) -> Map<String, Value> {
     let mut names = vec![
         ("id", "id"),
         ("code", "code"),
-        ("mineral", "mineral"),
-        ("companions", "companions"),
+        ("species", "species"),
+        ("family", "family"),
         ("place", "locality"),
         ("country", "country"),
-        ("form", "form"),
+        ("notes", "notes"),
+        ("order", "order"),
+        ("suborder", "suborder"),
+        ("epoch", "epoch"),
+        ("age", "age"),
+        ("group", "group"),
+        ("formation", "formation"),
+        ("bed", "bed"),
+        ("matrixSize", "matrix_size"),
+        ("fossilLength", "fossil_length"),
         ("photo", "photo_id"),
     ];
     if acquisition {
         names.extend([
+            ("provenance", "provenance"),
             ("kind", "acquisition"),
             ("source", "source"),
             ("year", "year"),
@@ -329,7 +389,7 @@ impl Server {
     fn open(&self) -> anyhow::Result<(Connection, bool)> {
         ensure!(
             Access::of(&self.folder) != Access::Off,
-            "Access is turned off. Only the user can turn it on in the Crystal journey app: \
+            "Access is turned off. Only the user can turn it on in the Trilobitarium app: \
              Einstellungen > Experimente > KI-Assistenten (in English: Settings > Experiments > \
              AI assistants)."
         );
@@ -337,7 +397,7 @@ impl Server {
             // SQLite nennt den vollen Pfad. Er gehört ins Protokoll des Programms, nicht zum Anbieter.
             eprintln!("{error:#}");
             anyhow!(
-                "The collection could not be read. Ask the user to start Crystal journey once \
+                "The collection could not be read. Ask the user to start Trilobitarium once \
                  and then to restart this AI assistant."
             )
         })?;
@@ -348,7 +408,7 @@ impl Server {
         let access = self.open()?;
         ensure!(
             Access::of(&self.folder) == Access::Suggest,
-            "The user allows reading only. Only the user can allow suggestions in Crystal journey, \
+            "The user allows reading only. Only the user can allow suggestions in Trilobitarium, \
              in the settings for AI assistants."
         );
         Ok(access)
@@ -376,7 +436,7 @@ impl Server {
             "unchanged": total - proposals.len(),
             "waiting": waiting,
             "next_step": "Nothing is saved yet. The user accepts or discards the suggestions in \
-                Crystal journey under \"KI-Vorschläge\" (in English: \"AI suggestions\").",
+                Trilobitarium under \"KI-Vorschläge\" (in English: \"AI suggestions\").",
         })
         .to_string())
     }
@@ -386,7 +446,7 @@ impl Server {
         ensure!(
             waiting <= proposals::MOST,
             "Nothing was suggested because too many suggestions are still waiting. Ask the user to \
-             review them in Crystal journey first."
+             review them in Trilobitarium first."
         );
         let names = proposals::submit(&self.folder, proposals).map_err(|error| {
             // Auch hier stünde der volle Pfad in der Meldung.
@@ -399,7 +459,7 @@ impl Server {
 
 #[tool_router]
 impl Server {
-    /// Size of the collection and its most common minerals and countries.
+    /// Size of the collection and its most common species and countries.
     #[tool(annotations(
         title = "Collection overview",
         read_only_hint = true,
@@ -413,15 +473,15 @@ impl Server {
             [],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
-        let minerals = tally(&db, Field::Mineral, "")?;
+        let species = tally(&db, Field::Species, "")?;
         let countries = tally(&db, Field::Country, "")?;
         Ok(json!({
             "specimens": specimens,
             "specimens_with_photos": photos,
-            "minerals": minerals.len(),
+            "species": species.len(),
             "countries": countries.len(),
             "localities": tally(&db, Field::Locality, "")?.len(),
-            "most_common_minerals": minerals.iter().take(20).collect::<Vec<_>>(),
+            "most_common_species": species.iter().take(20).collect::<Vec<_>>(),
             "most_common_countries": countries.iter().take(20).collect::<Vec<_>>(),
         })
         .to_string())
@@ -449,12 +509,21 @@ impl Server {
             &db,
             catalog::Filter {
                 q: search.query,
-                mineral: search.mineral.trim().into(),
+                species: search.species.trim().into(),
                 country: search.country.trim().into(),
                 place_name: search.locality.trim().into(),
                 rules: [
-                    contains(catalog::FilterField::Companions, &search.companions),
-                    contains(catalog::FilterField::Form, &search.form),
+                    contains(catalog::FilterField::Family, &search.family),
+                    contains(catalog::FilterField::Order, &search.order),
+                    contains(catalog::FilterField::Suborder, &search.suborder),
+                    contains(catalog::FilterField::Epoch, &search.epoch),
+                    contains(catalog::FilterField::Age, &search.age),
+                    contains(catalog::FilterField::Group, &search.group),
+                    contains(catalog::FilterField::Formation, &search.formation),
+                    contains(catalog::FilterField::Bed, &search.bed),
+                    contains(catalog::FilterField::MatrixSize, &search.matrix_size),
+                    contains(catalog::FilterField::FossilLength, &search.fossil_length),
+                    contains(catalog::FilterField::Notes, &search.notes),
                 ]
                 .into_iter()
                 .flatten()
@@ -463,7 +532,7 @@ impl Server {
                 sort: match search.sort {
                     Sort::Relevance => "rank",
                     Sort::Code => "code",
-                    Sort::Mineral => "mineral",
+                    Sort::Species => "species",
                     Sort::Locality => "place",
                     Sort::Country => "country",
                     Sort::Value => "value",
@@ -471,6 +540,7 @@ impl Server {
                 .into(),
                 desc: search.descending,
                 hide_acquisition: !acquisition,
+                hide_photo_links: true,
                 ..Default::default()
             },
         )?;
@@ -487,7 +557,7 @@ impl Server {
         Ok(json!({"total": total, "offset": search.offset, "specimens": specimens}).to_string())
     }
 
-    /// List the minerals, countries or localities of the collection with their number of specimens, most common first. Use it to find the exact spelling for search_specimens.
+    /// List taxonomic names, stratigraphic units, countries or localities of the collection with their number of specimens, most common first. Use it to find the exact spelling for search_specimens.
     #[tool(annotations(title = "List names", read_only_hint = true, open_world_hint = false))]
     fn list_values(&self, Parameters(values): Parameters<Values>) -> Result<String, Failure> {
         let (db, _) = self.open()?;
@@ -528,12 +598,6 @@ impl Server {
         if !label["size"].is_null() {
             out.insert("box_size_mm".into(), label["size"].clone());
         }
-        // Der Vorbesitz nennt wie die Quelle einen Dritten.
-        if let Some(owner) = label["provenance"].as_str().filter(|_| acquisition) {
-            if !owner.is_empty() {
-                out.insert("previous_owner".into(), json!(owner));
-            }
-        }
         let photos: Vec<_> = detail["photos"]
             .as_array()
             .into_iter()
@@ -552,7 +616,7 @@ impl Server {
         Ok(Value::from(out).to_string())
     }
 
-    /// The user's label list: specimens waiting to be printed as labels, in the order they were added. `box_size_mm` is the box the label has to fit, without it the default of the print job applies. The list and the box sizes can only be changed by the user in Crystal journey.
+    /// The user's label list: specimens waiting to be printed as labels, in the order they were added. `box_size_mm` is the box the label has to fit, without it the default of the print job applies. The list and the box sizes can only be changed by the user in Trilobitarium.
     #[tool(annotations(title = "Label list", read_only_hint = true, open_world_hint = false))]
     fn label_list(
         &self,
@@ -567,7 +631,7 @@ impl Server {
             .take(limit.clamp(1, 100))
             .map(|row| {
                 let mut out =
-                    json!({"id": row["id"], "code": row["code"], "mineral": row["mineral"]});
+                    json!({"id": row["id"], "code": row["code"], "species": row["species"]});
                 if !row["size"].is_null() {
                     out["box_size_mm"] = row["size"].clone();
                 }
@@ -596,7 +660,7 @@ impl Server {
         .to_string())
     }
 
-    /// Show a PNG preview of one label. Uses a sample if no preview specimen was selected. Acquisition year and previous owner require separate permission.
+    /// Show a PNG preview of one label. Uses a sample if no preview specimen was selected. Acquisition year and provenance require separate permission.
     #[tool(annotations(
         title = "Show label design",
         read_only_hint = true,
@@ -624,7 +688,7 @@ impl Server {
         let (_, names) = self.submit(&[json!({"print":job})])?;
         result["job_id"] = json!(names[0]);
         result["next_step"] = json!(
-            "Review this job in Crystal journey under AI suggestions (KI-Vorschläge). \
+            "Review this job in Trilobitarium under AI suggestions (KI-Vorschläge). \
              Nothing has been printed."
         );
         Ok(result.to_string())
@@ -646,7 +710,7 @@ impl Server {
         ))
     }
 
-    /// Suggest new specimens or changes to existing ones. Nothing is saved until the user accepts the suggestions in Crystal journey. If one change is invalid, none is suggested.
+    /// Suggest new specimens or changes to existing ones. Nothing is saved until the user accepts the suggestions in Trilobitarium. If one change is invalid, none is suggested.
     #[tool(annotations(
         title = "Suggest changes",
         read_only_hint = false,
@@ -662,15 +726,12 @@ impl Server {
 }
 
 #[tool_handler(
-    name = "crystal-journey",
-    instructions = "Access to the user's own mineral collection in the desktop app \
-Crystal journey. A specimen (German: Stufe) has a number (code), a mineral, companions (associated \
-minerals, German: Paragenese), a locality with country and a form (habit, size and notes, German: \
-Ausprägung). Names are stored as the user typed them, mostly in German: search for Fluorit, not \
-fluorite, and for Deutschland, not Germany. If a search finds nothing, look up the spelling with \
-list_values. Localities are free text with many variants, so search for their most distinctive part. \
+    name = "trilobitarium",
+    instructions = "Access to the user's fossil collection in Trilobitarium. A specimen (Fossil) has \
+a number (code), order, suborder or superfamily, family, species, epoch, age, group, formation, bed, \
+locality, matrix size, fossil length and notes. Names are stored as entered. Use list_values to \
+check spelling. Localities are free text, so search for their most distinctive part. \
 Use prepare_design for a new label design, show_design for its preview and layout_print for a separate print job. \
-suggest_changes saves nothing by itself, the user reviews every suggestion in the app. Suggest only \
-what the user asked for and spell minerals and localities like existing entries."
+The user reviews every suggestion in the app. Only suggest changes the user asked for."
 )]
 impl ServerHandler for Server {}

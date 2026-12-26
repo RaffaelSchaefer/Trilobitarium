@@ -322,7 +322,7 @@ function Results({
           ) : (
             <span>{localities(visible.length)}</span>
           )}
-          <span>{t("Stufen", "Specimens")}</span>
+          <span>{t("Fossilien", "Specimens")}</span>
         </div>
         <div className="scroll reviewRows" key={filter + ":" + query}>
           {groups.slice(0, limit).map((group) => {

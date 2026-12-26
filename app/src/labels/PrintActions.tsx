@@ -77,9 +77,9 @@ function ReviewDialog({
         <>
           <div>
             {count === 1
-              ? t("Eine Stufe prüfen", "One specimen to review")
+              ? t("Ein Fossil prüfen", "One specimen to review")
               : t(
-                  `${number(issues.length)} von ${number(count)} Stufen prüfen`,
+                  `${number(issues.length)} von ${number(count)} Fossilien prüfen`,
                   `${number(issues.length)} of ${number(count)} specimens to review`,
                 )}
           </div>
@@ -104,7 +104,7 @@ function ReviewDialog({
                       <strong title={issue.name}>{issue.name}</strong>
                       <small>
                         {t("Blatt", "Sheet")} {number(issue.page + 1)} ·{" "}
-                        {t("Stufe", "Specimen")} {number(issue.index + 1)}
+                        {t("Fossil", "Specimen")} {number(issue.index + 1)}
                       </small>
                     </span>
                     {issue.reasons.map((reason) => (
