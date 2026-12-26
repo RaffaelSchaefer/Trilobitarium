@@ -211,6 +211,13 @@ jobs:
           done
           node scripts/updater-manifest.mjs artifacts "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" > latest.json
 
+      - name: Package the Windows installer with the guide and label template
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          zip -j -MM "artifacts/Trilobitarium-${GITHUB_REF_NAME#v}-Windows-x64.zip" \
+            "artifacts/x86_64-pc-windows-msvc/Trilobitarium_${version}_x64-setup.exe" \
+            Start-Windows.txt ../docs/Kabinett-Bernstein.{json,pdf} ../docs/Trilobit.png
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -226,4 +233,4 @@ jobs:
           # Installer, Update-Pakete und ihre Liste. Die Signaturen stehen in latest.json.
           { find artifacts -type f ! -name '*.sig' -print0; printf 'latest.json\0'; } |
             xargs -0 gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag "${flags[@]}"
+              --verify-tag --title "Trilobitarium ${GITHUB_REF_NAME#v}" "${flags[@]}"
