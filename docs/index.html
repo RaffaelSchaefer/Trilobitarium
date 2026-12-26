@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trilobitarium – Deine Fossiliensammlung für Windows, macOS und Linux</title>
+  <meta name="description" content="Erfasse Fossilien, ordne Fotos zu und erkunde den Stammbaum deiner Trilobiten. Kostenlose Desktop-App mit Fundstellenkarte und Etikettendruck auf Deutsch und Englisch.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://raffaelschaefer.github.io/Trilobitarium/">
+  <link rel="alternate" hreflang="de" href="https://raffaelschaefer.github.io/Trilobitarium/">
+  <link rel="alternate" hreflang="en" href="https://raffaelschaefer.github.io/Trilobitarium/en/">
+  <link rel="alternate" hreflang="x-default" href="https://raffaelschaefer.github.io/Trilobitarium/">
+  <meta property="og:url" content="https://raffaelschaefer.github.io/Trilobitarium/">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trilobitarium – Deine Fossiliensammlung für Windows, macOS und Linux">
+  <meta property="og:description" content="Erfasse Fossilien, ordne Fotos zu und erkunde den Stammbaum deiner Trilobiten. Kostenlose Desktop-App mit Fundstellenkarte und Etikettendruck auf Deutsch und Englisch.">
+  <meta property="og:image" content="https://raffaelschaefer.github.io/Trilobitarium/screenshots/de/details.webp">
+  <meta property="og:image:alt" content="Trilobitarium mit einem Foto von Eldredgeops rana von Klaus Schäfer">
+  <link rel="icon" href="assets/trilobitarium.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="assets/manrope.woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=1">
+  <script defer src="site.js?v=1"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="download-icon" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/>
+    </symbol>
+    <symbol id="apple" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M17.3.4a5.4 5.4 0 0 1-1.26 4.04 4.55 4.55 0 0 1-3.74 1.77 5.1 5.1 0 0 1 1.33-3.9A5.84 5.84 0 0 1 17.3.4ZM21.2 8.3a5.34 5.34 0 0 0-2.54 4.5 5.23 5.23 0 0 0 3.13 4.82 13.27 13.27 0 0 1-1.62 3.32c-.98 1.44-1.99 2.87-3.59 2.87-1.56 0-2.08-.92-3.92-.92-1.85 0-2.48.94-3.93.94-1.54 0-2.7-1.6-3.69-3.02-2.04-2.94-3.6-8.28-1.5-11.9a5.67 5.67 0 0 1 4.8-2.95c1.51-.03 2.92 1 3.88 1 .93 0 2.66-1.24 4.49-1.06a5.6 5.6 0 0 1 4.49 2.4Z"/>
+    </symbol>
+    <symbol id="linux" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 .5c-3.4 0-5.1 2.4-5.1 6.1 0 3.8-4.8 6.5-4.8 11l1.9.9L1.3 22l6.9 1.6 1.6-1.8a9 9 0 0 0 4.4 0l1.6 1.8 6.9-1.6-2.7-3.5 1.9-.9c0-4.5-4.8-7.2-4.8-11C17.1 2.9 15.4.5 12 .5ZM9 5.4a1.1 1.4 0 1 1 2.2 0 1.1 1.4 0 1 1-2.2 0Zm3.8 0a1.1 1.4 0 1 1 2.2 0 1.1 1.4 0 1 1-2.2 0ZM9.4 8Q12 6 14.6 8L12 9.7ZM7.1 16.4c0-2.2 1.6-5.3 2.4-6.5L12 11.6l2.5-1.7c.8 1.2 2.4 4.3 2.4 6.5l-3.1 3.5a8 8 0 0 1-3.6 0Z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.63 22.41c.58.1.79-.25.79-.56v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.18a11.05 11.05 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14v3.15c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="specimen" viewBox="0 0 24 24">
+      <path d="M12 2c5 0 8 4 8 8s-4 12-8 12-8-8-8-12 3-8 8-8Z M4 10Q12 6 20 10M5 14Q12 10 19 14M7 18Q12 15 17 18M10 8l1 9m3-9-1 9"/>
+    </symbol>
+    <symbol id="tree" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/>
+      <path d="M6.5 9v7a2 2 0 0 0 2 2H14M7 12h10a1 1 0 0 0 1-1V8"/><circle cx="18" cy="5.5" r="2.5"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+    </symbol>
+    <symbol id="images" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/>
+      <path d="m3.5 18 5-5 3 3 5.5-6 4 4"/>
+    </symbol>
+    <symbol id="pin" viewBox="0 0 24 24">
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+    </symbol>
+    <symbol id="tag" viewBox="0 0 24 24">
+      <path d="M3 5a2 2 0 0 1 2-2h7l9 9a1.7 1.7 0 0 1 0 2.4L14.4 21a1.7 1.7 0 0 1-2.4 0l-9-9Z"/><circle cx="8" cy="8" r="1.35"/>
+    </symbol>
+    <symbol id="printer" viewBox="0 0 24 24">
+      <path d="M6 8V3h12v5M6 18H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17.5 11h.5"/>
+    </symbol>
+    <symbol id="transfer" viewBox="0 0 24 24">
+      <path d="M4 7h16l-4-4M20 17H4l4 4M20 7l-4 4M4 17l4-4"/>
+    </symbol>
+    <symbol id="backup" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v13c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5v-13M4 12c0 1.93 3.58 3.5 8 3.5s8-1.57 8-3.5"/>
+    </symbol>
+    <symbol id="assistant" viewBox="0 0 24 24">
+      <path d="M7 17.5 3 21V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3ZM7.5 8h9m-9 4.5h5"/>
+    </symbol>
+    <symbol id="settings" viewBox="0 0 24 24">
+      <path d="M3 6h3m5 0h10M3 18h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header id="start" class="wrap top">
+    <a class="brand" href="#start">
+      <img src="assets/trilobitarium.svg" alt="" width="42" height="42">Trilobitarium
+    </a>
+    <button type="button" class="menu" hidden aria-expanded="false" aria-controls="nav" aria-label="Menü">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <nav id="nav" aria-label="Hauptnavigation">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#download">Download</a>
+      <a href="#fragen">FAQ</a>
+      <a class="source" href="https://github.com/RaffaelSchaefer/Trilobitarium"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
+    </nav>
+    <div class="languages" role="group" aria-label="Sprache">
+      <a lang="de" hreflang="de" href="./" aria-label="DE – Deutsch" aria-current="page">DE</a>
+      <a lang="en" hreflang="en" href="en/" aria-label="EN – English">EN</a>
+    </div>
+  </header>
+  <main id="inhalt" tabindex="-1">
+    <section class="vista" aria-labelledby="hero-title">
+      <div class="wrap hero">
+        <div class="intro">
+          <h1 id="hero-title">Deine Fossilien im Überblick.</h1>
+          <p>Erfasse deine Funde und entdecke, wann deine Trilobiten lebten.<br> Mit Trilobitarium bleibt deine Sammlung auf deinem Rechner.</p>
+          <div class="actions">
+            <a class="button primary" href="#download">
+              <svg aria-hidden="true"><use href="#download-icon"/></svg><span class="long">Kostenlos laden</span><span class="short">Gratis laden</span>
+            </a>
+            <a class="button secondary" href="#einblicke">
+              <svg aria-hidden="true"><use href="#tour"/></svg>App-Tour
+            </a>
+          </div>
+          <div class="platforms">
+            <a href="#windows-link"><svg aria-hidden="true"><use href="#windows"/></svg>Windows</a>
+            <a href="#mac-link"><svg aria-hidden="true"><use href="#apple"/></svg>macOS</a>
+            <a href="#linux-link"><svg aria-hidden="true"><use href="#linux"/></svg>Linux</a>
+          </div>
+        </div>
+        <div class="terrain">
+          <a class="marker" href="screenshots/de/map.webp" data-screen="map" aria-label="Penn Dixie auf der Fundstellenkarte öffnen">
+            <svg aria-hidden="true"><use href="#pin"/></svg><span>Penn Dixie</span>
+          </a>
+        </div>
+        <fieldset id="einblicke" class="tour">
+          <legend class="sr-only">App-Ansicht auswählen</legend>
+          <div class="view">
+            <input id="details" aria-describedby="details-text" type="radio" name="ansicht" checked>
+            <label for="details"><svg aria-hidden="true"><use href="#specimen"/></svg>Details</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/details.webp" aria-label="Ein Fossil ansehen – Ansicht vergrößern">
+                <img src="screenshots/de/details.webp" width="2560" height="1600" fetchpriority="high" alt="Eingerollter Trilobit aus dem Penn Dixie Fossil Park mit Fundort und Systematik">
+                <span class="tour-copy" id="details-text" hidden>Auf dem Etikett steht Phacops rana. Die Übersicht zeigt das 18 mm lange Fossil aus dem Penn Dixie Fossil Park bei Hamburg im US-Bundesstaat New York. In der Paläobiologie findest du den heute gebräuchlichen Namen.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <a class="paper" href="#etikett" aria-label="Etikett von TR-0042 ausprobieren">
+                <img src="assets/labels/de/kabinett-55x37.webp" alt="" width="1100" height="740">
+              </a>
+              <label class="hotspot" for="biology" aria-hidden="true" title="Systematik"></label>
+              <label class="hotspot" for="map" aria-hidden="true" title="Karte"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="biology" aria-describedby="biology-text" type="radio" name="ansicht">
+            <label for="biology"><svg aria-hidden="true"><use href="#tree"/></svg>Systematik</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/biology.webp" aria-label="Paläobiologie erkunden – Ansicht vergrößern">
+                <img src="screenshots/de/biology.webp" width="2560" height="1600" loading="lazy" alt="Stammbaum, Fundzeitraum und Lebensweise von Eldredgeops rana">
+                <span class="tour-copy" id="biology-text" hidden>Die Paleobiology Database führt Phacops rana heute als Eldredgeops rana. Wähle im Stammbaum die Familie Phacopidae, um ihren Fundzeitraum mit dem der Art zu vergleichen. Dein Eintrag behält seinen Namen.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="collection" aria-describedby="collection-text" type="radio" name="ansicht">
+            <label for="collection"><svg aria-hidden="true"><use href="#search"/></svg>Sammlung</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/collection.webp" aria-label="Fossilien wiederfinden – Ansicht vergrößern">
+                <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="Sammlung mit Nummer, Art, Epoche, Fundort und Länge der Fossilien">
+                <span class="tour-copy" id="collection-text" hidden>Wähle die Spalten aus, die du vergleichen möchtest. Mit einem Klick auf den Spaltentitel sortierst du die Liste. Die Treffer kannst du als Excel-Tabelle speichern.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="photos" aria-describedby="photos-text" type="radio" name="ansicht">
+            <label for="photos"><svg aria-hidden="true"><use href="#images"/></svg>Fotos</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/photos.webp" aria-label="Fotos zuordnen – Ansicht vergrößern">
+                <img src="screenshots/de/photos.webp" width="2432" height="1520" loading="lazy" alt="Sechs Trilobiten aus der Sammlung von Klaus Schäfer in der Fotoansicht">
+                <span class="tour-copy" id="photos-text" hidden>Öffne über die Art den Sammlungseintrag. Mit dem Stern wählst du dein Lieblingsbild. Die sechs Aufnahmen stammen von Klaus Schäfer.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="map" aria-describedby="map-text" type="radio" name="ansicht">
+            <label for="map"><svg aria-hidden="true"><use href="#pin"/></svg>Karte</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/map.webp" aria-label="Fundorte kartieren – Ansicht vergrößern">
+                <img src="screenshots/de/map.webp" width="2560" height="1600" loading="lazy" alt="Fundstellenkarte mit Hamburg am Eriesee südlich von Buffalo im Staat New York">
+                <span class="tour-copy" id="map-text" hidden>Der Punkt markiert den Penn Dixie Fossil Park südlich von Buffalo. Öffne von der Karte aus alle Fossilien, die du diesem Fundort zugeordnet hast.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="labels" aria-describedby="labels-text" type="radio" name="ansicht">
+            <label for="labels"><svg aria-hidden="true"><use href="#tag"/></svg>Etiketten</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/labels.webp" aria-label="Etiketten gestalten – Ansicht vergrößern">
+                <img src="screenshots/de/labels.webp" width="2560" height="1600" loading="lazy" alt="Etiketteneditor mit der Vorlage Kabinett · Bernstein für Phacops rana">
+                <span class="tour-copy" id="labels-text" hidden>Ordne die Felder auf dem Etikett an. Hier stehen Art und Nummer über den Angaben zur Schicht und zum Fundort. Die Provenienz kannst du vor der Weitergabe ausblenden.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="print" aria-hidden="true" title="Druck"></label>
+            </div>
+          </div>
+          <div class="view">
+            <input id="print" aria-describedby="print-text" type="radio" name="ansicht">
+            <label for="print"><svg aria-hidden="true"><use href="#printer"/></svg>Druck</label>
+            <div class="window">
+              <a class="screen" href="screenshots/de/print.webp" aria-label="Druck und PDF-Export – Ansicht vergrößern">
+                <img src="screenshots/de/print.webp" width="2560" height="1600" loading="lazy" alt="Druckvorschau mit sechs Etiketten in zwei Größen auf einem A5-Bogen">
+                <span class="tour-copy" id="print-text" hidden>Die Vorschau zeigt drei große und drei kleine Etiketten. Prüfe die Schnittmarken und drucke den Bogen in Originalgröße oder speichere ihn als PDF.</span>
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <label class="hotspot" for="labels" aria-hidden="true" title="Etiketten"></label>
+            </div>
+          </div>
+          <div class="shortcuts" aria-hidden="true">
+            <label for="collection" title="Sammlung"></label>
+            <label for="photos" title="Fotos"></label>
+            <label for="map" title="Karte"></label>
+            <label for="labels" title="Etiketten"></label>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="wrap features" id="funktionen" aria-labelledby="catalogue-title">
+      <div class="catalogue">
+        <div class="feature-copy">
+          <h2 id="catalogue-title">Wann lebte dieser Trilobit?</h2>
+          <p>Auf einem alten Etikett steht <i>Phacops rana</i>. Die Paleobiology Database führt die Art heute als <i>Eldredgeops rana</i>. Trilobitarium erkennt beide Namen und zeigt dir den Stammbaum und den Zeitraum der bekannten Funde. Dein Etikett bleibt, wie es ist.</p>
+          <a class="excerpt link" data-screen="biology" href="screenshots/de/biology.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Paläobiologie ansehen</a>
+        </div>
+        <div class="lookup" data-catalogue="assets/taxa.json">
+          <div class="search-input" hidden>
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input id="query" type="search" aria-label="Trilobiten im Verzeichnis suchen" autocomplete="off" spellcheck="false" placeholder="Art oder Gattung suchen …">
+          </div>
+          <div class="examples" hidden>
+            <button type="button">Phacops rana</button>
+            <button type="button">Asaphus</button>
+            <button type="button">Sao</button>
+            <button type="button">Trilobita</button>
+          </div>
+          <div class="facts" aria-live="polite" aria-atomic="true">
+            <div class="identity">
+              <h3>Eldredgeops rana</h3>
+              <a href="https://paleobiodb.org/data1.2/taxa/single.json?id=190457&amp;show=app&amp;vocab=pbdb" title="Paleobiology Database">PBDB <svg aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+            <dl>
+              <div><dt>Periode</dt><dd id="period">Devon</dd></div>
+              <div><dt>Mio. Jahre vor heute</dt><dd id="range">419,62–379</dd></div>
+              <div><dt>Fundnachweise</dt><dd id="records">243</dd></div>
+            </dl>
+            <div class="ages" aria-hidden="true">
+              <span style="flex: 51.95" title="Kambrium"></span>
+              <span style="flex: 43.75" title="Ordovizium"></span>
+              <span style="flex: 23.48" title="Silur"></span>
+              <span style="flex: 60.76" title="Devon"></span>
+              <span style="flex: 59.96" title="Karbon"></span>
+              <span style="flex: 46.998" title="Perm"></span>
+            </div>
+            <div class="axis" aria-hidden="true"><span>Kambrium</span><span>Perm</span></div>
+          </div>
+          <p class="missing" role="status" hidden>Kein Treffer. Versuche es mit der Gattung, zum Beispiel Phacops.</p>
+        </div>
+      </div>
+      <div class="tools">
+        <article class="feature">
+          <a class="excerpt crop" data-screen="collection" href="screenshots/de/collection.webp" aria-label="App-Ansicht öffnen – Fossilien wiederfinden">
+            <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="">
+            <svg aria-hidden="true"><use href="#expand"/></svg>
+          </a>
+          <h3>Fossilien wiederfinden</h3>
+          <p>Suche nach Art, Formation oder Fundort. Kombiniere Filter, um etwa alle Fossilien aus dem Devon der Eifel zu finden.</p>
+        </article>
+        <article class="feature">
+          <a class="excerpt crop" data-screen="map" href="screenshots/de/map.webp" aria-label="App-Ansicht öffnen – Fundorte kartieren, OpenFreeMap © OpenMapTiles © OpenStreetMap">
+            <img src="screenshots/de/map.webp" width="2560" height="1600" loading="lazy" alt="">
+            <small>OpenFreeMap © OpenMapTiles © OpenStreetMap</small><svg aria-hidden="true"><use href="#expand"/></svg>
+          </a>
+          <h3>Fundorte kartieren</h3>
+          <p>Setze einen Fundpunkt auf der Karte oder prüfe einen Ortsvorschlag. Die Höhenlinien in der Übersicht zeigen das heutige Gelände.</p>
+        </article>
+        <article class="feature">
+          <a class="excerpt crop" data-screen="photos" href="screenshots/de/photos.webp" aria-label="App-Ansicht öffnen – Fotos zuordnen">
+            <img src="screenshots/de/photos.webp" width="2432" height="1520" loading="lazy" alt="">
+            <svg aria-hidden="true"><use href="#expand"/></svg>
+          </a>
+          <h3>Fotos zuordnen</h3>
+          <p>Verknüpfe Fotos über die Sammlungsnummer im Dateinamen. Auch mehrere Ansichten eines Fossils und Gruppenbilder sind möglich.</p>
+          <a class="link gallery" href="https://github.com/RaffaelSchaefer/Trilobitarium/tree/main/docs#bildnachweise"><svg aria-hidden="true"><use href="#images"/></svg>6 Fotos von Klaus Schäfer</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap lab" id="etikett" aria-labelledby="label-title">
+      <div class="feature-copy">
+        <h2 id="label-title">Ein Etikett für jede Dose.</h2>
+        <p>Probiere vier Vorlagen mit <i>Phacops rana</i> aus. In der App bestimmst du die Maße und platzierst Art, Fundort, Formation und dein eigenes Logo.</p>
+        <p>Kombiniere mehrere Größen auf einem Bogen. Der Musterbogen enthält alle zwölf Varianten zum Ausdrucken in Originalgröße.</p>
+        <div class="lab-links">
+          <a class="excerpt link" data-screen="labels" href="screenshots/de/labels.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Etiketteneditor</a>
+          <a class="excerpt link" data-screen="print" href="screenshots/de/print.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Druckvorschau</a>
+        </div>
+        <a class="button secondary sheet" href="assets/labels/de/samples.pdf" download="Trilobitarium-de-A4.pdf">
+          <svg aria-hidden="true"><use href="#download-icon"/></svg>Musterbogen laden (PDF)
+        </a>
+        <a class="link design" href="Kabinett-Bernstein.json" download><svg aria-hidden="true"><use href="#download-icon"/></svg>Vorlage „Kabinett · Bernstein“ (JSON)</a>
+      </div>
+      <div class="label-demo">
+        <div class="proof">
+          <figure data-x="55 mm" data-y="37 mm">
+            <img src="assets/labels/de/kabinett-55x37.webp" alt="Phacops rana, TR-0042, Kabinett · Bernstein, 55 × 37 mm" width="1100" height="740" loading="lazy">
+          </figure>
+        </div>
+        <div class="controls" hidden>
+          <label>
+            Vorlage
+            <select id="template">
+              <option value="kabinett">Kabinett · Bernstein</option>
+              <option value="systematik">Systematik</option>
+              <option value="sammlungsdose">Sammlungsdose</option>
+              <option value="inventar">Inventar</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Dosengröße in mm</legend>
+            <div class="formats">
+              <label><input type="radio" name="size" value="25x25">25 × 25</label>
+              <label><input type="radio" name="size" value="40x30">40 × 30</label>
+              <label><input type="radio" name="size" value="55x37" checked>55 × 37</label>
+            </div>
+          </fieldset>
+        </div>
+        <span class="sr-only" role="status"></span>
+      </div>
+    </section>
+
+    <section class="wrap local" aria-labelledby="local-title">
+      <h2 id="local-title">Deine Sammlung bleibt bei dir.</h2>
+      <div class="benefits">
+        <div class="benefit">
+          <svg aria-hidden="true"><use href="#transfer"/></svg>
+          <div>
+            <h3>Von der Tabelle zur Sammlung</h3>
+            <p>Lies deine ODS-Tabelle mit 16 Spalten ein. Prüfe vor dem Import, wie viele Fotos Trilobitarium gefunden hat. Einzelne Stücke oder die ganze Liste kannst du als Excel-Datei weitergeben.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <svg aria-hidden="true"><use href="#backup"/></svg>
+          <div>
+            <h3>Lokal arbeiten und sichern</h3>
+            <p>Du brauchst kein Konto. Die SQLite-Sicherung enthält deine Einträge, Fundorte und Etikettenvorlagen. Sichere die Fotos separat, sie bleiben in ihren Ordnern.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <svg aria-hidden="true"><use href="#settings"/></svg>
+          <div>
+            <h3>Die Ansicht anpassen</h3>
+            <p>Blende die Spalten ein, die du brauchst, etwa Familie, Schicht oder Länge. Wähle Deutsch oder Englisch und eine helle oder dunkle Oberfläche.</p>
+          </div>
+        </div>
+        <div class="benefit">
+          <svg aria-hidden="true"><use href="#assistant"/></svg>
+          <div>
+            <h3>Einen KI-Assistenten verbinden</h3>
+            <p>Auf Wunsch kann ein Assistent in der Sammlung nachsehen und Änderungen vorschlagen. Abgefragte Daten gehen an seinen Anbieter. Der Zugriff ist standardmäßig aus. <a href="#ki">Mehr erfahren</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="downloads" id="download" aria-labelledby="download-title">
+      <div class="wrap release">
+        <img src="assets/trilobitarium.svg" alt="" width="68" height="68" loading="lazy">
+        <h2 id="download-title">Trilobitarium herunterladen</h2>
+        <p>Kostenlos für Windows, macOS und Linux. Die App und der geführte Rundgang sind auf Deutsch und Englisch verfügbar.</p>
+        <a class="link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">
+          <span id="release" class="version">Version 1.1.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+      </div>
+      <div class="wrap installers">
+        <div class="installer">
+          <svg aria-hidden="true"><use href="#windows"/></svg>
+          <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">21,5 MB</span></p></div>
+          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_x64-setup.exe">
+            <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
+          </a>
+          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium-1.1.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
+        </div>
+        <div class="installer">
+          <svg aria-hidden="true"><use href="#apple"/></svg>
+          <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">25,4 MB</span></p></div>
+          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_aarch64.dmg">
+            <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
+          </a>
+          <p>Öffne die DMG-Datei und ziehe die App in „Programme“. Die App ist nicht von Apple notarisiert. macOS kann den ersten Start blockieren.</p>
+        </div>
+        <div class="installer">
+          <svg aria-hidden="true"><use href="#linux"/></svg>
+          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,4 MB</span></p></div>
+          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_amd64.AppImage">
+            <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
+          </a>
+          <p>Markiere das AppImage in den Dateieigenschaften als ausführbar. Starte es per Doppelklick oder <a href="#linux-start">im Terminal</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap faq" id="fragen" aria-labelledby="faq-title">
+      <div>
+        <h2 id="faq-title">Häufige Fragen</h2>
+        <a class="link" href="https://github.com/RaffaelSchaefer/Trilobitarium#erste-schritte">
+          Zur Anleitung <svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+      </div>
+      <div>
+        <details>
+          <summary>Kann ich auch andere Fossilien erfassen?</summary>
+          <p>Ja. Für den ersten Eintrag reicht eine Nummer oder die Art. Du kannst zum Beispiel auch Ammoniten erfassen. Der automatische Abgleich mit der Paleobiology Database umfasst Trilobita und Agnostida.</p>
+        </details>
+        <details>
+          <summary>Woher stammen die Altersangaben?</summary>
+          <p>Die Zeitskala zeigt die äußeren Altersgrenzen der dokumentierten Funde einer Art oder Gruppe. Dein einzelnes Exemplar kann aus einem viel engeren Zeitraum stammen. Seine Altersangabe trägst du selbst ein. Die App ändert weder deine Bestimmung noch den Namen auf dem Etikett.</p>
+        </details>
+        <details>
+          <summary>Wie übernehme ich eine bestehende Tabelle?</summary>
+          <p>Wähle bei leerer Sammlung „ODS-Tabelle importieren“. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">16 Spalten</a> müssen in der vorgegebenen Reihenfolge stehen. Die Überschrift für die Provenienz in Spalte P darf leer bleiben. Die Originaldatei bleibt unverändert.</p>
+        </details>
+        <details>
+          <summary>Meine Fotos sind umgezogen. Was kann ich tun?</summary>
+          <p>Wähle beim Import „Verschobenen Fotoordner verwenden“. Später kannst du unter „Einstellungen → Fotos“ einen neuen Ordner auswählen und die Zuordnung wiederholen. Schließe vorher externe Fotolaufwerke an.</p>
+        </details>
+        <details>
+          <summary>Wie verwende ich die Etikettenvorlage?</summary>
+          <p>Lade die <a href="#etikett">JSON-Vorlage</a> herunter und öffne sie unter „Etiketten → Designs → Importieren“. Wähle im Druckauftrag „Kabinett · Bernstein“. Die Vorlage druckt die Provenienz mit. Du kannst sie im Designer ausblenden. Drucke mit 100 %, damit die Maße stimmen.</p>
+        </details>
+        <details>
+          <summary>Funktioniert Trilobitarium ohne Internet?</summary>
+          <p>Ja. Sammlung, Fotos, Paläobiologie, Höhenlinien und Etikettendruck funktionieren offline. Für die Hintergrundkarte, externe Quellen und Updates brauchst du eine Verbindung.</p>
+        </details>
+        <details>
+          <summary>Wer kann meine Sammlung mit KI durchsuchen?</summary>
+          <p id="ki">Erst wenn du unter „Einstellungen → Experimente“ den MCP-Zugang einschaltest, kann ein verbundener Assistent Einträge lesen. Erwerbsdaten, Wert und Provenienz gibst du gesondert frei. Du entscheidest in der App, welche Vorschläge du übernimmst.</p>
+        </details>
+        <details>
+          <summary>Kann ich Crystal Journey parallel verwenden?</summary>
+          <p>Ja. <a href="https://raffaelschaefer.github.io/mineralDB/">Crystal Journey</a> für Mineralien und Trilobitarium für Fossilien verwenden jeweils eigene Datenbanken, Einstellungen und Updates.</p>
+        </details>
+        <details>
+          <summary>Wie bekomme ich Updates?</summary>
+          <p>Trilobitarium sucht beim Start nach einer neuen Version. Du entscheidest, wann du sie installierst. Im <a href="https://github.com/RaffaelSchaefer/Trilobitarium/blob/main/CHANGELOG.md">Änderungsprotokoll</a> siehst du, was neu ist.</p>
+        </details>
+        <details>
+          <summary>Wie starte ich das AppImage im Linux-Terminal?</summary>
+          <p id="linux-start">Öffne ein Terminal im Ordner mit dem heruntergeladenen AppImage. Führe diese beiden Befehle nacheinander aus.</p>
+          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.1.0_amd64.AppImage</code>
+<code>./Trilobitarium_1.1.0_amd64.AppImage</code></pre>
+          <p>Bei einer FUSE-Fehlermeldung hilft die <a href="https://docs.appimage.org/user-guide/troubleshooting/fuse.html">AppImage-Anleitung für deine Distribution</a> (Englisch).</p>
+        </details>
+        <details>
+          <summary>Was tun, wenn die Installation blockiert wird?</summary>
+          <p>Prüfe zuerst, ob die Datei aus den <a href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">offiziellen GitHub-Releases</a> stammt. Öffne sie nur, wenn du der Quelle vertraust. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#installation">Installationshinweise</a> erklären die Meldungen unter Windows und macOS.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#start"><img src="assets/trilobitarium.svg" alt="" width="32" height="32">Trilobitarium</a>
+      <a href="https://github.com/RaffaelSchaefer/Trilobitarium"><svg aria-hidden="true"><use href="#github"/></svg>Quellcode auf GitHub</a>
+      <a href="https://github.com/RaffaelSchaefer/Trilobitarium/issues/new?template=bug-de.md">Fehler melden</a>
+      <a href="https://github.com/RaffaelSchaefer/Trilobitarium/issues/new?template=feature-de.md">Funktionswunsch</a>
+      <a class="credits" href="https://github.com/RaffaelSchaefer/Trilobitarium/tree/main/docs#bildnachweise">Fotos © Klaus Schäfer</a>
+    </div>
+    <p class="wrap attribution">Höhenlinien bei Penn Dixie aus den <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a> (USGS) · <a href="https://github.com/RaffaelSchaefer/Trilobitarium/tree/main/docs#bildnachweise">Bildnachweise und Datenquellen</a></p>
+  </footer>
+
+  <dialog aria-describedby="viewer-copy" aria-label="Großansicht">
+    <div class="viewer-actions">
+      <span aria-live="polite" aria-atomic="true"></span>
+      <button type="button" class="prev" aria-label="Vorheriges Bild"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button type="button" class="next" aria-label="Nächstes Bild"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button type="button" aria-label="Originalgröße" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>
+      </button>
+      <button type="button" class="close" aria-label="Schließen" autofocus>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <p class="viewer-copy" id="viewer-copy"></p>
+    <div class="photo-frame" tabindex="0"><img src="screenshots/de/details.webp" loading="lazy" alt=""></div>
+  </dialog>
+</body>
+</html>

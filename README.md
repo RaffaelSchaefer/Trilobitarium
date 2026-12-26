@@ -4,11 +4,13 @@
 
 Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du kannst eine vorhandene ODS-Tabelle einlesen, Fotos zuordnen, Fundorte auf der Karte ansehen und Etiketten für deine Sammlungsdosen drucken. Die Oberfläche gibt es auf Deutsch und Englisch.
 
-[**Aktuelle Version herunterladen**](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest) · [Windows-Kurzanleitung](app/Start-Windows.txt) · [Änderungen](CHANGELOG.md)
+[**Projektseite und App-Tour**](https://raffaelschaefer.github.io/Trilobitarium/) · [English website](https://raffaelschaefer.github.io/Trilobitarium/en/) · [Aktuelle Version herunterladen](https://raffaelschaefer.github.io/Trilobitarium/#download) · [Windows-Kurzanleitung](app/Start-Windows.txt) · [Änderungen](CHANGELOG.md)
 
 ![Sammlung mit frei wählbaren Spalten und fiktiven Beispieldaten](docs/sammlung.png)
 
 ## Installation
+
+Alle Pakete findest du auch direkt im [aktuellen GitHub-Release](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest). Das Windows-Komplettpaket (ZIP) enthält den Installer, die Kurzanleitung, das Logo und die Vorlage „Kabinett · Bernstein“ mit Druckmuster. Entpacke die ZIP-Datei vor der Installation.
 
 | System | Datei im Downloadbereich |
 | --- | --- |
@@ -118,4 +120,6 @@ Für die Paläobiologie enthält die App einen Datenstand unter CC0. Mit `node s
 
 Für einen lokalen Build im Verzeichnis `app` je nach Betriebssystem `npm run tauri build -- --bundles nsis`, `npm run tauri build -- --bundles app` oder `npm run tauri build -- --bundles appimage` ausführen. Die Ausgabe liegt in `src-tauri/target/release/bundle/`.
 
-Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.0.0` die drei Plattformpakete. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und Fotos gehören nicht ins Repository.
+Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.1.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
+
+Die [Dokumentation der Webseite](docs/README.md) enthält die Bildnachweise für die mit Genehmigung verwendeten Fotos von Klaus Schäfer sowie Hinweise zur App-Tour und zum Aktualisieren der Downloads.
