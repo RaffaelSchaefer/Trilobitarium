@@ -58,7 +58,7 @@ import { ColumnPicker } from "./ColumnPicker";
 import { SearchControls } from "./SearchControls";
 import { createHighlights } from "./Highlight";
 
-import { listOrder } from "./navigation";
+import { listOrder, type ScrollPosition } from "./navigation";
 
 function sortLabel(label: string) {
   return t(`Nach ${label} sortieren`, `Sort by ${label.toLowerCase()}`);
@@ -112,7 +112,7 @@ type Props = {
   startTutorial: () => void;
   showTrash: () => void;
   size: number;
-  scrollRef: RefObject<number>;
+  scrollRef: RefObject<ScrollPosition>;
 };
 export default function Collection({
   meta,
@@ -141,6 +141,7 @@ export default function Collection({
   const viewer = useQuery<Detail>("detail", zoom ? { id: zoom.id } : null);
   const [view, setView] = useState({
     top: 0,
+    shifted: false,
     width: 1000,
     height: 800,
   });
@@ -149,7 +150,7 @@ export default function Collection({
   const ranked = canRank(query);
   const total = f.photos ? meta.photos : meta.count;
   const update = (patch: Partial<Filter>) => {
-    scrollRef.current = 0;
+    scrollRef.current = { ...scrollRef.current, top: 0 };
     if (list.current) list.current.scrollTop = 0;
     setView((v) => ({ ...v, top: 0 }));
     change({ ...f, ...patch });
@@ -167,7 +168,7 @@ export default function Collection({
   useLayoutEffect(() => {
     const el = list.current;
     if (!el || !ids?.length) return;
-    let top = scrollRef.current;
+    let { top } = scrollRef.current;
     const index = anchor === undefined ? -1 : ids.indexOf(anchor);
     if (index >= 0) {
       const columnsPerRow = f.photos
@@ -178,9 +179,11 @@ export default function Collection({
       top = Math.min(row, Math.max(top, row + height - visibleHeight));
     }
     el.scrollTop = top;
+    el.scrollLeft = scrollRef.current.left;
     const measure = () =>
       setView({
         top: el.scrollTop,
+        shifted: el.scrollLeft > 0,
         width: el.clientWidth,
         height: el.clientHeight,
       });
@@ -254,6 +257,8 @@ export default function Collection({
     species: t("Ohne Artangabe", "Species unspecified"),
   };
   const tableLayout = {
+    "--code-units": columnWidths.code,
+    "--pinned-units": columnWidths.code + columnWidths.species,
     "--columns-size": columns.reduce(
       (width, key) => width + columnWidths[key],
       0,
@@ -460,12 +465,18 @@ export default function Collection({
                 ? "table scroll"
                 : "table scroll noSelection"
           }
+          data-shifted={!f.photos && view.shifted ? "" : undefined}
           style={f.photos ? undefined : tableLayout}
           ref={list}
           onScroll={(e) => {
-            const top = e.currentTarget.scrollTop;
-            scrollRef.current = top;
-            setView((v) => ({ ...v, top }));
+            const { scrollTop: top, scrollLeft } = e.currentTarget;
+            scrollRef.current = { top, left: scrollLeft };
+            const shifted = scrollLeft > 0;
+            setView((v) =>
+              v.top === top && v.shifted === shifted
+                ? v
+                : { ...v, top, shifted },
+            );
           }}
         >
           {!f.photos && (
@@ -490,6 +501,7 @@ export default function Collection({
               {columns.map((key) => (
                 <button
                   key={key}
+                  data-field={key}
                   className="plain"
                   onClick={() => sortBy(key)}
                   title={sortLabel(searchFieldLabel(key))}
@@ -637,9 +649,11 @@ export default function Collection({
                         ) : null}
                       </span>
                       {columns.map((key) => (
-                        <span key={key} title={row[key]}>
-                          {highlights.field(key, row[key], row.placeId) ||
-                            fallback[key]}
+                        <span key={key} data-field={key} title={row[key]}>
+                          <span>
+                            {highlights.field(key, row[key], row.placeId) ||
+                              fallback[key]}
+                          </span>
                         </span>
                       ))}
                     </button>

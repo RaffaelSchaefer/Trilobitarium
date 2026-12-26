@@ -64,6 +64,7 @@ import {
   filterHistory,
   mouseDirection,
   resultDirection,
+  scrollOrigin,
   start,
   travel,
   visit,
@@ -118,7 +119,12 @@ function App() {
   const dark =
     prefs.theme === "dark" || (prefs.theme === "system" && systemDark);
   const [history, setHistory] = useState(() =>
-    start({ page: "Sammlung", filter: initial, focus: null, scroll: 0 }),
+    start({
+      page: "Sammlung",
+      filter: initial,
+      focus: null,
+      scroll: scrollOrigin,
+    }),
   );
   const { page, filter, focus, id, anchor } = history.current;
   const [version, revise] = useState(0);
@@ -131,7 +137,7 @@ function App() {
   const [busy, working] = useState("");
   const [manualImport, setManualImport] = useState(false);
   const [tutorial, setTutorial] = useState(false);
-  const scroll = useRef(0);
+  const scroll = useRef(scrollOrigin);
   const [note, message] = useState<{
     text: string;
     intent: "success" | "warning" | "error";
@@ -275,7 +281,7 @@ function App() {
           next.q === filter.q && next.rules === filter.rules
             ? history.current.selection
             : undefined,
-        scroll: 0,
+        scroll: scroll.current,
         anchor: undefined,
       },
       future: [],
@@ -312,7 +318,7 @@ function App() {
           page: to,
           print: to === "Etiketten" && print,
           focus: focusId,
-          scroll: 0,
+          scroll: scrollOrigin,
           filter: {
             ...initial,
             photos: to === "Fotos",
@@ -390,7 +396,7 @@ function App() {
       visit(current, {
         page: "Sammlung",
         focus: null,
-        scroll: 0,
+        scroll: scrollOrigin,
         filter: { ...initial, rules: [locationRule(target)] },
       }),
     );
@@ -561,7 +567,7 @@ function App() {
                   page: "Sammlung",
                   filter: initial,
                   focus: null,
-                  scroll: 0,
+                  scroll: scrollOrigin,
                 }),
               );
               message({
@@ -588,7 +594,7 @@ function App() {
               const list = {
                 ...history.current,
                 filter: initial,
-                scroll: 0,
+                scroll: scrollOrigin,
                 anchor: undefined,
               };
               display(
@@ -670,7 +676,7 @@ function App() {
                   page: "Einstellungen",
                   filter: initial,
                   focus: null,
-                  scroll: 0,
+                  scroll: scrollOrigin,
                   settings: { tab: "Experimente", query: "", focusMcp: true },
                 }),
               )

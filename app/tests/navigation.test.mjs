@@ -16,8 +16,8 @@ import { getPrefs } from "../src/preferences.ts";
 
 const list = {
   page: "Sammlung",
-  filter: { q: "quarz", rules: [], sort: "photo", desc: true, photos: false },
-  scroll: 900,
+  filter: { q: "phacops", rules: [], sort: "photo", desc: true, photos: false },
+  scroll: { top: 900, left: 680 },
   focus: null,
 };
 const detail = { ...list, id: 21 };

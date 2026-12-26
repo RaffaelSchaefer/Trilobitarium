@@ -52,7 +52,7 @@ Die App speichert Verknüpfungen zu deinen Dateien. Bei einem neuen Suchlauf kan
 
 ## Mit der Sammlung arbeiten
 
-**Liste und Suche.** Unter **Spalten** wählst du die sichtbaren Felder. Nummer und Art bleiben eingeblendet. Die Auswahl wird auf dem Gerät gespeichert. Klicke auf einen Spaltentitel zum Sortieren oder kombiniere die Suche mit Filtern, etwa für Epoche und Fundort. **Treffer als Excel** exportiert die gefundenen Fossilien mit allen Feldern, auch den ausgeblendeten. Prüfe vor dem Weitergeben insbesondere Provenienz, Erwerbsdaten, Werte und Fotopfade.
+**Liste und Suche.** Unter **Spalten** wählst du die sichtbaren Felder. Nummer und Art bleiben auch beim seitlichen Scrollen sichtbar. Die Auswahl wird auf dem Gerät gespeichert. Klicke auf einen Spaltentitel zum Sortieren oder kombiniere die Suche mit Filtern, etwa für Epoche und Fundort. **Treffer als Excel** exportiert die gefundenen Fossilien mit allen Feldern, auch den ausgeblendeten. Prüfe vor dem Weitergeben insbesondere Provenienz, Erwerbsdaten, Werte und Fotopfade.
 
 **Fundstellen.** Du kannst Fundorte auf der Karte setzen, lokale Ortsvorschläge prüfen und passende Verweise auf den Mineralienatlas hinterlegen.
 

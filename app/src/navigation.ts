@@ -32,6 +32,9 @@ export function pageEnabled(page: Page, features: Features) {
   }
 }
 
+export type ScrollPosition = Readonly<{ top: number; left: number }>;
+export const scrollOrigin: ScrollPosition = { top: 0, left: 0 };
+
 export type Route = {
   settings?: SettingsView;
   review?: ReviewView;
@@ -41,7 +44,7 @@ export type Route = {
   filter: Filter;
   focus: number | null;
   id?: number;
-  scroll: number;
+  scroll: ScrollPosition;
   anchor?: number;
   countryQuery?: string;
 };

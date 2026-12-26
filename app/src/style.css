@@ -238,6 +238,7 @@ main > .fui-MessageBar {
 }
 .table {
   --column-unit: 1em;
+  scroll-padding-left: calc(var(--pinned-units) * var(--column-unit));
   --selection-width: 48px;
   --photo-width: 36px;
   --value-width: 52px;
@@ -315,15 +316,44 @@ main > .fui-MessageBar {
   white-space: nowrap;
   padding: 0 8px;
 }
-.rowData > span:not(:first-child) {
+.rowData > [data-field] {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+.rowData > [data-field] > span {
+  min-width: 0;
+  overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.rowData > span:nth-child(3) {
+.rowData > [data-field="species"] {
   font-weight: 500;
+}
+/* Bei Überbreite haben die Spalten genau ihre Mindestbreite. So können
+   Nummer und Art am linken Rand bleiben, wenn die anderen Felder scrollen. */
+.grid.row {
+  background: var(--base);
+}
+.grid.row .rowData,
+.grid :is([data-field="code"], [data-field="species"]) {
+  background: inherit;
+}
+.grid :is([data-field="code"], [data-field="species"]) {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+}
+.grid [data-field="species"] {
+  left: calc(var(--code-units) * var(--column-unit));
+}
+.table[data-shifted] .grid [data-field="species"] {
+  box-shadow:
+    inset -1px 0 var(--line),
+    3px 0 4px -3px rgb(0 0 0 / 22%);
 }
 .table.noSelection {
   --selection-width: 0px;
