@@ -135,6 +135,40 @@ jobs:
       - name: Smoke test the MCP server
         run: node scripts/test-mcp.mjs src-tauri/target/${{ matrix.target }}/release/trilobitarium
 
+      - name: Install and launch the Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $release = "src-tauri/target/${{ matrix.target }}/release"
+          $setup = @(Get-ChildItem "$release/bundle/nsis/*-setup.exe")
+          if ($setup.Count -ne 1) { throw "Expected one NSIS installer" }
+          $dir = Join-Path $env:RUNNER_TEMP "Trilobitarium"
+          $install = Start-Process -FilePath $setup[0].FullName -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer failed with code $($install.ExitCode)" }
+          $exe = Join-Path $dir "trilobitarium.exe"
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash "$release/trilobitarium.exe").Hash) {
+            throw "Installed executable differs from the tested build"
+          }
+          $database = Join-Path $env:LOCALAPPDATA "de.trilobitarium.sammlung/Trilobitarium.sqlite"
+          $app = Start-Process -FilePath $exe -PassThru
+          try {
+            $deadline = [DateTime]::UtcNow.AddSeconds(60)
+            do {
+              if ($app.WaitForExit(500)) { throw "Trilobitarium exited before opening" }
+              $app.Refresh()
+              if ($app.MainWindowTitle -eq "Trilobitarium" -and (Test-Path $database)) {
+                if ((Get-Item $database).Length -gt 0) {
+                  Write-Output "Installed app opened its window and created the collection database."
+                  return
+                }
+              }
+            } while ([DateTime]::UtcNow -lt $deadline)
+            throw "No application window or database after one minute"
+          } finally {
+            if (!$app.HasExited) { Stop-Process -InputObject $app -Force }
+          }
+
       - name: Smoke test the signed AppImage
         if: runner.os == 'Linux'
         run: |
