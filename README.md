@@ -60,6 +60,14 @@ Die App speichert Verknüpfungen zu deinen Dateien. Bei einem neuen Suchlauf kan
 
 ![Etikettendesigner mit einem fiktiven Beispiel und eingeblendeter Provenienz](docs/etiketten.png)
 
+### Vorlage „Kabinett · Bernstein“
+
+Das [Druckmuster auf A4](docs/Kabinett-Bernstein.pdf) zeigt ein Etikett für eine 40 × 30 mm große Dose. Die Angaben zum Fossil stammen beim Drucken aus deiner Sammlung.
+
+1. Öffne [Kabinett-Bernstein.json](docs/Kabinett-Bernstein.json) und lade über das Downloadsymbol die Originaldatei herunter.
+2. Wähle **Etiketten → Designs → Importieren** und öffne die JSON-Datei.
+3. Wähle im Druckauftrag **Kabinett · Bernstein**. Die Vorlage druckt die Provenienz mit. Wenn du das Etikett weitergibst, kannst du dieses Feld im Designer ausblenden.
+
 ## Daten und Sicherungen
 
 Die SQLite-Sicherung enthält Fossilien, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. **Sichere die Bilddateien separat.** Bei der Wiederherstellung legt die App zuerst eine Sicherung des bisherigen Datenbestands an. Eine Excel-Datei dient dem Austausch und enthält nur die exportierten Tabellenwerte.
