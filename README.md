@@ -100,6 +100,10 @@ Für drei Maße in einer Zeile wählst du **Länge** und ergänzt über **Mit Fe
 
 Das Design speichert Verweise auf die eigenen Felder. Die Werte kommen für jedes Etikett aus dem jeweiligen Fossil. Beim Umbenennen und in einer vollständigen Sammlungssicherung bleiben die Zuordnungen erhalten. Nach einem **JSON-Import** oder wenn ein Feld gelöscht wurde, öffne das Design über **Bearbeiten → Feld zuordnen** und wähle das passende Feld der Sammlung. Bis dahin bleibt diese Angabe leer.
 
+### Vorlage „Maße und Gewicht“
+
+Lade die Vorlage auf [Deutsch](docs/assets/labels/de/measurements.json) oder [Englisch](docs/assets/labels/en/measurements.json) herunter und öffne sie unter **Etiketten → Designs → Importieren**. Ordne im Editor Gewicht und Erwerbsdatum zu. Verknüpfe für die Maßzeile nacheinander Länge, Breite und Höhe. Auf dem [A4-Musterbogen](docs/assets/labels/de/samples.pdf) kannst du fünf Vorlagen in je drei Größen vergleichen.
+
 ### Vorlage „Kabinett · Bernstein“
 
 Das [Druckmuster auf A4](docs/Kabinett-Bernstein.pdf) zeigt ein Etikett für eine 40 × 30 mm große Dose. Die Angaben zum Fossil stammen beim Drucken aus deiner Sammlung.

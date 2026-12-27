@@ -17,7 +17,7 @@ All six trilobite photographs are © Klaus Schäfer, collection of Klaus Schäfe
 | [*Geesops schlotheimi*](assets/fossils/1586362864.webp) | Gees bei Gerolstein, Deutschland | Detail des Auges, Bildhöhe ca. 8 mm | [1586362864](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586362864) |
 | [*Morocops torkozensis*](assets/fossils/1586443382.webp) | Tadachat bei Assa, Marokko | Durchmesser ca. 31 mm | [1586443382](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586443382) |
 
-Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Sammlung, Fossilansicht, eigene Felder und Etiketteneditor stammen aus der Vorschau auf 1.2.0, die übrigen Ansichten aus 1.1.0. Nummern, eigene Angaben, Provenienz und Etiketten dienen der Demonstration. TR-0042 zeigt, wie die App den früheren Namen *Phacops rana* dem heutigen Eintrag *Eldredgeops rana* zuordnet. Die Installationspakete enthalten weder diese Demonstrationssammlung noch die Fotos.
+Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Sammlung, Fossilansicht, eigene Felder und Etiketteneditor stammen aus 1.2.0, die übrigen Ansichten aus 1.1.0. Nummern, eigene Angaben, Provenienz und Etiketten dienen der Demonstration. TR-0042 zeigt, wie die App den früheren Namen *Phacops rana* dem heutigen Eintrag *Eldredgeops rana* zuordnet. Die Installationspakete enthalten weder diese Demonstrationssammlung noch die Fotos.
 
 ## Datenquellen
 
@@ -31,7 +31,9 @@ Die [Namenssuche](assets/taxa.json) nutzt 11.544 Einträge mit Fundzeitraum aus 
 
 ## Pflege der Seite
 
-Die sieben App-Ansichten lassen sich unter dem Screenshot und auf dem Desktop auch über die abgebildete Navigation wechseln. Beim Ersetzen der Screenshots die Klickflächen in `.shortcuts` und `.hotspot` prüfen. Die Etikettenvorschau und die beiden A4-Musterbögen ([Deutsch](assets/labels/de/samples.pdf), [Englisch](assets/labels/en/samples.pdf)) stammen aus der Druckausgabe der App. Sie zeigen vier Vorlagen in je drei Größen. Drucke bei 100 % und prüfe das Maß an der Kontrolllinie. Die [importierbare Vorlage](Kabinett-Bernstein.json) ist auf Deutsch.
+Die sieben App-Ansichten lassen sich unter dem Screenshot und auf dem Desktop auch über die abgebildete Navigation wechseln. Beim Ersetzen der Screenshots die Klickflächen in `.shortcuts` und `.hotspot` prüfen.
+
+Die Etikettenvorschau und die beiden A4-Musterbögen ([Deutsch](assets/labels/de/samples.pdf), [Englisch](assets/labels/en/samples.pdf)) stammen aus der Druckausgabe der App. Sie zeigen fünf Vorlagen in je drei Größen. Drucke bei 100 % und prüfe das Maß an der Kontrolllinie. Die Vorlagen [Maße und Gewicht](assets/labels/de/measurements.json), [Size and weight](assets/labels/en/measurements.json) und [Kabinett · Bernstein](Kabinett-Bernstein.json) lassen sich als JSON importieren. Verknüpfe eigene Felder nach dem Import im Etiketteneditor mit den Feldern deiner Sammlung.
 
 Beim Laden fragt die Seite das neueste stabile GitHub-Release ab. Sobald EXE, DMG und AppImage vorliegen, aktualisiert sie die Links, Größen, Versionsnummer und Linux-Befehle gemeinsam. Der ZIP-Link erscheint bei vorhandenem Komplettpaket. Für den Betrieb ohne JavaScript oder bei einem API-Limit die entsprechenden Angaben in [index.html](index.html) und [en/index.html](en/index.html) bei einem Release mit aktualisieren.
 

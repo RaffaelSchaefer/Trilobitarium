@@ -16,12 +16,12 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Trilobitarium – Deine Fossiliensammlung für Windows, macOS und Linux">
   <meta property="og:description" content="Erfasse Fossilien, ordne Fotos zu und erkunde den Stammbaum deiner Trilobiten. Kostenlose Desktop-App mit Fundstellenkarte und Etikettendruck auf Deutsch und Englisch.">
-  <meta property="og:image" content="https://raffaelschaefer.github.io/Trilobitarium/screenshots/de/details.webp">
+  <meta property="og:image" content="https://raffaelschaefer.github.io/Trilobitarium/screenshots/de/details.webp?v=1.2.0">
   <meta property="og:image:alt" content="Trilobitarium mit einem Foto von Eldredgeops rana von Klaus Schäfer">
   <link rel="icon" href="assets/trilobitarium.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/manrope.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=2">
-  <script defer src="site.js?v=1"></script>
+  <link rel="stylesheet" href="site.css?v=3">
+  <script defer src="site.js?v=2"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -130,13 +130,13 @@
             <input id="details" aria-describedby="details-text" type="radio" name="ansicht" checked>
             <label for="details"><svg aria-hidden="true"><use href="#specimen"/></svg>Details</label>
             <div class="window">
-              <a class="screen" href="screenshots/de/details.webp" aria-label="Ein Fossil ansehen – Ansicht vergrößern">
-                <img src="screenshots/de/details.webp" width="2560" height="1600" fetchpriority="high" alt="Eingerollter Trilobit aus dem Penn Dixie Fossil Park mit Fundort und Systematik">
-                <span class="tour-copy" id="details-text" hidden>Auf dem Etikett steht Phacops rana. Die Übersicht zeigt das 18 mm lange Fossil aus dem Penn Dixie Fossil Park bei Hamburg im US-Bundesstaat New York. In der Paläobiologie findest du den heute gebräuchlichen Namen.</span>
+              <a class="screen" href="screenshots/de/details.webp?v=1.2.0" aria-label="Ein Fossil ansehen – Ansicht vergrößern">
+                <img src="screenshots/de/details.webp?v=1.2.0" width="2560" height="1600" fetchpriority="high" alt="Eingerollter Trilobit aus dem Penn Dixie Fossil Park mit Fundort und Systematik">
+                <span class="tour-copy" id="details-text" hidden>TR-0042 ist ein 18 mm langer Trilobit aus dem Penn Dixie Fossil Park bei Hamburg im US-Bundesstaat New York. In der Beispielsammlung wiegt er 12,5 g und liegt in Lade 3, Fach B2.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <a class="paper" href="#etikett" aria-label="Etikett von TR-0042 ausprobieren">
-                <img src="assets/labels/de/kabinett-55x37.webp" alt="" width="1100" height="740">
+                <img src="assets/labels/de/measurements-55x37.webp" alt="" width="1100" height="740">
               </a>
               <label class="hotspot" for="biology" aria-hidden="true" title="Systematik"></label>
               <label class="hotspot" for="map" aria-hidden="true" title="Karte"></label>
@@ -158,9 +158,9 @@
             <input id="collection" aria-describedby="collection-text" type="radio" name="ansicht">
             <label for="collection"><svg aria-hidden="true"><use href="#search"/></svg>Sammlung</label>
             <div class="window">
-              <a class="screen" href="screenshots/de/collection.webp" aria-label="Fossilien wiederfinden – Ansicht vergrößern">
-                <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="Sammlung mit Nummer, Art, Epoche, Fundort, Länge und Aufbewahrungsort der Fossilien">
-                <span class="tour-copy" id="collection-text" hidden>Wähle deine Spalten, sortiere per Klick und exportiere die Treffer nach Excel. Die Vorschau auf 1.2.0 zeigt den Aufbewahrungsort als eigene Spalte.</span>
+              <a class="screen" href="screenshots/de/collection.webp?v=1.2.0" aria-label="Fossilien wiederfinden – Ansicht vergrößern">
+                <img src="screenshots/de/collection.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Drei markierte Fossilien aus Lade 3 mit Nummer, Art, Aufbewahrungsort, Gewicht, Epoche und Fundort">
+                <span class="tour-copy" id="collection-text" hidden>TR-0042 und zwei weitere Fossilien aus Lade 3 sind markiert. Du kannst die Auswahl nach Excel exportieren oder für alle drei Fossilien Etiketten drucken.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
@@ -196,7 +196,7 @@
             <div class="window">
               <a class="screen" href="screenshots/de/labels.webp?v=1.2.0" aria-label="Etiketten gestalten – Ansicht vergrößern">
                 <img src="screenshots/de/labels.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Etikett für Phacops rana mit Gewicht und Erwerbsdatum. Der Editor kombiniert Länge, Breite und Höhe zu 18 × 14 × 10 mm.">
-                <span class="tour-copy" id="labels-text" hidden>In der Vorschau auf 1.2.0 kannst du eigene Felder auf dem Etikett platzieren. Kombiniere Länge, Breite und Höhe in einer Zeile. Die gemeinsame Einheit erscheint einmal am Ende.</span>
+                <span class="tour-copy" id="labels-text" hidden>Ab Version 1.2.0 kannst du eigene Felder wie Gewicht und Erwerbsdatum auf das Etikett setzen. Länge, Breite und Höhe von TR-0042 stehen zusammen in einer Zeile als 18 × 14 × 10 mm.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="print" aria-hidden="true" title="Druck"></label>
@@ -267,12 +267,12 @@
       </div>
       <div class="tools">
         <article class="feature">
-          <a class="excerpt crop" data-screen="collection" href="screenshots/de/collection.webp" aria-label="App-Ansicht öffnen – Fossilien wiederfinden">
-            <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="">
+          <a class="excerpt crop" data-screen="collection" href="screenshots/de/collection.webp?v=1.2.0" aria-label="App-Ansicht öffnen – Fossilien wiederfinden">
+            <img src="screenshots/de/collection.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="">
             <svg aria-hidden="true"><use href="#expand"/></svg>
           </a>
           <h3>Fossilien wiederfinden</h3>
-          <p>Filtere nach Art, Formation oder Fundort. Mit <a href="#custom-fields">eigenen Feldern in 1.2.0</a> findest du künftig auch alle Fossilien in einer Schublade.</p>
+          <p>Filtere nach Art, Formation oder Fundort. Mit <a href="#custom-fields">eigenen Feldern</a> findest du auch alle Fossilien aus Lade 3 oder solche, die du noch wiegen möchtest.</p>
         </article>
         <article class="feature">
           <a class="excerpt crop" data-screen="map" href="screenshots/de/map.webp" aria-label="App-Ansicht öffnen – Fundorte kartieren, OpenFreeMap © OpenMapTiles © OpenStreetMap">
@@ -297,27 +297,31 @@
     <section class="wrap lab" id="etikett" aria-labelledby="label-title">
       <div class="feature-copy">
         <h2 id="label-title">Ein Etikett für jede Dose.</h2>
-        <p>Probiere vier Vorlagen mit <i>Phacops rana</i> aus. Platziere Art, Fundort und Logo nach Wunsch. In der Vorschau auf 1.2.0 ergänzt die App für jedes Fossil auch Maße und Gewicht.</p>
-        <p>Kombiniere mehrere Größen auf einem Bogen. Der Musterbogen enthält alle zwölf Varianten zum Ausdrucken in Originalgröße.</p>
+        <p>Probiere fünf Vorlagen für <i>Phacops rana</i> aus. „Maße und Gewicht“ zeigt, wie Länge, Breite und Höhe in eine Zeile passen.</p>
+        <p>Welche Größe passt in deine Dose? Drucke den A4-Musterbogen mit allen 15 Varianten in Originalgröße aus.</p>
         <div class="lab-links">
           <a class="excerpt link" data-screen="labels" href="screenshots/de/labels.webp?v=1.2.0"><svg aria-hidden="true"><use href="#expand"/></svg>Etiketteneditor</a>
           <a class="excerpt link" data-screen="print" href="screenshots/de/print.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Druckvorschau</a>
         </div>
-        <a class="button secondary sheet" href="assets/labels/de/samples.pdf" download="Trilobitarium-de-A4.pdf">
+        <a class="button secondary sheet" href="assets/labels/de/samples.pdf?v=1.2.0" download="Trilobitarium-de-A4.pdf">
           <svg aria-hidden="true"><use href="#download-icon"/></svg>Musterbogen laden (PDF)
         </a>
-        <a class="link design" href="Kabinett-Bernstein.json" download><svg aria-hidden="true"><use href="#download-icon"/></svg>Vorlage „Kabinett · Bernstein“ (JSON)</a>
+        <div class="designs">
+          <a class="link design" href="assets/labels/de/measurements.json" download="Trilobitarium-Masse-und-Gewicht.json"><svg aria-hidden="true"><use href="#download-icon"/></svg>Maße und Gewicht (JSON)</a>
+          <a class="link design" href="Kabinett-Bernstein.json" download><svg aria-hidden="true"><use href="#download-icon"/></svg>Kabinett · Bernstein (JSON)</a>
+        </div>
       </div>
       <div class="label-demo">
         <div class="proof">
           <figure data-x="55 mm" data-y="37 mm">
-            <img src="assets/labels/de/kabinett-55x37.webp" alt="Phacops rana, TR-0042, Kabinett · Bernstein, 55 × 37 mm" width="1100" height="740" loading="lazy">
+            <img src="assets/labels/de/measurements-55x37.webp" alt="Phacops rana, TR-0042, Maße und Gewicht, 55 × 37 mm. Gewicht 12,5 g, Erwerbsdatum 12.05.1994, Maße 18 × 14 × 10 mm" width="1100" height="740" loading="lazy">
           </figure>
         </div>
         <div class="controls" hidden>
           <label>
             Vorlage
             <select id="template">
+              <option value="measurements" data-description="Gewicht 12,5 g, Erwerbsdatum 12.05.1994, Maße 18 × 14 × 10 mm">Maße und Gewicht</option>
               <option value="kabinett">Kabinett · Bernstein</option>
               <option value="systematik">Systematik</option>
               <option value="sammlungsdose">Sammlungsdose</option>
@@ -358,7 +362,7 @@
           <svg aria-hidden="true"><use href="#settings"/></svg>
           <div>
             <h3>Die Ansicht anpassen</h3>
-            <p>Blende die Spalten ein, die du brauchst, etwa Familie, Schicht oder Länge. Wähle Deutsch oder Englisch und eine helle oder dunkle Oberfläche.</p>
+            <p>Zeige neben Art und Fundort auch Aufbewahrungsort und Gewicht an. Wähle Deutsch oder Englisch und eine helle oder dunkle Oberfläche.</p>
           </div>
         </div>
         <div class="benefit">
@@ -376,31 +380,32 @@
         <img src="assets/trilobitarium.svg" alt="" width="68" height="68" loading="lazy">
         <h2 id="download-title">Trilobitarium herunterladen</h2>
         <p>Kostenlos für Windows, macOS und Linux. Die App und der geführte Rundgang sind auf Deutsch und Englisch verfügbar.</p>
+        <p>Schon eine Sammlung angelegt? <a href="#update-120">Sichere sie vor dem Update auf 1.2.0.</a></p>
         <a class="link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">
-          <span id="release" class="version">Version 1.1.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
+          <span id="release" class="version">Version 1.2.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
         </a>
       </div>
       <div class="wrap installers">
         <div class="installer">
           <svg aria-hidden="true"><use href="#windows"/></svg>
-          <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">21,5 MB</span></p></div>
-          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_x64-setup.exe">
+          <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">21,7 MB</span></p></div>
+          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_x64-setup.exe">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
-          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium-1.1.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
+          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium-1.2.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#apple"/></svg>
-          <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">25,4 MB</span></p></div>
-          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_aarch64.dmg">
+          <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">25,6 MB</span></p></div>
+          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_aarch64.dmg">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Öffne die DMG-Datei und ziehe die App in „Programme“. Die App ist nicht von Apple notarisiert. macOS kann den ersten Start blockieren.</p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#linux"/></svg>
-          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,4 MB</span></p></div>
-          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.1.0/Trilobitarium_1.1.0_amd64.AppImage">
+          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,5 MB</span></p></div>
+          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_amd64.AppImage">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Markiere das AppImage in den Dateieigenschaften als ausführbar. Starte es per Doppelklick oder <a href="#linux-start">im Terminal</a>.</p>
@@ -430,11 +435,11 @@
         </details>
         <details id="custom-fields">
           <summary>Wie ergänze ich Gewicht oder Aufbewahrungsort?</summary>
-          <p><strong>Vorschau auf 1.2.0</strong> · Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach dem ODS-Import. Die bisherigen Maße bleiben erhalten.</p>
+          <p>Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach dem ODS-Import. Die bisherigen Maße bleiben erhalten.</p>
           <p>Blende den Aufbewahrungsort als Spalte ein oder filtere nach Gewicht. Im Etiketteneditor kannst du unter „Feld hinzufügen → Eigene Felder“ auch mehrere Maße in einer Zeile kombinieren, etwa 18 × 14 × 10 mm.</p>
           <p>Sicherungen und Excel-Exporte enthalten auch ausgeblendete Felder. Für KI-Assistenten bleiben eigene Felder gesperrt, bis du sie gesondert freigibst.</p>
-          <a class="field-preview" href="screenshots/de/custom-fields.webp" aria-label="Ansicht „Eigene Felder“ vergrößern">
-            <img src="screenshots/de/custom-fields.webp" width="2560" height="1600" loading="lazy" alt="Einstellungen mit Feldvorlagen und den vier eigenen Feldern Aufbewahrungsort, Gewicht, Erwerbsdatum und Präparation">
+          <a class="field-preview" href="screenshots/de/custom-fields.webp?v=1.2.0" aria-label="Ansicht „Eigene Felder“ vergrößern">
+            <img src="screenshots/de/custom-fields.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Einstellungen mit Feldvorlagen und den vier eigenen Feldern Aufbewahrungsort, Gewicht, Erwerbsdatum und Präparation">
           </a>
         </details>
         <details>
@@ -442,8 +447,10 @@
           <p>Wähle beim Import „Verschobenen Fotoordner verwenden“. Später kannst du unter „Einstellungen → Fotos“ einen neuen Ordner auswählen und die Zuordnung wiederholen. Schließe vorher externe Fotolaufwerke an.</p>
         </details>
         <details>
-          <summary>Wie verwende ich die Etikettenvorlage?</summary>
-          <p>Lade die <a href="#etikett">JSON-Vorlage</a> herunter und öffne sie unter „Etiketten → Designs → Importieren“. Wähle im Druckauftrag „Kabinett · Bernstein“. Die Vorlage druckt die Provenienz mit. Du kannst sie im Designer ausblenden. Drucke mit 100 %, damit die Maße stimmen.</p>
+          <summary>Wie verwende ich die Etikettenvorlagen?</summary>
+          <p>Lade eine <a href="#etikett">JSON-Vorlage</a> herunter und öffne sie unter „Etiketten → Designs → Importieren“. Wähle das Design anschließend im Druckauftrag.</p>
+          <p>Öffne „Maße und Gewicht“ über „Bearbeiten“. Ordne über „Feld zuordnen“ Gewicht und Erwerbsdatum zu. Wähle für die Maßzeile nacheinander Länge, Breite und Höhe. Bis zur Zuordnung bleiben diese Angaben leer.</p>
+          <p>„Kabinett · Bernstein“ druckt die Provenienz mit. Du kannst sie im Designer ausblenden. Bei vielen Angaben ist die Schrift auf 40 × 30 oder 55 × 37 mm besser lesbar. Drucke mit 100 %.</p>
         </details>
         <details>
           <summary>Funktioniert Trilobitarium ohne Internet?</summary>
@@ -452,11 +459,16 @@
         <details>
           <summary>Wer kann meine Sammlung mit KI durchsuchen?</summary>
           <p id="ki">Erst wenn du unter „Einstellungen → Experimente“ den MCP-Zugang einschaltest, kann ein verbundener Assistent Einträge lesen. Erwerbsdaten, Wert und Provenienz gibst du gesondert frei. Du entscheidest in der App, welche Vorschläge du übernimmst.</p>
-          <p>In der Vorschau auf 1.2.0 kann der Assistent auch Fundorte ohne Koordinaten finden. Einen Vorschlag für Koordinaten oder einen Atlas-Link prüfst du einmal für alle Fossilien am selben Fundort. Eigene Felder haben eine separate Freigabe.</p>
+          <p>Der Assistent kann Fundorte ohne Koordinaten finden. Unter „KI-Vorschläge → Fundorte“ prüfst du vorgeschlagene Koordinaten oder einen Atlas-Link einmal für alle verknüpften Fossilien. Eigene Felder gibst du separat frei.</p>
         </details>
         <details>
           <summary>Kann ich Crystal Journey parallel verwenden?</summary>
           <p>Ja. <a href="https://raffaelschaefer.github.io/mineralDB/">Crystal Journey</a> für Mineralien und Trilobitarium für Fossilien verwenden jeweils eigene Datenbanken, Einstellungen und Updates.</p>
+        </details>
+        <details id="update-120">
+          <summary>Wie sichere ich meine Sammlung vor dem Update auf 1.2.0?</summary>
+          <p>Öffne in der bisherigen Version „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Bewahre die Sicherung auf und kopiere deine Fotos separat. Die Sicherung enthält nur die Pfade zu den Bildern.</p>
+          <p>Beim ersten Öffnen aktualisiert 1.2.0 die Sammlung automatisch. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen. Nach einer Wiederherstellung sind die KI-Freigaben ausgeschaltet.</p>
         </details>
         <details>
           <summary>Wie bekomme ich Updates?</summary>
@@ -465,8 +477,8 @@
         <details>
           <summary>Wie starte ich das AppImage im Linux-Terminal?</summary>
           <p id="linux-start">Öffne ein Terminal im Ordner mit dem heruntergeladenen AppImage. Führe diese beiden Befehle nacheinander aus.</p>
-          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.1.0_amd64.AppImage</code>
-<code>./Trilobitarium_1.1.0_amd64.AppImage</code></pre>
+          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.2.0_amd64.AppImage</code>
+<code>./Trilobitarium_1.2.0_amd64.AppImage</code></pre>
           <p>Bei einer FUSE-Fehlermeldung hilft die <a href="https://docs.appimage.org/user-guide/troubleshooting/fuse.html">AppImage-Anleitung für deine Distribution</a> (Englisch).</p>
         </details>
         <details>
@@ -500,7 +512,7 @@
       </button>
     </div>
     <p class="viewer-copy" id="viewer-copy"></p>
-    <div class="photo-frame" tabindex="0"><img src="screenshots/de/details.webp" loading="lazy" alt=""></div>
+    <div class="photo-frame" tabindex="0"><img src="screenshots/de/details.webp?v=1.2.0" loading="lazy" alt=""></div>
   </dialog>
 </body>
 </html>

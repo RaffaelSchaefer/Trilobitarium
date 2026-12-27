@@ -475,7 +475,8 @@ h1 {
   scroll-margin-top: 1rem;
 }
 .lab-links { display: flex; flex-wrap: wrap; gap: 0 1.6em }
-.feature-copy .design { font-size: .91rem }
+.designs { display: grid; justify-items: start; gap: .6rem; margin-top: 1.2rem }
+.feature-copy .designs a { margin-top: 0; font-size: .91rem }
 .sheet { width: fit-content; max-width: 100%; margin-top: 1.65rem; font-size: .95rem; white-space: normal }
 .label-demo { grid-column: 1; grid-row: 1; min-width: 0 }
 .proof {
@@ -666,7 +667,7 @@ summary::after {
 details[open] summary::after { background-size: 100% 2px, 0 0 }
 details:first-child summary { padding-top: .4em }
 details p { padding: 0 1em 1.6em 0; max-width: 68ch }
-#linux-start, #custom-fields { scroll-margin-top: 8rem }
+#linux-start, #custom-fields, #update-120 { scroll-margin-top: 8rem }
 .field-preview { display: block; margin-bottom: 1.6em; cursor: zoom-in }
 .field-preview img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px }
 .faq > div { min-width: 0 }

@@ -212,8 +212,9 @@ const labelImage = proof.querySelector("img");
 function showLabel() {
   const size = controls.querySelector(":checked[type=radio]").value;
   const [width, height] = size.split("x").map(Number);
-  const preset = template.selectedOptions[0].textContent;
-  const description = "Phacops rana, TR-0042, " + preset + ", " + width + " × " + height + " mm";
+  const preset = template.selectedOptions[0];
+  const caption = "Phacops rana, TR-0042, " + preset.textContent + ", " + width + " × " + height + " mm";
+  const description = [caption, preset.dataset.description].filter(Boolean).join(". ");
   labelImage.src = new URL(template.value + "-" + size + ".webp", labelImage.src);
   labelImage.alt = description;
   labelImage.width = width * 20;
