@@ -475,8 +475,6 @@ h1 {
   scroll-margin-top: 1rem;
 }
 .lab-links { display: flex; flex-wrap: wrap; gap: 0 1.6em }
-.designs { display: grid; justify-items: start; gap: .6rem; margin-top: 1.2rem }
-.feature-copy .designs a { margin-top: 0; font-size: .91rem }
 .sheet { width: fit-content; max-width: 100%; margin-top: 1.65rem; font-size: .95rem; white-space: normal }
 .label-demo { grid-column: 1; grid-row: 1; min-width: 0 }
 .proof {
