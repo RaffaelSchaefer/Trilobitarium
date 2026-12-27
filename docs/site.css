@@ -666,7 +666,9 @@ summary::after {
 details[open] summary::after { background-size: 100% 2px, 0 0 }
 details:first-child summary { padding-top: .4em }
 details p { padding: 0 1em 1.6em 0; max-width: 68ch }
-#linux-start { scroll-margin-top: 8rem }
+#linux-start, #custom-fields { scroll-margin-top: 8rem }
+.field-preview { display: block; margin-bottom: 1.6em; cursor: zoom-in }
+.field-preview img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px }
 .faq > div { min-width: 0 }
 #linux-commands {
   display: grid;

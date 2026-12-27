@@ -1,4 +1,4 @@
-import { language, locale, localizeError, type Language } from "./i18n";
+import { language, locale, localizeError, type Language } from "./i18n.ts";
 import { invoke } from "@tauri-apps/api/core";
 import { useState, useEffect } from "react";
 import type { Column } from "./columns";
@@ -15,13 +15,24 @@ export interface Place {
   locationSource?: string;
   locationKind?: "mine" | "locality" | "review";
 }
+export interface CustomField {
+  id: number;
+  name: string;
+  kind: "number" | "text" | "multiline" | "date";
+  unit: string;
+  count: number;
+  visible: boolean;
+}
+export type CustomValues = Record<string, string>;
 export interface Meta {
+  customFields: CustomField[];
   undoLocations: number;
   showHidden: boolean;
   /** Freigaben für KI-Assistenten und der Programmpfad für deren Einrichtung. */
   mcp: {
     access: "off" | "read" | "suggest";
     acquisition: boolean;
+    customFields: boolean;
     command: string;
   };
   count: number;
@@ -47,6 +58,7 @@ export interface Fields extends Record<FossilField, string> {
   currency: "EUR" | "DM";
 }
 export interface Row extends Fields {
+  customValues: CustomValues;
   id: number;
   placeId: number | null;
   country: string;
@@ -63,6 +75,7 @@ export type SpecimenLabel = {
   size: { width: number; height: number } | null;
 };
 export interface Detail {
+  customValues: CustomValues;
   label: SpecimenLabel | null;
   id: number;
   reference: boolean;

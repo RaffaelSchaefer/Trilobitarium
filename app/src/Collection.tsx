@@ -52,8 +52,14 @@ import {
   searchFieldLabel,
   type Search,
 } from "./search";
-import { allColumns, columnWidths, type Column } from "./columns";
+import {
+  allColumns,
+  collectionColumns,
+  columnWidths,
+  type Column,
+} from "./columns";
 import { ColumnPicker } from "./ColumnPicker";
+import { formatCustomValue } from "./customFields";
 import { SearchControls } from "./SearchControls";
 import { createHighlights } from "./Highlight";
 
@@ -107,6 +113,7 @@ type Props = {
   add: () => void;
   notify: Notice;
   refresh: () => void;
+  refreshInPlace: () => void;
   collection: () => void;
   startTutorial: () => void;
   showTrash: () => void;
@@ -128,6 +135,7 @@ export default function Collection({
   add,
   notify,
   refresh,
+  refreshInPlace,
   collection,
   startTutorial,
   showTrash,
@@ -136,6 +144,7 @@ export default function Collection({
 }: Props) {
   const [exporting, setExporting] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const focusSort = useRef(false);
   const [zoom, setZoom] = useState<Row>();
   const viewer = useQuery<Detail>("detail", zoom ? { id: zoom.id } : null);
   const [view, setView] = useState({
@@ -179,6 +188,12 @@ export default function Collection({
     }
     el.scrollTop = top;
     el.scrollLeft = scrollRef.current.left;
+    if (focusSort.current) {
+      el.querySelector<HTMLButtonElement>(".head .sorted")?.focus({
+        preventScroll: true,
+      });
+      focusSort.current = false;
+    }
     const measure = () =>
       setView({
         top: el.scrollTop,
@@ -250,7 +265,7 @@ export default function Collection({
     );
   const sortBy = (key: string) =>
     update({ sort: key, desc: f.sort === key ? !f.desc : key === "photo" });
-  const { columns } = features;
+  const columns = collectionColumns(features.columns, meta.customFields);
   const fallback: Partial<Record<Column, string>> = {
     code: t("Ohne Nummer", "No number"),
     species: t("Ohne Artangabe", "Species unspecified"),
@@ -258,17 +273,14 @@ export default function Collection({
   const tableLayout = {
     "--code-units": columnWidths.code,
     "--pinned-units": columnWidths.code + columnWidths.species,
-    "--columns-size": columns.reduce(
-      (width, key) => width + columnWidths[key],
-      0,
-    ),
+    "--columns-size": columns.reduce((sum, { width }) => sum + width, 0),
     "--field-layout": columns
-      .map((key) => "minmax(0," + columnWidths[key] + "fr)")
+      .map(({ width }) => "minmax(0," + width + "fr)")
       .join(" "),
   } as CSSProperties;
   const hidden = [
     ...allColumns
-      .filter((key) => !columns.includes(key))
+      .filter((key) => !features.columns.includes(key))
       .map((key) => [key, searchFieldLabel(key)]),
     ["kind", t("Erwerb", "Acquisition")],
     ["value", t("Wert", "Value")],
@@ -395,7 +407,12 @@ export default function Collection({
                   : t("Etiketten", "Labels")}
               </Button>
             )}
-            <ColumnPicker columns={columns} change={setColumns} />
+            <ColumnPicker
+              columns={features.columns}
+              fields={meta.customFields}
+              change={setColumns}
+              refresh={refreshInPlace}
+            />
           </div>
         )}
         {count}
@@ -482,15 +499,30 @@ export default function Collection({
                 <Image16Regular />
                 {f.sort === "photo" && arrow}
               </button>
-              {columns.map((key) => (
+              {columns.map(({ key, label, field }) => (
                 <button
                   key={key}
                   data-field={key}
-                  className="plain"
-                  onClick={() => sortBy(key)}
-                  title={sortLabel(searchFieldLabel(key))}
+                  data-kind={field?.kind}
+                  className={f.sort === key ? "plain sorted" : "plain"}
+                  onFocus={(event) => {
+                    if (event.currentTarget.matches(":focus-visible"))
+                      event.currentTarget.scrollIntoView({
+                        block: "nearest",
+                        inline: "nearest",
+                      });
+                  }}
+                  onClick={(event) => {
+                    focusSort.current = event.detail === 0;
+                    sortBy(key);
+                  }}
+                  title={
+                    field
+                      ? t(`Nach ${label} sortieren`, `Sort by ${label}`)
+                      : sortLabel(label)
+                  }
                 >
-                  <span>{searchFieldLabel(key)}</span>
+                  <span>{label}</span>
                   {f.sort === key && arrow}
                 </button>
               ))}
@@ -620,14 +652,30 @@ export default function Collection({
                           />
                         )}
                       </span>
-                      {columns.map((key) => (
-                        <span key={key} data-field={key} title={row[key]}>
-                          <span>
-                            {highlights.field(key, row[key], row.placeId) ||
-                              fallback[key]}
+                      {columns.map((column) => {
+                        const value = column.field
+                          ? formatCustomValue(
+                              column.field,
+                              row.customValues[column.field.id],
+                            )
+                          : row[column.key];
+                        return (
+                          <span
+                            key={column.key}
+                            data-field={column.key}
+                            data-kind={column.field?.kind}
+                            title={value}
+                          >
+                            <span>
+                              {highlights.field(
+                                column.key,
+                                value,
+                                row.placeId,
+                              ) || (column.field ? "" : fallback[column.key])}
+                            </span>
                           </span>
-                        </span>
-                      ))}
+                        );
+                      })}
                     </button>
                     <Acquisition fields={row} highlights={highlights} />
                   </div>

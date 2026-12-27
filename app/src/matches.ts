@@ -1,4 +1,4 @@
-import type { conditions, SearchField } from "./search";
+import { isCustom, type conditions, type SearchField } from "./search.ts";
 
 type Range = [number, number];
 export type ResultField = Exclude<SearchField, "text" | "kind"> | "code";
@@ -30,6 +30,26 @@ export function matchTerms(terms: string[]) {
   };
 }
 
+// In der Volltextsuche sind beide Anzeigeformate und das Speicherformat gültig.
+function customTerms(term: string) {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(term);
+  if (iso)
+    return [
+      term,
+      `${iso[3]}.${iso[2]}.${iso[1]}`,
+      `${iso[2]}/${iso[3]}/${iso[1]}`,
+    ];
+  const date = /^(\d{2})([./])(\d{2})\2(\d{4})$/.exec(term);
+  if (date)
+    return [
+      term,
+      [date[3], date[1], date[4]].join(date[2] === "." ? "/" : "."),
+    ];
+  if (/^-?\d+[.,]\d+(?:\s|$)/.test(term))
+    return [term, term.replace(/[.,]/, (sep) => (sep === "," ? "." : ","))];
+  return [term];
+}
+
 export function resultMatches({
   required,
   rules,
@@ -43,6 +63,9 @@ export function resultMatches({
       .map((r) => r.value.trim());
   const full = [...required, ...words("text")];
   const fullText = matchTerms(full);
+  const customFull = full.flatMap(customTerms);
+  const customText =
+    customFull.length === full.length ? fullText : matchTerms(customFull);
   const byField = new Map<ResultField, ReturnType<typeof matchTerms>>();
   function field(
     key: ResultField,
@@ -57,9 +80,14 @@ export function resultMatches({
     let match = byField.get(key);
     if (!match) {
       const fieldWords = words(key);
-      match = fieldWords.length
-        ? matchTerms([...full, ...fieldWords])
-        : fullText;
+      if (isCustom(key))
+        match = fieldWords.length
+          ? matchTerms([...customFull, ...fieldWords.flatMap(customTerms)])
+          : customText;
+      else
+        match = fieldWords.length
+          ? matchTerms([...full, ...fieldWords])
+          : fullText;
       byField.set(key, match);
     }
     return match(value);

@@ -1,5 +1,10 @@
 Trilobitarium für Windows (x64)
 
+Bei einem Update von Version 1.1.0 oder älter vor der Installation in
+der bisherigen Version „Einstellungen → Daten & Sicherung → Jetzt sichern“
+wählen. Version 1.2.0 aktualisiert die Sammlung beim ersten Öffnen.
+Ältere Versionen können die aktualisierte Sammlung nicht mehr öffnen.
+
 1. Wenn du das Windows-Komplettpaket (ZIP) verwendest, entpacke es
    zuerst vollständig. Öffne dann die Datei Trilobitarium_…_x64-setup.exe.
    Die aktuelle Version findest du unter
@@ -31,6 +36,9 @@ Du findest ihn auch unter „Einstellungen → Daten & Sicherung“.
 
 Ohne Tabelle kannst du „Erstes Fossil anlegen“ wählen. Nummer oder Art
 genügen für den Anfang. Mit „Spalten“ passt du die Listenansicht an.
+Unter „Einstellungen → Eigene Felder“ kannst du etwa Gewicht oder
+Aufbewahrungsort ergänzen. Öffne ein Fossil und wähle „Bearbeiten“.
+Ein erneuter Import ist dafür nicht nötig.
 „Sammlung aus Sicherung öffnen“ lädt eine Trilobitarium-Sicherung (.sqlite).
 
 Etikettenvorlage „Kabinett · Bernstein“ im Windows-Komplettpaket
@@ -38,5 +46,7 @@ Etikettenvorlage „Kabinett · Bernstein“ im Windows-Komplettpaket
 Unter „Etiketten → Designs → Importieren“ die Datei „Kabinett-Bernstein.json“
 auswählen. Im Druckauftrag kannst du dann „Kabinett · Bernstein“ wählen.
 Die Vorlage druckt die Provenienz mit. Du kannst sie im Designer ausblenden.
+Unter „Feld hinzufügen → Eigene Felder“ kannst du beispielsweise das Gewicht
+einfügen oder Länge, Breite und Höhe zu einer Maßangabe kombinieren.
 „Kabinett-Bernstein.pdf“ zeigt ein Beispiel auf A4. Bei 100 % Druckgröße
 misst das Etikett 40 × 30 mm. „Trilobit.png“ ist das Logo für eigene Etiketten.

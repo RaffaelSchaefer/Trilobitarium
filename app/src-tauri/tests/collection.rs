@@ -173,10 +173,10 @@ fn old_search_index_is_rebuilt() -> Result<()> {
         |db: &rusqlite::Connection| db.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0));
     let mut db = open(&live)?;
     assert_eq!(baryt(&db)?, [id]);
-    assert_eq!(version(&db)?, 7);
+    assert_eq!(version(&db)?, 9);
     files::restore(&mut db, &old, dir.path())?;
     assert_eq!(baryt(&db)?, [id]);
-    assert_eq!(version(&db)?, 7);
+    assert_eq!(version(&db)?, 9);
     Ok(())
 }
 
@@ -365,6 +365,67 @@ fn ods_with_header(dir: &Path, columns: &str, rows: &str) -> Result<PathBuf> {
         dir,
         &format!("<table:table-row>{header}</table:table-row>{rows}"),
     )
+}
+
+#[test]
+fn extend_an_imported_specimen_after_removing_the_ods() -> Result<()> {
+    use serde_json::json;
+    let dir = tempdir()?;
+    let path = collection_ods(
+        dir.path(),
+        r#"<table:table-row>
+        <table:table-cell><text:p>TR-17</text:p></table:table-cell>
+        <table:table-cell><text:p>TR-17.jpg</text:p></table:table-cell>
+        <table:table-cell><text:p>Phacopida</text:p></table:table-cell>
+        <table:table-cell/>
+        <table:table-cell><text:p>Phacopidae</text:p></table:table-cell>
+        <table:table-cell><text:p>Phacops rana</text:p></table:table-cell>
+        <table:table-cell><text:p>Devon</text:p></table:table-cell>
+        <table:table-cell table:number-columns-repeated="4"/>
+        <table:table-cell><text:p>New York, USA</text:p></table:table-cell>
+        <table:table-cell><text:p>60 × 42 mm</text:p></table:table-cell>
+        <table:table-cell><text:p>22 mm</text:p></table:table-cell>
+        <table:table-cell><text:p>Eingerollt</text:p></table:table-cell>
+        <table:table-cell><text:p>Sammlung A</text:p></table:table-cell>
+    </table:table-row>"#,
+    )?;
+    let mut db = open(&dir.path().join("Trilobitarium.sqlite"))?;
+    assert_eq!(
+        import::read(&path)?.import(&mut db, false, None)?.specimens,
+        1
+    );
+    let id = find(&db, Filter::default())?[0];
+    drop(db);
+    std::fs::remove_file(path)?;
+
+    let mut store = Store::new(dir.path().into())?;
+    let before = store.execute(Request::Detail { id })?;
+    assert_eq!(before["fields"]["fossilLength"], "22 mm");
+    assert_eq!(before["fields"]["provenance"], "Sammlung A");
+    let field = store.execute(serde_json::from_value(json!({
+        "action":"saveCustomField", "name":"Gewicht", "kind":"number", "unit":"g"
+    }))?)?;
+    store.execute(serde_json::from_value(json!({
+        "action":"save", "id":id, "fields":before["fields"], "confirmed":false, "paths":[],
+        "customValues":{(field.to_string()):"53,4"}
+    }))?)?;
+    drop(store);
+    let db = open(&dir.path().join("Trilobitarium.sqlite"))?;
+    let after = detail(&db, id)?;
+    assert_eq!(after["fields"], before["fields"]);
+    assert_eq!(after["original"], before["original"]);
+    assert_eq!(after["customValues"][field.to_string()], "53.4");
+    assert_eq!(
+        find(
+            &db,
+            Filter {
+                q: "Phacops rana 53,4".into(),
+                ..Default::default()
+            }
+        )?,
+        [id]
+    );
+    Ok(())
 }
 
 #[test]

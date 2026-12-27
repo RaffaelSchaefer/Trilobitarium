@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Trilobitarium mit einem Foto von Eldredgeops rana von Klaus Schäfer">
   <link rel="icon" href="assets/trilobitarium.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/manrope.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=1">
+  <link rel="stylesheet" href="site.css?v=2">
   <script defer src="site.js?v=1"></script>
 </head>
 <body>
@@ -159,8 +159,8 @@
             <label for="collection"><svg aria-hidden="true"><use href="#search"/></svg>Sammlung</label>
             <div class="window">
               <a class="screen" href="screenshots/de/collection.webp" aria-label="Fossilien wiederfinden – Ansicht vergrößern">
-                <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="Sammlung mit Nummer, Art, Epoche, Fundort und Länge der Fossilien">
-                <span class="tour-copy" id="collection-text" hidden>Wähle die Spalten aus, die du vergleichen möchtest. Mit einem Klick auf den Spaltentitel sortierst du die Liste. Die Treffer kannst du als Excel-Tabelle speichern.</span>
+                <img src="screenshots/de/collection.webp" width="2560" height="1600" loading="lazy" alt="Sammlung mit Nummer, Art, Epoche, Fundort, Länge und Aufbewahrungsort der Fossilien">
+                <span class="tour-copy" id="collection-text" hidden>Wähle deine Spalten, sortiere per Klick und exportiere die Treffer nach Excel. Die Vorschau auf 1.2.0 zeigt den Aufbewahrungsort als eigene Spalte.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
@@ -194,9 +194,9 @@
             <input id="labels" aria-describedby="labels-text" type="radio" name="ansicht">
             <label for="labels"><svg aria-hidden="true"><use href="#tag"/></svg>Etiketten</label>
             <div class="window">
-              <a class="screen" href="screenshots/de/labels.webp" aria-label="Etiketten gestalten – Ansicht vergrößern">
-                <img src="screenshots/de/labels.webp" width="2560" height="1600" loading="lazy" alt="Etiketteneditor mit der Vorlage Kabinett · Bernstein für Phacops rana">
-                <span class="tour-copy" id="labels-text" hidden>Ordne die Felder auf dem Etikett an. Hier stehen Art und Nummer über den Angaben zur Schicht und zum Fundort. Die Provenienz kannst du vor der Weitergabe ausblenden.</span>
+              <a class="screen" href="screenshots/de/labels.webp?v=1.2.0" aria-label="Etiketten gestalten – Ansicht vergrößern">
+                <img src="screenshots/de/labels.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Etikett für Phacops rana mit Gewicht und Erwerbsdatum. Der Editor kombiniert Länge, Breite und Höhe zu 18 × 14 × 10 mm.">
+                <span class="tour-copy" id="labels-text" hidden>In der Vorschau auf 1.2.0 kannst du eigene Felder auf dem Etikett platzieren. Kombiniere Länge, Breite und Höhe in einer Zeile. Die gemeinsame Einheit erscheint einmal am Ende.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="print" aria-hidden="true" title="Druck"></label>
@@ -272,7 +272,7 @@
             <svg aria-hidden="true"><use href="#expand"/></svg>
           </a>
           <h3>Fossilien wiederfinden</h3>
-          <p>Suche nach Art, Formation oder Fundort. Kombiniere Filter, um etwa alle Fossilien aus dem Devon der Eifel zu finden.</p>
+          <p>Filtere nach Art, Formation oder Fundort. Mit <a href="#custom-fields">eigenen Feldern in 1.2.0</a> findest du künftig auch alle Fossilien in einer Schublade.</p>
         </article>
         <article class="feature">
           <a class="excerpt crop" data-screen="map" href="screenshots/de/map.webp" aria-label="App-Ansicht öffnen – Fundorte kartieren, OpenFreeMap © OpenMapTiles © OpenStreetMap">
@@ -297,10 +297,10 @@
     <section class="wrap lab" id="etikett" aria-labelledby="label-title">
       <div class="feature-copy">
         <h2 id="label-title">Ein Etikett für jede Dose.</h2>
-        <p>Probiere vier Vorlagen mit <i>Phacops rana</i> aus. In der App bestimmst du die Maße und platzierst Art, Fundort, Formation und dein eigenes Logo.</p>
+        <p>Probiere vier Vorlagen mit <i>Phacops rana</i> aus. Platziere Art, Fundort und Logo nach Wunsch. In der Vorschau auf 1.2.0 ergänzt die App für jedes Fossil auch Maße und Gewicht.</p>
         <p>Kombiniere mehrere Größen auf einem Bogen. Der Musterbogen enthält alle zwölf Varianten zum Ausdrucken in Originalgröße.</p>
         <div class="lab-links">
-          <a class="excerpt link" data-screen="labels" href="screenshots/de/labels.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Etiketteneditor</a>
+          <a class="excerpt link" data-screen="labels" href="screenshots/de/labels.webp?v=1.2.0"><svg aria-hidden="true"><use href="#expand"/></svg>Etiketteneditor</a>
           <a class="excerpt link" data-screen="print" href="screenshots/de/print.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Druckvorschau</a>
         </div>
         <a class="button secondary sheet" href="assets/labels/de/samples.pdf" download="Trilobitarium-de-A4.pdf">
@@ -428,6 +428,15 @@
           <summary>Wie übernehme ich eine bestehende Tabelle?</summary>
           <p>Wähle bei leerer Sammlung „ODS-Tabelle importieren“. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">16 Spalten</a> müssen in der vorgegebenen Reihenfolge stehen. Die Überschrift für die Provenienz in Spalte P darf leer bleiben. Die Originaldatei bleibt unverändert.</p>
         </details>
+        <details id="custom-fields">
+          <summary>Wie ergänze ich Gewicht oder Aufbewahrungsort?</summary>
+          <p><strong>Vorschau auf 1.2.0</strong> · Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach dem ODS-Import. Die bisherigen Maße bleiben erhalten.</p>
+          <p>Blende den Aufbewahrungsort als Spalte ein oder filtere nach Gewicht. Im Etiketteneditor kannst du unter „Feld hinzufügen → Eigene Felder“ auch mehrere Maße in einer Zeile kombinieren, etwa 18 × 14 × 10 mm.</p>
+          <p>Sicherungen und Excel-Exporte enthalten auch ausgeblendete Felder. Für KI-Assistenten bleiben eigene Felder gesperrt, bis du sie gesondert freigibst.</p>
+          <a class="field-preview" href="screenshots/de/custom-fields.webp" aria-label="Ansicht „Eigene Felder“ vergrößern">
+            <img src="screenshots/de/custom-fields.webp" width="2560" height="1600" loading="lazy" alt="Einstellungen mit Feldvorlagen und den vier eigenen Feldern Aufbewahrungsort, Gewicht, Erwerbsdatum und Präparation">
+          </a>
+        </details>
         <details>
           <summary>Meine Fotos sind umgezogen. Was kann ich tun?</summary>
           <p>Wähle beim Import „Verschobenen Fotoordner verwenden“. Später kannst du unter „Einstellungen → Fotos“ einen neuen Ordner auswählen und die Zuordnung wiederholen. Schließe vorher externe Fotolaufwerke an.</p>
@@ -443,6 +452,7 @@
         <details>
           <summary>Wer kann meine Sammlung mit KI durchsuchen?</summary>
           <p id="ki">Erst wenn du unter „Einstellungen → Experimente“ den MCP-Zugang einschaltest, kann ein verbundener Assistent Einträge lesen. Erwerbsdaten, Wert und Provenienz gibst du gesondert frei. Du entscheidest in der App, welche Vorschläge du übernimmst.</p>
+          <p>In der Vorschau auf 1.2.0 kann der Assistent auch Fundorte ohne Koordinaten finden. Einen Vorschlag für Koordinaten oder einen Atlas-Link prüfst du einmal für alle Fossilien am selben Fundort. Eigene Felder haben eine separate Freigabe.</p>
         </details>
         <details>
           <summary>Kann ich Crystal Journey parallel verwenden?</summary>

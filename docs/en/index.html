@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Trilobitarium showing Eldredgeops rana photographed by Klaus Schäfer">
   <link rel="icon" href="../assets/trilobitarium.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="../assets/manrope.woff2" crossorigin>
-  <link rel="stylesheet" href="../site.css?v=1">
+  <link rel="stylesheet" href="../site.css?v=2">
   <script defer src="../site.js?v=1"></script>
 </head>
 <body>
@@ -159,8 +159,8 @@
             <label for="collection"><svg aria-hidden="true"><use href="#search"/></svg>Collection</label>
             <div class="window">
               <a class="screen" href="../screenshots/en/collection.webp" aria-label="Find a specimen – Enlarge view">
-                <img src="../screenshots/en/collection.webp" width="2560" height="1600" loading="lazy" alt="Collection showing specimen numbers, species, periods, localities and lengths">
-                <span class="tour-copy" id="collection-text" hidden>Choose the columns you want to compare. Click a heading to sort the list, then export your results to Excel.</span>
+                <img src="../screenshots/en/collection.webp" width="2560" height="1600" loading="lazy" alt="Collection showing specimen numbers, species, periods, localities, lengths and storage locations">
+                <span class="tour-copy" id="collection-text" hidden>Choose columns, click a heading to sort and export your results to Excel. This preview of 1.2.0 shows storage location as a custom column.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="details" aria-hidden="true" title="Details"></label>
@@ -194,9 +194,9 @@
             <input id="labels" aria-describedby="labels-text" type="radio" name="ansicht">
             <label for="labels"><svg aria-hidden="true"><use href="#tag"/></svg>Labels</label>
             <div class="window">
-              <a class="screen" href="../screenshots/en/labels.webp" aria-label="Design labels – Enlarge view">
-                <img src="../screenshots/en/labels.webp" width="2560" height="1600" loading="lazy" alt="Label editor showing the Cabinet · Amber template for Phacops rana">
-                <span class="tour-copy" id="labels-text" hidden>Arrange the fields on the label. Here the species and number appear above the formation and locality. You can hide the provenance before sharing a label.</span>
+              <a class="screen" href="../screenshots/en/labels.webp?v=1.2.0" aria-label="Design labels – Enlarge view">
+                <img src="../screenshots/en/labels.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Label for Phacops rana with weight and acquisition date. The editor combines length, width and height into 18 × 14 × 10 mm.">
+                <span class="tour-copy" id="labels-text" hidden>In the 1.2.0 preview, you can place custom fields on a label. Combine length, width and height on one line with a single unit at the end.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="print" aria-hidden="true" title="Print"></label>
@@ -272,7 +272,7 @@
             <svg aria-hidden="true"><use href="#expand"/></svg>
           </a>
           <h3>Find a specimen</h3>
-          <p>Search by species, formation or locality. Combine filters to find Devonian fossils from the Eifel, for example.</p>
+          <p>Filter by species, formation or locality. With <a href="#custom-fields">custom fields coming in 1.2.0</a>, you can also find every fossil in a drawer.</p>
         </article>
         <article class="feature">
           <a class="excerpt crop" data-screen="map" href="../screenshots/en/map.webp" aria-label="Open app view – Map localities, OpenFreeMap © OpenMapTiles © OpenStreetMap">
@@ -297,10 +297,10 @@
     <section class="wrap lab" id="etikett" aria-labelledby="label-title">
       <div class="feature-copy">
         <h2 id="label-title">A label for every specimen box.</h2>
-        <p>Try four templates with <i>Phacops rana</i>. In the app, set your own dimensions and arrange the species name, locality, formation and your logo.</p>
+        <p>Try four templates with <i>Phacops rana</i>. Arrange the species name, locality and logo. The 1.2.0 preview also lets you add measurements and weight for each specimen.</p>
         <p>Mix sizes on one sheet. The sample PDF includes all twelve combinations, ready to print at actual size.</p>
         <div class="lab-links">
-          <a class="excerpt link" data-screen="labels" href="../screenshots/en/labels.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Label editor</a>
+          <a class="excerpt link" data-screen="labels" href="../screenshots/en/labels.webp?v=1.2.0"><svg aria-hidden="true"><use href="#expand"/></svg>Label editor</a>
           <a class="excerpt link" data-screen="print" href="../screenshots/en/print.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Print preview</a>
         </div>
         <a class="button secondary sheet" href="../assets/labels/en/samples.pdf" download="Trilobitarium-en-A4.pdf">
@@ -428,6 +428,15 @@
           <summary>How do I import a spreadsheet?</summary>
           <p>In an empty collection choose “Import ODS spreadsheet”. Use the <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">16 German column headings</a> in the order shown. You may leave the heading for provenance in column P blank. The original file stays unchanged.</p>
         </details>
+        <details id="custom-fields">
+          <summary>How can I record weight or storage location?</summary>
+          <p><strong>Preview of 1.2.0</strong> · In Settings → Custom fields, choose a template or create a field for text, multiline text, a number or a date. Open a specimen and choose Edit. This works after an ODS import, too. Your original measurements stay intact.</p>
+          <p>Show storage location as a column or filter by weight. In the label editor, choose Add field → Custom fields to combine measurements on one line, such as 18 × 14 × 10 mm.</p>
+          <p>Backups and Excel exports include hidden fields. AI assistants can only access custom fields with your separate permission.</p>
+          <a class="field-preview" href="../screenshots/en/custom-fields.webp" aria-label="Enlarge the Custom fields view">
+            <img src="../screenshots/en/custom-fields.webp" width="2560" height="1600" loading="lazy" alt="Settings showing field templates and four custom fields for storage location, weight, acquisition date and preparation">
+          </a>
+        </details>
         <details>
           <summary>What if I moved my photos?</summary>
           <p>During import, select the new location of your photo folder. You can also choose another folder in Settings → Photos and repeat the scan. Connect any external photo drives first.</p>
@@ -443,6 +452,7 @@
         <details>
           <summary>Who can search my collection with AI?</summary>
           <p id="ki">A connected assistant can read your records once you enable MCP access under Settings → Experiments. Acquisition details, value and provenance require separate permission. You choose which suggestions to accept in the app.</p>
+          <p>In the 1.2.0 preview, the assistant can also find localities with missing coordinates. You review suggested coordinates or an atlas link once for all specimens from the same locality. Custom fields have their own permission setting.</p>
         </details>
         <details>
           <summary>Can I use Crystal Journey alongside Trilobitarium?</summary>

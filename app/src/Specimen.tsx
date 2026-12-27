@@ -12,6 +12,7 @@ import {
   Input,
   RadioGroup,
   Radio,
+  Select,
   Textarea,
   Menu,
   MenuTrigger,
@@ -55,6 +56,8 @@ import {
   request,
   safeName,
   useQuery,
+  type CustomField,
+  type CustomValues,
   type Detail,
   type Fields,
   type Meta,
@@ -89,10 +92,16 @@ import {
   acquisitionKind,
   acquisitionKinds,
   conditions,
+  customKey,
   searchFieldLabel,
   type Search,
 } from "./search";
 import { createHighlights } from "./Highlight";
+import {
+  customInputValue,
+  customValueError,
+  formatCustomValue,
+} from "./customFields";
 import type { Country } from "./countries";
 import type { Match } from "./locationMatch";
 import { splitAuthority, specimenTabs, terrainCenter } from "./specimenView";
@@ -100,6 +109,7 @@ import type { SpecimenTab } from "./navigation";
 import "./reference.css";
 import "./specimen.css";
 import "./firstSpecimen.css";
+import "./specimenCustomFields.css";
 
 const Terrain = lazy(() => import("./terrain/Terrain"));
 const Paleobiology = lazy(() => import("./fossils/Paleobiology"));
@@ -108,6 +118,7 @@ type DetailProps = {
   tab: SpecimenTab;
   selectTab: (tab: SpecimenTab) => void;
   data: Detail;
+  customFields: CustomField[];
   search: Search;
   parent: string;
   place?: Place;
@@ -131,6 +142,7 @@ export function Specimen({
   tab,
   selectTab,
   data,
+  customFields,
   search,
   parent,
   back,
@@ -160,6 +172,7 @@ export function Specimen({
     );
   }
   const { fields: f, original } = data;
+  const filled = customFields.filter(({ id }) => data.customValues[id]);
   const { tabs, active } = specimenTabs(tab, prefs.fossilFacts);
   const title =
     f.species || f.code || t("Ohne Artangabe", "Species unspecified");
@@ -247,14 +260,37 @@ export function Specimen({
       </div>
       {hasEntries ? (
         <Facts entries={specimenEntries} />
-      ) : (
+      ) : !filled.length ? (
         <p className="recordHint">
           {t(
             "Über „Bearbeiten“ kannst du Maße und Besonderheiten eintragen.",
             "Choose Edit to add measurements and notes.",
           )}
         </p>
-      )}
+      ) : null}
+    </section>
+  );
+  const customFacts = filled.length > 0 && (
+    <section className="recordGroup specimenCustomFacts">
+      <h2>{t("Eigene Felder", "Custom fields")}</h2>
+      <dl>
+        {filled.map((field) => (
+          <div
+            key={field.id}
+            className={
+              field.kind === "multiline" ? "customLongText" : undefined
+            }
+          >
+            <dt>{field.name}</dt>
+            <dd>
+              {highlights.field(
+                customKey(field),
+                formatCustomValue(field, data.customValues[field.id]),
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
   const location = showLocation && (
@@ -463,6 +499,7 @@ export function Specimen({
                 <div>
                   {photo}
                   {specimen}
+                  {customFacts}
                 </div>
                 <div>
                   {location}
@@ -474,6 +511,7 @@ export function Specimen({
               <div className="recordColumns">
                 {specimen}
                 {location}
+                {customFacts}
                 {taxonomy}
                 {strata}
               </div>
@@ -567,6 +605,109 @@ function revealFields({ currentTarget }: SyntheticEvent<HTMLDetailsElement>) {
   if (currentTarget.open) currentTarget.scrollIntoView({ block: "nearest" });
 }
 
+function focusCustomField(id: string) {
+  const input = document.getElementById("specimen-custom-" + id);
+  input?.focus({ preventScroll: true });
+  input?.scrollIntoView({ block: "center" });
+}
+
+// Das native Datumsfeld meldet für leere und für teilweise ausgefüllte
+// Angaben jeweils "". Beim Löschen des letzten Teils fehlt das input-Ereignis.
+function dateValidity({ currentTarget }: SyntheticEvent<HTMLInputElement>) {
+  currentTarget.setCustomValidity(
+    currentTarget.validity.badInput
+      ? t(
+          "Bitte das Datum vollständig eingeben oder ganz leeren.",
+          "Enter a complete date or clear it entirely.",
+        )
+      : "",
+  );
+}
+const dateProps = {
+  type: "date",
+  min: "0001-01-01",
+  max: "9999-12-31",
+  onKeyUp: dateValidity,
+  onInput: dateValidity,
+  onBlur: dateValidity,
+  onInvalid: dateValidity,
+} as const;
+
+function CustomInputs({
+  fields,
+  original,
+  edits,
+  change,
+}: {
+  fields: CustomField[];
+  original?: CustomValues;
+  edits: CustomValues;
+  change: (id: number, value: string) => void;
+}) {
+  return (
+    <div className="specimenCustomInputs">
+      <div className="recordSectionHead">
+        <h2>{t("Eigene Felder", "Custom fields")}</h2>
+        {fields.length > 10 && (
+          <Select
+            aria-label={t("Zum Feld springen", "Jump to field")}
+            value=""
+            onChange={(_, d) => focusCustomField(d.value)}
+          >
+            <option value="">
+              {t("Zum Feld springen …", "Jump to field…")}
+            </option>
+            {fields.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </div>
+      <div
+        className="customInputGrid"
+        onFocus={(event) => event.target.scrollIntoView({ block: "nearest" })}
+      >
+        {fields.map((field) => {
+          const { id, name, kind, unit } = field;
+          const value = edits[id] ?? customInputValue(field, original?.[id]);
+          const controlId = "specimen-custom-" + id;
+          return (
+            <Field
+              key={id}
+              className={kind === "multiline" ? "customMultiline" : undefined}
+              label={{
+                htmlFor: controlId,
+                children: unit ? `${name} (${unit})` : name,
+              }}
+              validationMessage={customValueError(field, value)}
+            >
+              {kind === "multiline" ? (
+                <Textarea
+                  id={controlId}
+                  resize="vertical"
+                  rows={3}
+                  value={value}
+                  onChange={(_, d) => change(id, d.value)}
+                />
+              ) : (
+                <Input
+                  id={controlId}
+                  {...(kind === "date" && dateProps)}
+                  inputMode={kind === "number" ? "decimal" : undefined}
+                  value={value}
+                  onChange={(_, d) => change(id, d.value)}
+                />
+              )}
+            </Field>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 type Props = {
   data?: Detail;
   meta: Meta;
@@ -607,6 +748,22 @@ export function Editor({
   );
   const first = !data && meta.count === 0;
   const [f, set] = useState(data?.fields ?? empty);
+  // Nur geänderte Felder übermitteln. Eine leere Eingabe entfernt ihren Wert.
+  const [customValues, setCustomValues] = useState<CustomValues>({});
+  const invalidCustom = meta.customFields.find((field) =>
+    customValueError(field, customValues[field.id] ?? ""),
+  );
+  const customInputs = meta.customFields.length > 0 && (
+    <CustomInputs
+      fields={meta.customFields}
+      original={data?.customValues}
+      edits={customValues}
+      change={(id, value) => {
+        setCustomValues((prev) => ({ ...prev, [id]: value }));
+        dirty();
+      }}
+    />
+  );
   const [editedPrice, setPrice] = useState<string>();
   const price = editedPrice ?? priceInput(f.cents);
   const [paths, attach] = useState<string[]>([]);
@@ -657,6 +814,7 @@ export function Editor({
     (!f.species.trim() && !f.code.trim()) ||
     invalid ||
     invalidYear ||
+    !!invalidCustom ||
     (labelsEnabled && !labelData);
   async function save(confirmed: boolean) {
     if (blocked) return;
@@ -666,6 +824,7 @@ export function Editor({
       const id = await request<number>("save", {
         id: data?.id,
         fields: { ...f, cents },
+        customValues,
         label: labelData,
         confirmed,
         paths,
@@ -999,6 +1158,7 @@ export function Editor({
               </details>
               {labelFields}
             </div>
+            {customInputs}
           </div>
         ) : (
           <div className="columns fossilEditor">
@@ -1039,6 +1199,9 @@ export function Editor({
             </div>
           </div>
         )}
+        {!first && customInputs && (
+          <article className="form customInputsCard">{customInputs}</article>
+        )}
         {(error || check.error) && (
           <MessageBar intent="error">
             <MessageBarBody>{error || check.error}</MessageBarBody>
@@ -1049,7 +1212,15 @@ export function Editor({
             type={needsConfirmation ? "button" : "submit"}
             appearance="primary"
             disabled={blocked}
-            onClick={needsConfirmation ? () => void save(true) : undefined}
+            onClick={
+              needsConfirmation
+                ? (event) => {
+                    // Auch „Trotzdem speichern“ muss unvollständige Datumsangaben abweisen.
+                    if (event.currentTarget.form?.reportValidity())
+                      void save(true);
+                  }
+                : undefined
+            }
           >
             {needsConfirmation
               ? t("Trotzdem speichern", "Save anyway")
@@ -1058,6 +1229,19 @@ export function Editor({
           <Button type="button" disabled={saving} onClick={back}>
             {t("Abbrechen", "Cancel")}
           </Button>
+          {invalidCustom && (
+            <Button
+              type="button"
+              appearance="subtle"
+              icon={<Warning16Regular />}
+              onClick={() => focusCustomField(String(invalidCustom.id))}
+            >
+              {t(
+                `„${invalidCustom.name}“ prüfen`,
+                `Check “${invalidCustom.name}”`,
+              )}
+            </Button>
+          )}
         </div>
       </form>
     </section>

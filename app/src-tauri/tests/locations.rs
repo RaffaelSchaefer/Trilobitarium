@@ -11,15 +11,16 @@ fn collection(folder: &Path) -> Result<Store> {
     let mut store = Store::new(folder.into())?;
     for (n, place) in ["A", "A", "B", "C", "D"].into_iter().enumerate() {
         store.execute(Request::Save {
+            custom_values: Default::default(),
             label: None,
             id: None,
-            fields: catalog::Fields {
+            fields: Box::new(catalog::Fields {
                 species: "Quarz".into(),
                 code: n.to_string(),
                 place: place.into(),
                 currency: "EUR".into(),
                 ..Default::default()
-            },
+            }),
             confirmed: false,
             paths: vec![],
         })?;

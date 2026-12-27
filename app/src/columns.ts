@@ -1,4 +1,6 @@
+import type { CustomField } from "./api";
 import type { SpecimenField } from "./factFields.ts";
+import { customKey, searchFieldLabel, type CustomKey } from "./search.ts";
 
 export type Column = SpecimenField | "country";
 
@@ -37,4 +39,44 @@ export const isIdentity = (key: Column) => key === "code" || key === "species";
 export function readColumns(value: unknown): Column[] {
   if (!Array.isArray(value)) return defaultColumns;
   return allColumns.filter((key) => isIdentity(key) || value.includes(key));
+}
+
+type TableColumn = { label: string; width: number } & (
+  | { key: Column; field?: never }
+  | { key: CustomKey; field: CustomField }
+);
+
+const minimumWidth = { number: 8, date: 10, text: 13, multiline: 18 };
+
+// Standardspalten gehören zu den Geräteeinstellungen, eigene Felder zur Sammlung.
+// Direkt nach den fixierten Spalten sind Messwerte auch bei wenig Platz sichtbar.
+export function collectionColumns(
+  columns: Column[],
+  fields: CustomField[],
+): TableColumn[] {
+  const standard = columns.map((key) => ({
+    key,
+    label: searchFieldLabel(key),
+    width: columnWidths[key],
+  }));
+  const custom = fields
+    .filter((field) => field.visible)
+    .map((field) => ({
+      field,
+      key: customKey(field),
+      label: field.name,
+      width: Math.min(
+        22,
+        Math.max(
+          minimumWidth[field.kind],
+          Math.ceil(field.name.length * 0.6) + 3,
+          6 + Math.ceil(field.unit.length * 0.6),
+        ),
+      ),
+    }));
+  return [
+    ...standard.filter(({ key }) => isIdentity(key)),
+    ...custom,
+    ...standard.filter(({ key }) => !isIdentity(key)),
+  ];
 }

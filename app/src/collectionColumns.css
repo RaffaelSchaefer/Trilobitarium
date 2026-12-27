@@ -1,0 +1,29 @@
+.columnPicker .factPickerGroups {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.columnPicker .columnOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  align-items: start;
+  gap: 2px 12px;
+}
+.columnPicker .factPickerActions {
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+.columnPicker .fui-SearchBox {
+  min-width: 0;
+  flex: 1 1 144px;
+}
+.columnPicker .fui-Label {
+  overflow-wrap: anywhere;
+}
+.columnPicker h2 {
+  font-size: 1.28em;
+}
+.table [data-kind="number"] {
+  justify-content: flex-end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

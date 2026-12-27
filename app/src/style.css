@@ -219,7 +219,7 @@ main > .fui-MessageBar {
 .collectionTitle .actions {
   gap: 10px;
 }
-.collectionTitle .actions .fui-Button {
+.collectionTitle .actions > .fui-Button {
   min-height: 36px;
   padding-inline: 14px;
   white-space: nowrap;
@@ -261,25 +261,6 @@ main > .fui-MessageBar {
   align-items: center;
   border-bottom: 1px solid var(--line);
   padding-right: var(--end-padding);
-}
-.columnPicker {
-  max-width: min(94vw, 480px);
-  max-height: 85vh;
-  overflow: auto;
-}
-.columnPicker h2 {
-  font-size: 1.15em;
-}
-.columnPicker p {
-  margin-top: 6px;
-  color: var(--muted);
-}
-.columnOptions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 6px;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
 }
 .columnSort {
   max-height: 75vh;
@@ -892,7 +873,7 @@ button.areaRow strong {
     order: 2;
     width: 100%;
   }
-  .collectionTitle .actions .fui-Button {
+  .collectionTitle .actions > .fui-Button {
     padding-inline: 10px;
   }
   .table {

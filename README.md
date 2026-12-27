@@ -10,6 +10,8 @@ Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du k
 
 ## Installation
 
+**Update von 1.1.0 oder älter** – Erstelle vor dem ersten Start von 1.2.0 eine [Sicherung](#daten-und-sicherungen). Die bisherige Version kann die aktualisierte Datenbank nicht mehr öffnen.
+
 Alle Pakete findest du auch direkt im [aktuellen GitHub-Release](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest). Das Windows-Komplettpaket (ZIP) enthält den Installer, die Kurzanleitung, das Logo und die Vorlage „Kabinett · Bernstein“ mit Druckmuster. Entpacke die ZIP-Datei vor der Installation.
 
 | System | Datei im Downloadbereich |
@@ -54,7 +56,23 @@ Die App speichert Verknüpfungen zu deinen Dateien. Bei einem neuen Suchlauf kan
 
 ## Mit der Sammlung arbeiten
 
-**Liste und Suche.** Unter **Spalten** wählst du die sichtbaren Felder. Nummer und Art bleiben auch beim seitlichen Scrollen sichtbar. Die Auswahl wird auf dem Gerät gespeichert. Klicke auf einen Spaltentitel zum Sortieren oder kombiniere die Suche mit Filtern, etwa für Epoche und Fundort. **Treffer als Excel** exportiert die gefundenen Fossilien mit allen Feldern, auch den ausgeblendeten. Prüfe vor dem Weitergeben insbesondere Provenienz, Erwerbsdaten, Werte und Fotopfade.
+**Liste und Suche.** Unter **Spalten** wählst du die sichtbaren Felder und bestätigst mit **Übernehmen**. Nummer und Art bleiben auch beim seitlichen Scrollen sichtbar. Die Auswahl der Standardspalten wird auf dem Gerät gespeichert, die der eigenen Felder in der Sammlung. Klicke auf einen Spaltentitel zum Sortieren oder kombiniere die Suche mit Filtern, etwa für Epoche und Fundort.
+
+**Excel-Export.** Mit **Treffer als Excel** exportierst du die Suchergebnisse, mit **Auswahl als Excel** die markierten Fossilien. Unter **Einstellungen → Daten & Sicherung → Als Excel exportieren** erhältst du die gesamte aktive Sammlung. Alle drei Wege enthalten auch ausgeblendete Felder. Prüfe vor dem Weitergeben insbesondere eigene Felder, Provenienz, Erwerbsdaten, Werte und Fotopfade.
+
+### Eigene Felder
+
+1. Öffne **Einstellungen → Eigene Felder**. Wähle eine oder mehrere Vorlagen für Länge, Breite, Höhe, Gewicht, Beschreibung, Aufbewahrungsort oder Erwerbsdatum. Mit **Feld anlegen** kannst du auch selbst einen Namen vergeben, etwa „Präparation“. Zur Auswahl stehen Text, mehrzeiliger Text, Zahl und Datum. Nur bei Zahlen kannst du eine Einheit ergänzen.
+2. Öffne ein vorhandenes Fossil und wähle **Bearbeiten** oder lege ein neues Fossil an. Trage unter **Eigene Felder** zum Beispiel `12,5` für das Gewicht in Gramm ein. Auch `12.5` und `0` sind gültig. Leeren entfernt den Wert. Die Übersicht zeigt nur ausgefüllte Felder. Ein erneuter ODS-Import ist überflüssig. Die ursprünglichen Textangaben wie **Länge Fossil** und **Größe Matrix** bleiben erhalten.
+3. Blende das Gewicht über **Sammlung → Spalten** ein. Die Liste sortiert Zahlen nach Größe und Daten chronologisch. Die Volltextsuche findet auch eigene Werte. Über **Filter hinzufügen** kannst du Textteile, genaue Zahlen und Daten oder **Ohne Angabe** auswählen. So findest du etwa alle Fossilien, die du noch wiegen möchtest.
+
+Beim Umbenennen bleiben alle Werte erhalten. Der Typ lässt sich nur bei leeren Feldern wechseln. Bestätigst du eine neue Einheit, bleiben die Zahlen unverändert. **Beim Löschen eines Feldes gehen auch seine Werte im Papierkorb verloren.** Die App zeigt vorher die Anzahl der betroffenen Fossilien und fragt nach.
+
+Excel führt die Einheit im Spaltentitel und speichert Zahlen und Datumsangaben als solche. Daten vor 1900 bleiben als Text erhalten.
+
+![Vorlagen und eigene Felder der Beispielsammlung](docs/screenshots/de/custom-fields.webp)
+
+### Übersicht und Paläobiologie
 
 **Fossil ansehen.** In der **Übersicht** findest du die Angaben zum Exemplar und zum Fundort. Über **Felder** kannst du auswählen, welche Angaben zu Systematik, Stratigraphie und Maßen erscheinen. Über **Weitere Aktionen** (•••) erreichst du die Etikettenliste, Erwerb und Wert sowie das Löschen. Bei importierten Stücken öffnet **Weitere Aktionen → Importdaten** die ursprünglichen Zelltexte in einem Dialog.
 
@@ -70,9 +88,17 @@ Die [Zeitskala](https://paleobiodb.org/data1.2/intervals/list.json?scale=1&vocab
 
 Bei aktivierter Fundstellenkarte zeigt die Übersicht dezente Höhenlinien aus dem [globalen Höhenmodell ETOPO 2022 von NOAA](https://doi.org/10.25921/fd45-gt74). Sie geben das heutige Gelände im Umkreis von etwa 100 km wieder. Die App berechnet die Linien offline um die gespeicherten Koordinaten. Sind keine eingetragen, kann die lokale Fundorterkennung einen Ort in der Umgebung verwenden. Wenn du die Maus über das Feld hältst, siehst du, welcher Ort als Ausgangspunkt dient. Deine Sammlung bleibt dabei unverändert. Bei einem unklaren Treffer oder sehr flachem Gelände entfallen die Linien.
 
-**Etiketten.** Wähle Fossilien aus, passe das Dosenformat an und ordne die gewünschten Felder an. Der Designer kann unter anderem Epoche, Formation und Provenienz aus der Sammlung übernehmen. Für helle Etiketten gibt es den [orangefarbenen Trilobiten mit transparentem Hintergrund](docs/Trilobit.png). Prüfe vor dem Druck die Vorschau und drucke die PDF in Originalgröße.
+### Etiketten gestalten und drucken
 
-![Etikettendesigner mit einem fiktiven Beispiel und eingeblendeter Provenienz](docs/etiketten.png)
+Wähle Fossilien aus, passe das Dosenformat an und ordne die gewünschten Felder an. Der Designer kann unter anderem Epoche, Formation und Provenienz aus der Sammlung übernehmen. Für helle Etiketten gibt es den [orangefarbenen Trilobiten mit transparentem Hintergrund](docs/Trilobit.png). Prüfe vor dem Druck die Vorschau und drucke die PDF in Originalgröße.
+
+Unter **Feld hinzufügen → Eigene Felder** stehen alle eigenen Felder der Sammlung, auch ausgeblendete Spalten. Wähle etwa **Gewicht** und lege in den Eigenschaften fest, ob Feldname und Einheit mitgedruckt werden. Bei fehlendem Gewicht bleibt die Zeile leer. Ein eingetragener Wert von `0 g` bleibt sichtbar.
+
+Für drei Maße in einer Zeile wählst du **Länge** und ergänzt über **Mit Feld kombinieren** zuerst **Breite**, dann **Höhe**. Mit dem Trennzeichen **×** und ausgeschalteten Feldnamen erscheint die gemeinsame Einheit einmal am Ende, etwa `18 × 14 × 10 mm`. Fehlt die Breite, ergibt sich `18 × 10 mm`. Schalte die Feldnamen ein, wenn erkennbar sein soll, welche Maße vorliegen.
+
+![Etiketteneditor mit Gewicht und kombinierten Maßen eines Beispielfossils](docs/etiketten.png)
+
+Das Design speichert Verweise auf die eigenen Felder. Die Werte kommen für jedes Etikett aus dem jeweiligen Fossil. Beim Umbenennen und in einer vollständigen Sammlungssicherung bleiben die Zuordnungen erhalten. Nach einem **JSON-Import** oder wenn ein Feld gelöscht wurde, öffne das Design über **Bearbeiten → Feld zuordnen** und wähle das passende Feld der Sammlung. Bis dahin bleibt diese Angabe leer.
 
 ### Vorlage „Kabinett · Bernstein“
 
@@ -84,7 +110,11 @@ Das [Druckmuster auf A4](docs/Kabinett-Bernstein.pdf) zeigt ein Etikett für ein
 
 ## Daten und Sicherungen
 
-Die SQLite-Sicherung enthält Fossilien, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. **Sichere die Bilddateien separat.** Bei der Wiederherstellung legt die App zuerst eine Sicherung des bisherigen Datenbestands an. Eine Excel-Datei dient dem Austausch und enthält nur die exportierten Tabellenwerte.
+Die SQLite-Sicherung enthält Fossilien, eigene Felder samt Werten und Spaltenauswahl, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. **Sichere die Bilddateien separat.** Eine Excel-Datei dient dem Austausch und enthält nur die exportierten Tabellenwerte.
+
+**Vor dem ersten Start von 1.2.0** empfiehlt sich eine Sicherung mit der bisherigen Version. Die App aktualisiert ältere Trilobitarium-Sammlungen und Sicherungen automatisch. Die beiden Schritte von Datenbankversion 7 auf 9 laufen in einer gemeinsamen Transaktion. Bei einem Abbruch bleibt Version 7 lesbar. Nach erfolgreicher Umstellung kann Trilobitarium 1.1.0 diese Datenbank nicht mehr öffnen.
+
+Eine Wiederherstellung ersetzt die gesamte Sammlung. Sicherungen vor Datenbankversion 8 enthalten keine eigenen Felder. Die App sichert die bisherige Sammlung, schaltet alle KI-Freigaben aus und archiviert offene Vorschläge neben der Sicherheitskopie in einem Ordner mit der Endung `.KI-Eingang`. Bei Bedarf gibst du die wiederhergestellte Sammlung erneut frei.
 
 | System | Standardpfad der Datenbank |
 | --- | --- |
@@ -96,7 +126,24 @@ Die Sammlung liegt lokal. Für den Kartenhintergrund bezieht die App Kartenkache
 
 ### Optionaler KI-Zugriff
 
-Unter **Einstellungen → Experimente** lässt sich ein MCP-Zugang für externe Assistenten aktivieren. Der Anbieter erhält die abgefragten Daten. **Erwerb und Wert einbeziehen** schaltet auch die Provenienz frei. Der Assistent öffnet die Datenbank lesend. Bei freigegebenen Vorschlägen entscheidest du in Trilobitarium, welche Änderungen übernommen werden. Freigaben und offene Vorschläge liegen außerhalb der Sicherung.
+Unter **Einstellungen → Experimente** kannst du einen externen Assistenten über MCP verbinden. **Nur lesen** erlaubt Abfragen. Mit **Lesen und vorschlagen** kann der Assistent zusätzlich Vorschläge im lokalen KI-Eingang ablegen. Er öffnet die Datenbank ausschließlich lesend. Erst deine Bestätigung in **KI-Vorschläge** ändert die Sammlung. Nach einem Update starte den Assistenten neu. Ältere Vorschläge zu bestehenden Fossilien müssen erneut erstellt werden, weil erst ab Datenbankversion 9 gelöschte IDs dauerhaft gesperrt bleiben.
+
+Der Anbieter erhält die abgefragten Daten. **Erwerb und Wert einbeziehen** gibt auch die Provenienz frei. **Eigene Felder einbeziehen** ist unabhängig davon und anfangs ausgeschaltet. Diese Freigabe umfasst Namen, Typen, Einheiten und Werte aller eigenen Felder, auch ausgeblendete und später angelegte Felder. Prüfe vorher, ob du beispielsweise Aufbewahrungsorte teilen möchtest. Ohne Freigabe bleiben die eigenen Angaben auch bei Suche und Trefferzahlen privat. Fotolinks, lokale Pfade, Importzeilen und Papierkorb bleiben gesperrt.
+
+#### Fundorte mit dem Assistenten ergänzen
+
+1. „Zeig mir alle Fundorte ohne GPS-Koordinaten.“ Der Assistent nutzt `search_localities({"coordinates":"missing"})`. Mit `"present"` findet er gespeicherte Positionen. Mit `query` sucht er im Namen, mit `limit` und `offset` blättert er durch die Treffer. Gebietsmarkierungen auf der Karte gelten nicht als gespeicherte Position.
+2. „Welche Fossilien gehören zu Fundort 17?“ In einer Beispielsammlung liefern `get_locality({"id":17})` die Angaben zum Ort und `search_specimens({"locality_id":17})` die aktiven Fossilien. Auch `get_specimen` nennt die Fundort-ID.
+3. „Übernimm für den Testfundort die Position aus meinem Feldbuch.“ Für den fiktiven Ort wäre der Vorschlag etwa `suggest_locality_change({"id":17,"expected_name":"Testfundort","coordinates":{"lat":46.36,"lon":8.19}})`. Verwende nur geprüfte Angaben für genau diese Fundstelle. Eine ungefähre Lage eignet sich nicht als exakte GPS-Angabe.
+4. Vergleiche unter **KI-Vorschläge → Fundorte** die bisherigen und die neuen Angaben. Über die Anzahl öffnest du die betroffenen Fossilien. **Für Fundort übernehmen** gilt für alle gemeinsam. **Verwerfen** lässt die Sammlung unverändert. Die Sammelaktion zum Übernehmen überspringt Fundorte.
+
+Für eine Korrektur oder Entfernung muss das bisherige Koordinatenpaar als `previous_coordinates` mitgegeben werden. Zum Entfernen dient `clear_coordinates`. Ein neuer Standort ersetzt die automatische Zuordnung und lässt sich danach nicht über deren **Rückgängig** zurücksetzen. Eine reine Änderung des Mineralienatlas-Links über `mineralienatlas_url` oder `clear_mineralienatlas_url` erhält die Ortsquelle. Bei Konflikten mit zwischenzeitlichen Korrekturen oder geänderten Zuordnungen brauchst du einen neuen Vorschlag. Soll nur ein Fossil den Fundort wechseln, verwendet der Assistent `suggest_changes` mit `locality`.
+
+#### Eigene Werte über MCP
+
+Mit `list_custom_fields({})` erfährt der Assistent die Feld-IDs und Einheiten. Hat „Gewicht“ die Feld-ID 3, findet er mit `search_specimens({"species":"Phacops rana","custom_filters":[{"field_id":3,"value":""}]})` alle Exemplare von *Phacops rana*, bei denen das Gewicht fehlt. Die ausgefüllten Werte stehen in `custom_values`.
+
+Für ein gemessenes Gewicht von 12,5 g beim Fossil mit der internen ID 42 kann er `suggest_changes({"changes":[{"id":42,"custom_values":[{"field_id":3,"value":"12.5"}]}]})` vorschlagen. Zahlen stehen ohne Einheit, Daten im Format `JJJJ-MM-TT`. Eine leere Zeichenfolge löscht den Wert. Nicht genannte Felder bleiben erhalten. Bei zwischenzeitlichen Änderungen an Feld oder Wert ist eine neue Abfrage nötig. Felddefinitionen verwaltest nur du in der App.
 
 ## Entwicklung
 
@@ -120,6 +167,6 @@ Für die Paläobiologie enthält die App einen Datenstand unter CC0. Mit `node s
 
 Für einen lokalen Build im Verzeichnis `app` je nach Betriebssystem `npm run tauri build -- --bundles nsis`, `npm run tauri build -- --bundles app` oder `npm run tauri build -- --bundles appimage` ausführen. Die Ausgabe liegt in `src-tauri/target/release/bundle/`.
 
-Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.1.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
+Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.2.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
 
 Die [Dokumentation der Webseite](docs/README.md) enthält die Bildnachweise für die mit Genehmigung verwendeten Fotos von Klaus Schäfer sowie Hinweise zur App-Tour und zum Aktualisieren der Downloads.

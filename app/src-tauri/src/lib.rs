@@ -1,6 +1,7 @@
 mod atlas;
 pub mod catalog;
 mod countries;
+mod custom_fields;
 mod feedback;
 pub mod files;
 pub mod import;
@@ -9,7 +10,9 @@ pub mod label_data;
 mod label_png;
 mod locations;
 pub mod mcp;
+mod mcp_custom;
 mod mcp_labels;
+mod mcp_localities;
 mod proposals;
 pub mod suggestions;
 pub mod trash;
@@ -19,7 +22,7 @@ use rusqlite::Connection;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{
-    collections::HashSet,
+    collections::{BTreeMap, HashSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -88,6 +91,10 @@ pub enum Request {
     LabelRows {
         ids: Vec<i64>,
     },
+    LabelRowsWithFields {
+        ids: Vec<i64>,
+        field_ids: Vec<i64>,
+    },
     LabelQueue,
     ChangeLabelQueue {
         ids: Vec<i64>,
@@ -128,10 +135,20 @@ pub enum Request {
     },
     Save {
         id: Option<i64>,
-        fields: catalog::Fields,
+        fields: Box<catalog::Fields>,
         label: Option<label_data::Label>,
+        #[serde(default)]
+        custom_values: BTreeMap<String, String>,
         confirmed: bool,
         paths: Vec<String>,
+    },
+    SaveCustomField(custom_fields::Definition),
+    DeleteCustomField {
+        id: i64,
+        count: i64,
+    },
+    SetCustomColumns {
+        ids: Vec<i64>,
     },
     Locate {
         id: i64,
@@ -176,6 +193,7 @@ pub enum Request {
     AllowMcp {
         access: Option<mcp::Access>,
         acquisition: Option<bool>,
+        custom_fields: Option<bool>,
     },
     /// Offene Vorschläge des Assistenten, nur ihre Namen.
     ProposalNames,
@@ -333,6 +351,7 @@ impl Store {
                 meta["mcp"] = json!({
                     "access": mcp::Access::of(&self.folder),
                     "acquisition": self.folder.join(mcp::ACQUISITION).is_file(),
+                    "customFields": self.folder.join(mcp::CUSTOM_FIELDS).is_file(),
                     "command": mcp::command(),
                 });
                 meta
@@ -341,6 +360,9 @@ impl Store {
             FilterValues { field, term } => json!(catalog::filter_values(db, field, &term)?),
             Rows { ids } => json!(catalog::rows(db, ids)?),
             LabelRows { ids } => label_data::rows(db, &ids)?,
+            LabelRowsWithFields { ids, field_ids } => {
+                label_data::rows_with_fields(db, &ids, &field_ids)?
+            }
             LabelQueue => label_data::queue(db)?,
             ChangeLabelQueue { ids, remove } => json!(label_data::change_queue(db, &ids, remove)?),
             AssignLabelSize { ids, size } => {
@@ -383,6 +405,7 @@ impl Store {
                 id,
                 fields,
                 label,
+                custom_values,
                 confirmed,
                 paths,
             } => {
@@ -390,18 +413,26 @@ impl Store {
                     paths.iter().all(|p| self.picked.contains(p)),
                     "Bitte die Fotos erneut auswählen."
                 );
-                let id = catalog::save_with_label(db, id, fields, confirmed, &paths, label)?;
+                let id = catalog::save_with(db, id, *fields, confirmed, &paths, |tx, id| {
+                    if let Some(label) = label {
+                        label.save(tx, id)?;
+                    }
+                    custom_fields::save_values(tx, id, &custom_values, lang)
+                })?;
                 self.picked.clear();
                 json!(id)
             }
+            SaveCustomField(field) => json!(custom_fields::save(db, field, lang)?),
+            DeleteCustomField { id, count } => {
+                custom_fields::delete(db, id, count, lang)?;
+                Value::Null
+            }
+            SetCustomColumns { ids } => {
+                custom_fields::set_columns(db, &ids, lang)?;
+                Value::Null
+            }
             Locate { id, lat, lon } => {
-                ensure!(
-                    db.execute(
-                        "UPDATE place SET lat=?,lon=? WHERE id=?",
-                        rusqlite::params![lat, lon, id]
-                    )? == 1,
-                    "Fundort nicht gefunden."
-                );
+                locations::locate(db, id, lat, lon)?;
                 Value::Null
             }
             ApplyLocations { locations } => locations::apply(db, &locations)?,
@@ -415,17 +446,7 @@ impl Store {
                 [id],
                 |row| row.get::<_, Option<String>>(0),
             )?),
-            SetAtlasUrl { id, url } => {
-                let url = url.as_deref().map(atlas::checked).transpose()?;
-                ensure!(
-                    db.execute(
-                        "UPDATE place SET atlas_url=? WHERE id=?",
-                        rusqlite::params![url, id]
-                    )? == 1,
-                    "Fundort nicht gefunden."
-                );
-                json!(url)
-            }
+            SetAtlasUrl { id, url } => json!(atlas::set(db, id, url.as_deref())?),
             OpenAtlas { url } => {
                 atlas::open(&url)?;
                 Value::Null
@@ -473,11 +494,19 @@ impl Store {
             AllowMcp {
                 access,
                 acquisition,
+                custom_fields,
             } => {
                 use mcp::Access;
-                let [enabled, suggest, shared] = [mcp::ENABLED, mcp::SUGGEST, mcp::ACQUISITION]
-                    .map(|name| self.folder.join(name));
-                let before = [&enabled, &suggest, &shared].map(|path| (path, path.is_file()));
+                let _grant = mcp::lock_grant(&self.folder)?;
+                let [enabled, suggest, shared, custom] = [
+                    mcp::ENABLED,
+                    mcp::SUGGEST,
+                    mcp::ACQUISITION,
+                    mcp::CUSTOM_FIELDS,
+                ]
+                .map(|name| self.folder.join(name));
+                let before =
+                    [&enabled, &suggest, &shared, &custom].map(|path| (path, path.is_file()));
                 let change = || {
                     if let Some(access) = access {
                         mark(&enabled, access != Access::Off)?;
@@ -485,6 +514,9 @@ impl Store {
                     }
                     if let Some(acquisition) = acquisition {
                         mark(&shared, acquisition)?;
+                    }
+                    if let Some(allowed) = custom_fields {
+                        mark(&custom, allowed)?;
                     }
                     Ok(())
                 };
