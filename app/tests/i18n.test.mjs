@@ -80,6 +80,12 @@ test("native errors preserve technical details and can be translated after a swi
     "Database unavailable.",
   );
   assert.equal(localizeError("test.ods"), "test.ods");
+  assert.equal(
+    localizeError(
+      "Wiederherstellung fehlgeschlagen. KI-Freigaben sind deaktiviert und vorhandene Vorschläge archiviert. Sicherheitskopie: /tmp/Vor-Wiederherstellung-123.sqlite: database is locked",
+    ),
+    "Restore failed. AI permissions are off and any pending suggestions have been archived. Safety backup: /tmp/Vor-Wiederherstellung-123.sqlite: database is locked",
+  );
 });
 
 test("all ODS headers and field names retain their order when switching language", () => {

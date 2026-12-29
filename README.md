@@ -10,7 +10,7 @@ Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du k
 
 ## Installation
 
-**Update von 1.1.0 oder älter** – Erstelle vor dem ersten Start von 1.2.0 eine [Sicherung](#daten-und-sicherungen). Die bisherige Version kann die aktualisierte Datenbank nicht mehr öffnen.
+**Update von 1.1.0 oder älter** – Version 1.3.0 legt vor der Umstellung automatisch eine [Sicherung im bisherigen Format](#daten-und-sicherungen) an. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen. Beim Wechsel von 1.2.0 bleibt das Datenbankformat gleich.
 
 Alle Pakete findest du auch direkt im [aktuellen GitHub-Release](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest). Das Windows-Komplettpaket (ZIP) enthält den Installer, die Kurzanleitung, das Logo und die Vorlage „Kabinett · Bernstein“ mit Druckmuster. Entpacke die ZIP-Datei vor der Installation.
 
@@ -23,6 +23,8 @@ Alle Pakete findest du auch direkt im [aktuellen GitHub-Release](https://github.
 Windows und macOS können beim ersten Öffnen auf einen unbekannten Herausgeber hinweisen. Der Windows-Installer hat kein Code-Signing-Zertifikat. Die macOS-App ist lokal signiert und nicht von Apple notarisiert. Trilobitarium prüft die Signatur seiner Updates mit einem eigenen Schlüssel.
 
 Trilobitarium basiert auf [Crystal Journey](https://github.com/RaffaelSchaefer/mineralDB). Beide Programme lassen sich nebeneinander installieren. Jedes hat seine eigene Datenbank, eigene Einstellungen und eigene Updates.
+
+**Updates ab 1.3.0.** Bei einer neuen Version erscheint ein orangefarbener Hinweis. Über **Update** in der Seitenleiste kannst du den Hinweis wieder einblenden. Per Maus oder Tabulatortaste siehst du dort bis zu drei Neuerungen und die Anzahl behobener Fehler, sofern die Version diese Informationen mitliefert. Erst **Jetzt aktualisieren** startet die Installation.
 
 ## Erste Schritte
 
@@ -82,6 +84,10 @@ Excel führt die Einheit im Spaltentitel und speichert Zahlen und Datumsangaben 
 
 Die App vergleicht die Namen lokal mit einem [freien Auszug der Paleobiology Database](https://paleobiodb.org/data1.2/taxa/list_doc.html) für Trilobita und Agnostida. Sie erkennt auch frühere Namen. So bleibt *Phacops rana* in der Sammlung erhalten und erscheint in der Systematik unter *Eldredgeops rana*. Wenn nur eine übergeordnete Gruppe zugeordnet werden kann, gelten die Angaben für diese Gruppe. Die Zuordnung ist ein Nachschlagehinweis und ändert deine Bestimmung nicht.
 
+**Mehrdeutige Namen.** Bei *Ptychagnostus acidusus* passen drei Einträge. Zunächst siehst du die gemeinsame Familie Ptychagnostidae. Unter **Mögliche Zuordnungen** kannst du die Einträge einzeln ansehen. **Vorschau schließen** bringt dich zur gemeinsamen Gruppe zurück. Bei gleichnamigen Taxa helfen der Rang, die übergeordnete Gruppe und die PBDB-Nummer.
+
+**Unsichere Bestimmungen.** Bei *Phacops rana?*, *Phacops cf. rana* und *Phacops aff. rana* zeigt die App nur Angaben zur Gattung *Phacops*. Steht das Fragezeichen vor oder direkt hinter der Gattung, zieht sie stattdessen die separat erfasste Familie, Unterordnung, Überfamilie oder Ordnung heran.
+
 Die [Zeitskala](https://paleobiodb.org/data1.2/intervals/list.json?scale=1&vocab=pbdb&datainfo) zeigt die äußeren Altersgrenzen der dokumentierten Funde in Millionen Jahren vor heute (Ma). Im Farbbalken verläuft die Zeit von links nach rechts. Breitere Abschnitte stehen für längere Zeiträume. Unter **Zeitskala im Detail** stehen die jüngsten Stufen oben. In dieser Tabelle sagt die Zeilenhöhe nichts über die Dauer aus. Das Alter deines einzelnen Fossils steht weiterhin bei den Sammlungsdaten. Der Abgleich funktioniert offline. Erst beim Öffnen der Quelle im Browser wird die öffentliche PBDB-Nummer des ausgewählten Taxons übermittelt.
 
 **Fundstellen.** Du kannst Fundorte auf der Karte setzen, lokale Ortsvorschläge prüfen und passende Verweise auf den Mineralienatlas hinterlegen.
@@ -116,9 +122,9 @@ Das [Druckmuster auf A4](docs/Kabinett-Bernstein.pdf) zeigt ein Etikett für ein
 
 Die SQLite-Sicherung enthält Fossilien, eigene Felder samt Werten und Spaltenauswahl, Papierkorb, Fundorte, Fotopfade, Etikettenliste und Designs. **Sichere die Bilddateien separat.** Eine Excel-Datei dient dem Austausch und enthält nur die exportierten Tabellenwerte.
 
-**Vor dem ersten Start von 1.2.0** empfiehlt sich eine Sicherung mit der bisherigen Version. Die App aktualisiert ältere Trilobitarium-Sammlungen und Sicherungen automatisch. Die beiden Schritte von Datenbankversion 7 auf 9 laufen in einer gemeinsamen Transaktion. Bei einem Abbruch bleibt Version 7 lesbar. Nach erfolgreicher Umstellung kann Trilobitarium 1.1.0 diese Datenbank nicht mehr öffnen.
+**Automatische Sicherung ab 1.3.0.** Vor einem Wechsel des Datenbankformats legt die App im Datenordner eine Datei namens `Vor-Migration-v<Version>-<Zeitstempel>.sqlite` im bisherigen Format an. Schlägt die Sicherung oder die Umstellung fehl, bleibt das bisherige Format erhalten. Die Datenbankversion ist wie in Trilobitarium 1.2.0 weiterhin 9. Bei unverändertem Format entsteht keine zusätzliche Kopie. Bewahre regelmäßige eigene Sicherungen separat auf.
 
-Eine Wiederherstellung ersetzt die gesamte Sammlung. Sicherungen vor Datenbankversion 8 enthalten keine eigenen Felder. Die App sichert die bisherige Sammlung, schaltet alle KI-Freigaben aus und archiviert offene Vorschläge neben der Sicherheitskopie in einem Ordner mit der Endung `.KI-Eingang`. Bei Bedarf gibst du die wiederhergestellte Sammlung erneut frei.
+Eine Wiederherstellung ersetzt die gesamte Sammlung. Sicherungen vor Datenbankversion 8 enthalten keine eigenen Felder. Die App prüft die gewählte Sicherung und erprobt die Umstellung auf das aktuelle Format an einer temporären Kopie. Erst danach sichert sie die bisherige Sammlung, schaltet alle KI-Freigaben aus und archiviert offene Vorschläge neben der Sicherheitskopie in einem Ordner mit der Endung `.KI-Eingang`. Bei Bedarf gibst du die wiederhergestellte Sammlung erneut frei.
 
 | System | Standardpfad der Datenbank |
 | --- | --- |
@@ -171,6 +177,8 @@ Für die Paläobiologie enthält die App einen Datenstand unter CC0. Mit `node s
 
 Für einen lokalen Build im Verzeichnis `app` je nach Betriebssystem `npm run tauri build -- --bundles nsis`, `npm run tauri build -- --bundles app` oder `npm run tauri build -- --bundles appimage` ausführen. Die Ausgabe liegt in `src-tauri/target/release/bundle/`.
 
-Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.2.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
+Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.3.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
+
+Für die Update-Vorschau liest der Workflow den Abschnitt der jeweiligen Version im [Changelog](CHANGELOG.md). Verwende pro Funktion eine Überschrift wie `### Fossilnamen vergleichen <!-- en: Compare fossil names -->`. Unter `### Fehlerbehebungen` zählt jeder mit `- ` beginnende, nicht eingerückte Eintrag als ein behobener Fehler. Die Vorschau wird direkt in `latest.json` mitgeliefert.
 
 Die [Dokumentation der Webseite](docs/README.md) enthält die Bildnachweise für die mit Genehmigung verwendeten Fotos von Klaus Schäfer sowie Hinweise zur App-Tour und zum Aktualisieren der Downloads.

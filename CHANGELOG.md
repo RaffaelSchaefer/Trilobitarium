@@ -1,5 +1,28 @@
 # Änderungen
 
+## 1.3.0 – 29. Dezember 2026
+
+### Mehrdeutige Fossilnamen vergleichen <!-- en: Compare ambiguous fossil names -->
+
+- Im Reiter **Paläobiologie** kannst du mögliche Zuordnungen anhand von Rang, Familie und PBDB-Nummer vergleichen. Wähle einen Eintrag, um seine Systematik und seinen Fundzeitraum anzusehen. Die Bestimmung in deiner Sammlung bleibt erhalten.
+
+### Automatische Sicherung vor Datenbankänderungen <!-- en: Automatic backup before database upgrades -->
+
+- Bevor Trilobitarium eine ältere Sammlung auf ein neues Datenbankformat umstellt, sichert die App sie im bisherigen Format. Sammlungen aus Version 1.2.0 verwenden bereits das aktuelle Format.
+- Bei einer Wiederherstellung prüft die App zuerst eine Arbeitskopie und aktualisiert sie bei Bedarf. Erst danach sichert und ersetzt sie die aktuelle Sammlung.
+
+### Neuerungen vor dem Update ansehen <!-- en: Preview changes before updating -->
+
+- Ein orangefarbener Hinweis zeigt verfügbare Updates an. Bewege die Maus auf **Update** über den Einstellungen oder gehe mit der Tabulatortaste dorthin. Wenn Versionshinweise vorliegen, siehst du die Neuerungen und die Zahl der Fehlerbehebungen. Ein Klick blendet den Hinweis wieder ein.
+
+### Fehlerbehebungen
+
+- Ein Fragezeichen hinter dem Artnamen führt nicht mehr zu einer eindeutigen Artzuordnung. Bei *Phacops rana?* zeigt die App nur Angaben zur Gattung *Phacops*. Bei unsicherer Gattung berücksichtigt sie separat eingetragene höhere Ränge.
+
+### Installation
+
+Für Windows x64 gibt es neben der EXE ein [ZIP mit Installer, Anleitung und Etikettenvorlage](https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium-1.3.0-Windows-x64.zip). Entpacke es vor dem Start. Für macOS mit Apple Silicon wähle die DMG, für Linux x86-64 das AppImage. [Hinweise zur Installation](https://github.com/RaffaelSchaefer/Trilobitarium#installation)
+
 ## 1.2.0 – 27. Dezember 2026
 
 **Vor dem Update** erstelle in der bisherigen Version unter **Einstellungen → Daten & Sicherung → Jetzt sichern** eine Sicherung. Trilobitarium aktualisiert ältere Sammlungen beim Öffnen automatisch. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen. [Hinweise zu Sicherungen](https://github.com/RaffaelSchaefer/Trilobitarium#daten-und-sicherungen)

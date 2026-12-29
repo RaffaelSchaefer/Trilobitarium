@@ -1,6 +1,6 @@
 mod custom_search;
 use crate::Language;
-use anyhow::{bail, ensure, Result};
+use anyhow::{bail, ensure, Context, Result};
 pub(crate) use custom_search::index_custom;
 use rusqlite::{
     functions::FunctionFlags, params, Connection, OpenFlags, OptionalExtension, Transaction,
@@ -25,15 +25,35 @@ pub(crate) fn check_identity(db: &Connection) -> Result<()> {
 
 pub fn open(path: &Path) -> Result<Connection> {
     let db = Connection::open(path)?;
-    db.execute_batch("PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;")?;
-    if db.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))? == 0 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("schema.sql"))?;
-        tx.commit()?;
-    }
-    migrate(&db)?;
-    prepare(&db)?;
+    initialize(&db, Some(path))?;
     Ok(db)
+}
+
+/// Nur die laufende Sammlung braucht eine Sicherung. Bei der Wiederherstellung
+/// wird die ausgewählte Quelldatei nie geändert, nur eine Arbeitskopie.
+pub(crate) fn initialize(db: &Connection, live_path: Option<&Path>) -> Result<()> {
+    db.execute_batch("PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF;")?;
+    let version: i64 = db.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+    ensure!(
+        (0..=SCHEMA_VERSION).contains(&version),
+        "Unbekannte Datenbankversion {version}."
+    );
+    if version == SCHEMA_VERSION {
+        check_identity(db)?;
+    } else {
+        // DROP TABLE in Version 9 darf keine verknüpften Fotos, Etiketten oder
+        // Feldwerte löschen. SQLite akzeptiert den Schalter nur außerhalb der Transaktion.
+        if version < 9 {
+            db.execute_batch("PRAGMA foreign_keys=OFF")?;
+        }
+        let result = migrate(db, version, live_path);
+        if version < 9 {
+            db.execute_batch("PRAGMA foreign_keys=ON")?;
+        }
+        result?;
+    }
+    crate::trash::purge_expired(db)?;
+    prepare(db)
 }
 
 /// Für Abfragen neben der laufenden App. Legt keine Datenbank an, ändert kein Schema und leert
@@ -72,65 +92,87 @@ fn prepare(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Bestehende Sammlungen und wiederhergestellte Sicherungen durchlaufen dieselben Schritte.
-pub(crate) fn migrate(db: &Connection) -> Result<()> {
-    check_identity(db)?;
-    let version: i64 = db.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+/// Eine gemeinsame Reihenfolge für Upgrades und das exakte Vergleichsschema
+/// einer Sicherung. Version 1 und 2 unterscheiden sich nur im Inhalt des Suchindex.
+fn apply_schema(db: &Connection, from: i64, to: i64) -> Result<()> {
+    if from == 0 {
+        db.execute_batch(include_str!("schema.sql"))?;
+    }
+    for (version, sql) in [
+        (3, include_str!("trash.sql")),
+        (4, include_str!("photo_settings.sql")),
+        (5, include_str!("atlas.sql")),
+        (6, include_str!("locations.sql")),
+        (7, include_str!("label_data.sql")),
+        (8, include_str!("custom_fields.sql")),
+        (9, include_str!("specimen_ids.sql")),
+    ] {
+        if from < version && version <= to {
+            db.execute_batch(sql)?;
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn schema_matches(db: &Connection, version: i64) -> Result<bool> {
+    fn definitions(db: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
+        let mut stmt =
+            db.prepare("SELECT name,sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY name")?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        rows.collect()
+    }
+    let expected = Connection::open_in_memory()?;
+    apply_schema(&expected, 0, version)?;
+    Ok(definitions(db)? == definitions(&expected)?)
+}
+
+fn migrate(db: &Connection, version: i64, live_path: Option<&Path>) -> Result<()> {
+    let tx = db.unchecked_transaction()?;
+    // Ab der ersten Leseabfrage beziehen sich Sicherung und Migration auf denselben Stand.
     ensure!(
-        (1..=SCHEMA_VERSION).contains(&version),
-        "Unbekannte Datenbankversion {version}."
+        tx.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? == version,
+        "Die Sammlung konnte nicht aktualisiert werden."
     );
+    if version == 0 {
+        ensure!(
+            live_path.is_some()
+                && tx.query_row("PRAGMA application_id", [], |r| r.get::<_, i64>(0))? == 0
+                && !tx.prepare("SELECT 1 FROM sqlite_schema")?.exists([])?,
+            "Diese Sammlung gehört nicht zu Trilobitarium."
+        );
+    } else {
+        check_identity(&tx)?;
+        if let Some(path) = live_path {
+            // Version 9 kopiert alle Spalten nach Position. Eine abweichende
+            // Reihenfolge wäre nach dem Tabellenumbau nicht mehr erkennbar.
+            ensure!(
+                schema_matches(&tx, version)?,
+                "Die Sammlung konnte nicht aktualisiert werden."
+            );
+            let backup = path.with_file_name(format!(
+                "Vor-Migration-v{version}-{}.sqlite",
+                crate::files::stamp()
+            ));
+            crate::files::backup(&tx, &backup)
+                .context("Die Sammlung konnte vor der Aktualisierung nicht gesichert werden.")?;
+        }
+    }
     // Version 1 durchsuchte nur Nummer, Species und Fundort.
     if version == 1 {
-        reindex(db)?;
+        reindex_in(&tx)?;
     }
-    if version < 3 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("trash.sql"))?;
-        tx.commit()?;
-    }
-    if version < 4 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("photo_settings.sql"))?;
-        tx.commit()?;
-    }
-    if version < 5 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("atlas.sql"))?;
-        tx.commit()?;
-    }
-    if version < 6 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("locations.sql"))?;
-        tx.commit()?;
-    }
-    if version < 7 {
-        let tx = db.unchecked_transaction()?;
-        tx.execute_batch(include_str!("label_data.sql"))?;
-        tx.commit()?;
-    }
-    if version < 9 {
-        // DROP TABLE darf keine verknüpften Fotos, Etiketten oder Feldwerte löschen.
-        // SQLite akzeptiert den Schalter nur außerhalb einer Transaktion.
-        db.execute_batch("PRAGMA foreign_keys=OFF")?;
-        let migration = (|| -> Result<()> {
-            let tx = db.unchecked_transaction()?;
-            // Bei einem Abbruch muss 1.1.0 die Sammlung weiterhin als Version 7 öffnen können.
-            if version < 8 {
-                tx.execute_batch(include_str!("custom_fields.sql"))?;
-            }
-            tx.execute_batch(include_str!("specimen_ids.sql"))?;
-            ensure!(
-                !tx.prepare("PRAGMA foreign_key_check")?.exists([])?,
-                "Die Sammlung enthält ungültige Verweise."
-            );
-            tx.commit()?;
-            Ok(())
-        })();
-        db.execute_batch("PRAGMA foreign_keys=ON")?;
-        migration?;
-    }
-    crate::trash::purge_expired(db)?;
+    apply_schema(&tx, version, SCHEMA_VERSION)?;
+    ensure!(
+        tx.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? == SCHEMA_VERSION
+            && (version == 0 || schema_matches(&tx, SCHEMA_VERSION)?)
+            && tx.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? == "ok",
+        "Die Sammlung konnte nicht aktualisiert werden."
+    );
+    ensure!(
+        !tx.prepare("PRAGMA foreign_key_check")?.exists([])?,
+        "Die Sammlung enthält ungültige Verweise."
+    );
+    tx.commit()?;
     Ok(())
 }
 
@@ -174,6 +216,12 @@ fn terms(f: &Fields) -> String {
 
 pub fn reindex(db: &Connection) -> Result<()> {
     let tx = db.unchecked_transaction()?;
+    reindex_in(&tx)?;
+    tx.commit()?;
+    Ok(())
+}
+
+fn reindex_in(tx: &Transaction) -> Result<()> {
     tx.execute("DELETE FROM search", [])?;
     {
         let mut stmt = tx.prepare(
@@ -191,9 +239,8 @@ pub fn reindex(db: &Connection) -> Result<()> {
     if version == 1 {
         tx.execute_batch("PRAGMA user_version=2")?;
     } else if version >= 8 {
-        custom_search::rebuild_custom_index(&tx)?;
+        custom_search::rebuild_custom_index(tx)?;
     }
-    tx.commit()?;
     Ok(())
 }
 
@@ -1014,4 +1061,22 @@ pub fn meta(db: &Connection) -> Result<Value> {
     Ok(
         json!({"customFields":crate::custom_fields::fields(db)?, "showHidden":show_hidden,"trashed":trashed,"places":places,"undoLocations":undo_locations,"species":species,"count":count,"refs":refs,"photos":photos,"valueLimit":value_limit}),
     )
+}
+
+#[test]
+fn upgrade_requires_a_writable_backup_destination() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let db = Connection::open_in_memory()?;
+    apply_schema(&db, 0, 7)?;
+    let unavailable = dir.path().join("missing").join("Trilobitarium.sqlite");
+    assert!(initialize(&db, Some(&unavailable))
+        .unwrap_err()
+        .to_string()
+        .contains("gesichert"));
+    assert_eq!(
+        db.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))?,
+        7
+    );
+    assert!(!db.table_exists(None, "custom_field")?);
+    Ok(())
 }

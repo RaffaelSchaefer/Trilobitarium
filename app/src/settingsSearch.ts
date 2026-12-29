@@ -365,8 +365,8 @@ const groups: Section[] = [
         id: "restore",
         title: ["Sammlung wiederherstellen", "Restore collection"],
         hint: [
-          "Ersetzt die aktuelle Sammlung durch eine Sicherung. Vorher wird die bisherige Datenbank automatisch gesichert.",
-          "Replace your current collection with a backup. The app backs up your current database first.",
+          "Vor dem Ersetzen prüft die App eine Kopie der Sicherung und sichert deine aktuelle Sammlung.",
+          "The app checks a copy of the backup and saves your current collection before replacing it.",
         ],
         keywords: "Backup laden zurückspielen SQLite restore load backup",
       },

@@ -1,8 +1,10 @@
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { Button, Link } from "@fluentui/react-components";
 import {
+  ArrowUndo16Regular,
   ChevronDown16Regular,
   ChevronUp16Regular,
+  Eye16Regular,
   Open16Regular,
 } from "@fluentui/react-icons";
 import { type Fields, type Notice, number, request } from "../api";
@@ -12,6 +14,7 @@ import {
   createDirectory,
   type Directory,
   type Taxon,
+  type TaxonMatch,
   type Trait,
 } from "./taxonomy";
 import file from "./pbdb.json.gz?url";
@@ -45,11 +48,103 @@ function rankLabel(rank: string) {
   return t(ranks[rank] ?? rank, rank[0].toUpperCase() + rank.slice(1));
 }
 
-function ScientificName({ taxon }: { taxon: Taxon }) {
+function ScientificName({
+  taxon,
+  alternatives,
+}: {
+  taxon: Taxon;
+  alternatives?: TaxonMatch[];
+}) {
+  const name = alternatives
+    ? taxon.name.split(" ").map((word, i) => {
+        const shared = alternatives.some(
+          ({ match }) =>
+            match !== taxon && match.name.split(" ").includes(word),
+        );
+        return (
+          <span key={i}>
+            {i > 0 && " "}
+            {shared ? word : <strong>{word}</strong>}
+          </span>
+        );
+      })
+    : taxon.name;
   return ["species", "subspecies", "genus", "subgenus"].includes(taxon.rank) ? (
-    <i>{taxon.name}</i>
+    <i>{name}</i>
   ) : (
-    taxon.name
+    name
+  );
+}
+
+function PossibleMatches({
+  candidates,
+  preview,
+  select,
+}: {
+  candidates: TaxonMatch[];
+  preview?: TaxonMatch;
+  select: (id?: number) => void;
+}) {
+  const active = useRef<HTMLButtonElement>(null);
+  return (
+    <section className="possibleTaxa">
+      <div className="recordSectionHead">
+        <h2>{t("Mögliche Zuordnungen", "Possible matches")}</h2>
+        {preview && (
+          <Button
+            size="small"
+            appearance="subtle"
+            icon={<ArrowUndo16Regular />}
+            onClick={() => {
+              active.current?.focus();
+              select();
+            }}
+          >
+            {t("Vorschau schließen", "Close preview")}
+          </Button>
+        )}
+      </div>
+      <p>
+        {t(
+          "Wähle einen Eintrag zur Vorschau. Die Bestimmung in deiner Sammlung bleibt unverändert.",
+          "Select a record to preview it. The identification in your collection stays unchanged.",
+        )}
+      </p>
+      <ul>
+        {candidates.map(({ match, lineage }) => {
+          const parent =
+            lineage.find(
+              (taxon) => taxon !== match && taxon.rank === "family",
+            ) ?? lineage.at(-2);
+          return (
+            <li key={match.id}>
+              <button
+                type="button"
+                ref={preview?.match === match ? active : undefined}
+                aria-pressed={preview?.match === match}
+                onClick={() =>
+                  select(preview?.match === match ? undefined : match.id)
+                }
+              >
+                <span className="candidateName">
+                  <ScientificName taxon={match} alternatives={candidates} />
+                </span>
+                <span>{rankLabel(match.rank)}</span>
+                <span>
+                  {parent && (
+                    <>
+                      {rankLabel(parent.rank)} <ScientificName taxon={parent} />
+                    </>
+                  )}
+                </span>
+                <span className="candidateId">PBDB {match.id}</span>
+                <Eye16Regular aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -201,7 +296,7 @@ export default function Paleobiology({
 }) {
   const db = use(directory);
   const result = db?.lookup(fields);
-  const [choice, setChoice] = useState<Taxon>();
+  const [previewId, setPreviewId] = useState<number>();
   if (!db)
     return (
       <p role="alert">
@@ -211,40 +306,99 @@ export default function Paleobiology({
         )}
       </p>
     );
-  if (!result)
+  if (!result || result.kind === "uncertain")
     return (
       <section>
-        <h2>{t("Keine eindeutige Zuordnung", "No unique match")}</h2>
+        <h2>
+          {result
+            ? t("Unsichere Bestimmung", "Uncertain identification")
+            : t("Kein Treffer im Verzeichnis", "No match in the directory")}
+        </h2>
         <p className="recordHint">
-          {t(
-            "Prüfe unter „Bearbeiten“ die Art, Familie oder Ordnung. Das lokale Verzeichnis enthält Trilobita und Agnostida.",
-            "Check the species, family or order under Edit. The local directory covers Trilobita and Agnostida.",
-          )}
+          {result
+            ? t(
+                "Keine Gruppe eindeutig erkannt. Wenn du die Familie oder Ordnung kennst, ergänze sie unter „Bearbeiten“.",
+                "No group could be identified. If you know the family or order, add it under Edit.",
+              )
+            : t(
+                "Prüfe unter „Bearbeiten“ die Art, Familie oder Ordnung. Das lokale Verzeichnis enthält Trilobita und Agnostida.",
+                "Check the species, family or order under Edit. The local directory covers Trilobita and Agnostida.",
+              )}
         </p>
       </section>
     );
-  const { match, lineage, alias } = result;
-  const selected = choice && lineage.includes(choice) ? choice : match;
-  const group = !["species", "subspecies"].includes(selected.rank);
+  const ambiguous = result.kind === "ambiguous";
+  const preview = ambiguous
+    ? result.candidates.find(({ match }) => match.id === previewId)
+    : undefined;
+  const current = ambiguous ? (preview ?? result.fallback) : result;
   const date = new Date(db.date).toLocaleDateString(locale(), {
     timeZone: "UTC",
   });
   return (
     <div className="paleobiology">
+      {ambiguous && (
+        <PossibleMatches
+          candidates={result.candidates}
+          preview={preview}
+          select={setPreviewId}
+        />
+      )}
+      {current && (
+        <TaxonDetails
+          key={current.match.id}
+          current={current}
+          mode={preview ? "preview" : ambiguous ? "common" : "match"}
+          uncertain={result.uncertain}
+          date={date}
+          notify={notify}
+        />
+      )}
+    </div>
+  );
+}
+
+function TaxonDetails({
+  current: { match, lineage, alias },
+  mode,
+  uncertain,
+  date,
+  notify,
+}: {
+  current: TaxonMatch;
+  mode: "match" | "common" | "preview";
+  uncertain: boolean;
+  date: string;
+  notify: Notice;
+}) {
+  const [selected, setChoice] = useState(match);
+  const group = !["species", "subspecies"].includes(selected.rank);
+  let scope;
+  if (mode === "preview" && selected === match)
+    scope = t("Vorschau für", "Preview of");
+  else if (mode === "common" && selected === match)
+    scope = t("Gemeinsame Gruppe", "Shared group");
+  else if (group)
+    scope = t("Angaben für die gesamte Gruppe", "Data for the entire group");
+  else if (selected !== match) scope = rankLabel(selected.rank);
+  else if (alias)
+    scope = t("Akzeptierter Name laut PBDB", "Accepted name in PBDB");
+  return (
+    <>
       <div className="pbdbBody">
         <Taxonomy lineage={lineage} selected={selected} select={setChoice} />
         <div className="pbdbFacts">
           <div aria-live="polite">
-            {(group || alias || selected !== match) && (
+            {scope && (
               <div className="taxonScope">
-                {group
-                  ? t(
-                      "Angaben für die gesamte Gruppe",
-                      "Data for the entire group",
-                    )
-                  : selected === match
-                    ? t("Akzeptierter Name laut PBDB", "Accepted name in PBDB")
-                    : rankLabel(selected.rank)}{" "}
+                {uncertain && (
+                  <>
+                    <strong>
+                      {t("Unsichere Bestimmung.", "Uncertain identification.")}
+                    </strong>{" "}
+                  </>
+                )}
+                {scope}{" "}
                 <strong>
                   <ScientificName taxon={selected} />
                 </strong>
@@ -276,6 +430,6 @@ export default function Paleobiology({
           {t("Stand", "Updated")} {date}
         </span>
       </div>
-    </div>
+    </>
   );
 }

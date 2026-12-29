@@ -1,6 +1,93 @@
 .paleobiology {
   container-type: inline-size;
 }
+.possibleTaxa {
+  margin-bottom: 1.5em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--line);
+}
+.possibleTaxa p {
+  margin-top: 0.35em;
+  color: var(--muted);
+}
+.possibleTaxa ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.75em 0 0;
+}
+.possibleTaxa li + li {
+  margin-top: 2px;
+}
+.possibleTaxa li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.55fr) minmax(
+      0,
+      1fr
+    ) 7.5em 1em;
+  gap: 0.1em 1em;
+  align-items: center;
+  width: 100%;
+  padding: 0.58em 0.75em;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.93em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.candidateName {
+  color: var(--colorNeutralForeground1);
+  font-size: 1.08em;
+}
+.candidateId {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.possibleTaxa li button:hover {
+  background: var(--colorSubtleBackgroundHover);
+}
+.possibleTaxa li button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.possibleTaxa li button[aria-pressed="true"] {
+  background: var(--chosen);
+}
+.possibleTaxa
+  button:is(:hover, [aria-pressed="true"])
+  :is(.candidateName, svg) {
+  color: var(--colorBrandForeground2);
+}
+@container (width < 50em) {
+  .possibleTaxa li button {
+    grid-template-columns: auto 1fr auto;
+  }
+  .candidateName {
+    grid-column: 1 / 3;
+  }
+  .possibleTaxa li svg {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+@container (width < 32em) {
+  .possibleTaxa li button {
+    grid-template-columns: 1fr auto;
+  }
+  .candidateName {
+    grid-column: 1;
+  }
+  .possibleTaxa li svg {
+    grid-column: 2;
+  }
+  .possibleTaxa button > span:not(.candidateName) {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
 .pbdbBody {
   display: grid;
   grid-template-columns: minmax(0, 0.67fr) minmax(0, 1fr);

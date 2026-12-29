@@ -16,6 +16,7 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarActions,
+  MessageBarTitle,
   CounterBadge,
 } from "@fluentui/react-components";
 import {
@@ -37,6 +38,7 @@ import {
   Open16Regular,
   Settings20Regular,
   Settings20Filled,
+  ArrowCircleDown20Regular,
   Dismiss16Regular,
   type FluentIcon,
 } from "@fluentui/react-icons";
@@ -85,6 +87,7 @@ import type { Order } from "./labels/order";
 import { migrateDesigns } from "./labels/migrate";
 import { TitleBar } from "./TitleBar";
 import { lightTheme, darkTheme } from "./theme";
+import { UpdateButton, type AvailableUpdate } from "./UpdateButton";
 import "./style.css";
 
 const LabelStudio = lazy(() => import("./labels/LabelStudio"));
@@ -147,7 +150,10 @@ function App() {
   }>();
   const notify = (text: string, error = false) =>
     message({ text, intent: error ? "error" : "success" });
-  const [update, offer] = useState<string | null>(null);
+  const [update, offer] = useState<AvailableUpdate | null>(null);
+  const [showUpdate, setShowUpdate] = useState(true);
+  const updateBanner = useRef<HTMLDivElement>(null);
+  const updateLink = useRef<HTMLButtonElement>(null);
   const [updating, setUpdating] = useState(false);
   const meta = useQuery<Meta>("meta", {}, version, 0, revision);
   const m = meta.data;
@@ -235,7 +241,10 @@ function App() {
     );
     // ponytail: nur beim Start nachsehen. Ohne Netz bleibt es still.
     if (isTauri())
-      void invoke<string | null>("check_update").then(offer, () => null);
+      void invoke<AvailableUpdate | null>("check_update").then(
+        offer,
+        () => null,
+      );
   }, []);
   useEffect(() => {
     if (!dirty || !isTauri()) return;
@@ -926,30 +935,62 @@ function App() {
               Lightbulb20Regular,
             )}
           </div>
+          {update && (
+            <UpdateButton
+              ref={updateLink}
+              update={update}
+              showBanner={() => {
+                setShowUpdate(true);
+                requestAnimationFrame(() => updateBanner.current?.focus());
+              }}
+            />
+          )}
           {pageButton("Einstellungen", Settings20Regular, Settings20Filled)}
         </nav>
       )}
       <main className={standalone ? "standalone" : undefined}>
-        {!standalone && update && (
-          <MessageBar intent="info">
+        {!standalone && update && showUpdate && (
+          <MessageBar
+            ref={updateBanner}
+            tabIndex={-1}
+            className="updateBanner"
+            intent="info"
+            layout="singleline"
+            icon={<ArrowCircleDown20Regular />}
+          >
             <MessageBarBody>
+              <MessageBarTitle>
+                {t(
+                  `Version ${update.version} ist verfügbar.`,
+                  `Version ${update.version} is available.`,
+                )}
+              </MessageBarTitle>{" "}
               {t(
-                `Version ${update} ist verfügbar. Beim Aktualisieren startet die App neu.`,
-                `Version ${update} is available. The app will restart to install it.`,
+                "Beim Aktualisieren startet die App neu.",
+                "The app will restart to install it.",
               )}
             </MessageBarBody>
             <MessageBarActions
               containerAction={
                 <Button
                   appearance="transparent"
+                  size="medium"
                   icon={<Dismiss16Regular />}
                   aria-label={t("Später aktualisieren", "Update later")}
                   disabled={updating}
-                  onClick={() => offer(null)}
+                  onClick={(event) => {
+                    setShowUpdate(false);
+                    if (event.detail === 0) updateLink.current?.focus();
+                  }}
                 />
               }
             >
-              <Button disabled={updating} onClick={installUpdate}>
+              <Button
+                appearance="primary"
+                size="medium"
+                disabled={updating}
+                onClick={installUpdate}
+              >
                 {updating
                   ? t("Lädt …", "Downloading…")
                   : t("Jetzt aktualisieren", "Update now")}

@@ -44,6 +44,22 @@ export function localizeError(message: string) {
 }
 
 const nativeErrors = new Map([
+  [
+    "Die Sammlung konnte vor der Aktualisierung nicht gesichert werden.",
+    "Could not back up the collection before updating.",
+  ],
+  [
+    "Die Sammlung konnte nicht aktualisiert werden.",
+    "Could not update the collection.",
+  ],
+  [
+    "Die Sammlung enthält ungültige Verweise.",
+    "The collection contains invalid references.",
+  ],
+  [
+    "Wiederherstellung fehlgeschlagen. KI-Freigaben sind deaktiviert und vorhandene Vorschläge archiviert. Sicherheitskopie",
+    "Restore failed. AI permissions are off and any pending suggestions have been archived. Safety backup",
+  ],
   ["Ungültige Etikettengröße.", "Invalid label dimensions."],
   [
     "Diese Sammlung gehört nicht zu Trilobitarium.",

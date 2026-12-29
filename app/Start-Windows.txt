@@ -1,9 +1,10 @@
 Trilobitarium für Windows (x64)
 
-Bei einem Update von Version 1.1.0 oder älter vor der Installation in
-der bisherigen Version „Einstellungen → Daten & Sicherung → Jetzt sichern“
-wählen. Version 1.2.0 aktualisiert die Sammlung beim ersten Öffnen.
-Ältere Versionen können die aktualisierte Sammlung nicht mehr öffnen.
+Beim Wechsel von 1.2.0 bleibt das Datenbankformat gleich. Bei älteren
+Sammlungen legt Version 1.3.0 vor der Umstellung automatisch eine Kopie
+im bisherigen Format an. Du findest sie unter
+%LOCALAPPDATA%\de.trilobitarium.sammlung\Vor-Migration-v….sqlite.
+Version 1.1.0 kann die aktualisierte Sammlung nicht mehr öffnen.
 
 1. Wenn du das Windows-Komplettpaket (ZIP) verwendest, entpacke es
    zuerst vollständig. Öffne dann die Datei Trilobitarium_…_x64-setup.exe.
