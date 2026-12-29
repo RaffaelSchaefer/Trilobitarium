@@ -20,8 +20,8 @@
   <meta property="og:image:alt" content="Trilobitarium mit einem Foto von Eldredgeops rana von Klaus Schäfer">
   <link rel="icon" href="assets/trilobitarium.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/manrope.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=3">
-  <script defer src="site.js?v=2"></script>
+  <link rel="stylesheet" href="site.css?v=4">
+  <script defer src="site.js?v=3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -196,7 +196,7 @@
             <div class="window">
               <a class="screen" href="screenshots/de/labels.webp?v=1.2.0" aria-label="Etiketten gestalten – Ansicht vergrößern">
                 <img src="screenshots/de/labels.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Etikett für Phacops rana mit Gewicht und Erwerbsdatum. Der Editor kombiniert Länge, Breite und Höhe zu 18 × 14 × 10 mm.">
-                <span class="tour-copy" id="labels-text" hidden>Ab Version 1.2.0 kannst du eigene Felder wie Gewicht und Erwerbsdatum auf das Etikett setzen. Länge, Breite und Höhe von TR-0042 stehen zusammen in einer Zeile als 18 × 14 × 10 mm.</span>
+                <span class="tour-copy" id="labels-text" hidden>Du kannst eigene Felder wie Gewicht und Erwerbsdatum auf das Etikett setzen. Länge, Breite und Höhe von TR-0042 stehen zusammen in einer Zeile als 18 × 14 × 10 mm.</span>
                 <svg aria-hidden="true"><use href="#expand"/></svg>
               </a>
               <label class="hotspot" for="print" aria-hidden="true" title="Druck"></label>
@@ -228,7 +228,7 @@
       <div class="catalogue">
         <div class="feature-copy">
           <h2 id="catalogue-title">Wann lebte dieser Trilobit?</h2>
-          <p>Auf einem alten Etikett steht <i>Phacops rana</i>. Die Paleobiology Database führt die Art heute als <i>Eldredgeops rana</i>. Trilobitarium erkennt beide Namen und zeigt dir den Stammbaum und den Zeitraum der bekannten Funde. Dein Etikett bleibt, wie es ist.</p>
+          <p>Auf einem alten Etikett steht <i>Phacops rana</i>. Die Paleobiology Database führt die Art heute als <i>Eldredgeops rana</i>. Trilobitarium erkennt beide Namen. Bei <a href="#zuordnung">mehrdeutigen Namen</a> kannst du die Fundzeiträume vergleichen. Deine Bestimmung bleibt erhalten.</p>
           <a class="excerpt link" data-screen="biology" href="screenshots/de/biology.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Paläobiologie ansehen</a>
         </div>
         <div class="lookup" data-catalogue="assets/taxa.json">
@@ -238,9 +238,13 @@
           </div>
           <div class="examples" hidden>
             <button type="button">Phacops rana</button>
-            <button type="button">Asaphus</button>
-            <button type="button">Sao</button>
+            <button type="button">Ptychagnostus acidusus</button>
+            <button type="button">Phacops rana?</button>
             <button type="button">Trilobita</button>
+          </div>
+          <div class="alternatives" hidden>
+            <p role="status">Wähle einen Treffer, um den Fundzeitraum zu sehen.</p>
+            <div role="group" aria-label="Mögliche Zuordnungen"></div>
           </div>
           <div class="facts" aria-live="polite" aria-atomic="true">
             <div class="identity">
@@ -351,7 +355,7 @@
           <svg aria-hidden="true"><use href="#backup"/></svg>
           <div>
             <h3>Lokal arbeiten und sichern</h3>
-            <p>Du brauchst kein Konto. Die SQLite-Sicherung enthält deine Einträge, Fundorte und Etikettenvorlagen. Sichere die Fotos separat, sie bleiben in ihren Ordnern.</p>
+            <p>Du brauchst kein Konto. Vor einem Wechsel des Datenbankformats erstellt Trilobitarium automatisch eine <a href="#backup-info">Sicherung</a>. Deine Fotos sicherst du separat.</p>
           </div>
         </div>
         <div class="benefit">
@@ -377,30 +381,30 @@
         <h2 id="download-title">Trilobitarium herunterladen</h2>
         <p>Kostenlos für Windows, macOS und Linux. Die App und der geführte Rundgang sind auf Deutsch und Englisch verfügbar.</p>
         <a class="link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">
-          <span id="release" class="version">Version 1.2.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
+          <span id="release" class="version">Version 1.3.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
         </a>
       </div>
       <div class="wrap installers">
         <div class="installer">
           <svg aria-hidden="true"><use href="#windows"/></svg>
           <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">21,7 MB</span></p></div>
-          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_x64-setup.exe">
+          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_x64-setup.exe">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
-          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium-1.2.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
+          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium-1.3.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#apple"/></svg>
           <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">25,6 MB</span></p></div>
-          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_aarch64.dmg">
+          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_aarch64.dmg">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Öffne die DMG-Datei und ziehe die App in „Programme“. Die App ist nicht von Apple notarisiert. macOS kann den ersten Start blockieren.</p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#linux"/></svg>
-          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,5 MB</span></p></div>
-          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.2.0/Trilobitarium_1.2.0_amd64.AppImage">
+          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,6 MB</span></p></div>
+          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_amd64.AppImage">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Markiere das AppImage in den Dateieigenschaften als ausführbar. Starte es per Doppelklick oder <a href="#linux-start">im Terminal</a>.</p>
@@ -423,6 +427,14 @@
         <details>
           <summary>Woher stammen die Altersangaben?</summary>
           <p>Die Zeitskala zeigt die äußeren Altersgrenzen der dokumentierten Funde einer Art oder Gruppe. Dein einzelnes Exemplar kann aus einem viel engeren Zeitraum stammen. Seine Altersangabe trägst du selbst ein. Die App ändert weder deine Bestimmung noch den Namen auf dem Etikett.</p>
+        </details>
+        <details id="zuordnung">
+          <summary>Was passiert bei mehreren Treffern oder einer unsicheren Bestimmung?</summary>
+          <p>Für <i>Ptychagnostus acidusus</i> gibt es drei mögliche Zuordnungen. Unter „Paläobiologie“ siehst du zuerst die gemeinsame Familie Ptychagnostidae. Wähle einen Treffer aus, um seinen Stammbaum und seinen Fundzeitraum anzusehen. Die Vorschau ändert deinen Eintrag nicht.</p>
+          <p>Steht auf dem Etikett <i>Phacops rana?</i> oder <i>Phacops cf. rana</i>, zeigt die App nur Daten zur Gattung <i>Phacops</i>. Ist auch die Gattung unsicher, kann sie auf eine eingetragene Familie oder Ordnung zurückgreifen.</p>
+          <a class="field-preview" href="screenshots/de/ambiguity.webp" aria-label="Die drei möglichen Zuordnungen vergrößern">
+            <img src="screenshots/de/ambiguity.webp" width="2560" height="1600" loading="lazy" alt="Paläobiologie mit drei Treffern für Ptychagnostus acidusus und der gemeinsamen Familie Ptychagnostidae">
+          </a>
         </details>
         <details>
           <summary>Wie übernehme ich eine bestehende Tabelle?</summary>
@@ -460,20 +472,25 @@
           <summary>Kann ich Crystal Journey parallel verwenden?</summary>
           <p>Ja. <a href="https://raffaelschaefer.github.io/mineralDB/">Crystal Journey</a> für Mineralien und Trilobitarium für Fossilien verwenden jeweils eigene Datenbanken, Einstellungen und Updates.</p>
         </details>
-        <details id="update-120">
-          <summary>Wie sichere ich meine Sammlung vor dem Update auf 1.2.0?</summary>
-          <p>Öffne in der bisherigen Version „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Bewahre die Sicherung auf und kopiere deine Fotos separat. Die Sicherung enthält nur die Pfade zu den Bildern.</p>
-          <p>Beim ersten Öffnen aktualisiert 1.2.0 die Sammlung automatisch. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen. Nach einer Wiederherstellung sind die KI-Freigaben ausgeschaltet.</p>
+        <details id="backup-info">
+          <summary id="update-120">Wie sichere ich meine Sammlung und stelle sie wieder her?</summary>
+          <p>Wähle „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Bewahre die SQLite-Datei separat auf. Sie enthält deine Einträge, Fundorte, Etikettenvorlagen und die Pfade zu den Fotos. Sichere die Bilddateien zusätzlich.</p>
+          <p>Ab Version 1.3.0 legt die App vor einem Wechsel des Datenbankformats im Datenordner eine Kopie im bisherigen Format an. Beim Wechsel von 1.2.0 auf 1.3.0 bleibt das Format gleich, daher entsteht keine zusätzliche Kopie.</p>
+          <p>Beim Wiederherstellen prüft die App zuerst eine Kopie der Sicherung und passt sie bei Bedarf an. Erst dann sichert und ersetzt sie die aktuelle Sammlung. Alle KI-Freigaben sind anschließend ausgeschaltet.</p>
         </details>
-        <details>
+        <details id="updates">
           <summary>Wie bekomme ich Updates?</summary>
-          <p>Trilobitarium sucht beim Start nach einer neuen Version. Du entscheidest, wann du sie installierst. Im <a href="https://github.com/RaffaelSchaefer/Trilobitarium/blob/main/CHANGELOG.md">Änderungsprotokoll</a> siehst du, was neu ist.</p>
+          <p>Trilobitarium sucht beim Start nach einer neuen Version. Ab 1.3.0 erscheint dafür ein orangefarbener Hinweis. Du entscheidest, wann du das Update installierst.</p>
+          <p>Bewege die Maus auf „Update“ über den Einstellungen oder gehe mit der Tabulatortaste dorthin. Wenn Versionshinweise vorliegen, siehst du die wichtigsten Neuerungen und die Zahl der Fehlerbehebungen. Ein Klick öffnet den Hinweis erneut. Alle Änderungen stehen im <a href="https://github.com/RaffaelSchaefer/Trilobitarium/blob/main/CHANGELOG.md">Änderungsprotokoll</a>.</p>
+          <a class="field-preview" href="screenshots/de/update.webp" aria-label="Beispiel für die Update-Vorschau vergrößern">
+            <img src="screenshots/de/update.webp" width="2560" height="1600" loading="lazy" alt="Beispiel mit orangefarbenem Update-Hinweis und Vorschau auf drei Neuerungen und eine Fehlerbehebung">
+          </a>
         </details>
         <details>
           <summary>Wie starte ich das AppImage im Linux-Terminal?</summary>
           <p id="linux-start">Öffne ein Terminal im Ordner mit dem heruntergeladenen AppImage. Führe diese beiden Befehle nacheinander aus.</p>
-          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.2.0_amd64.AppImage</code>
-<code>./Trilobitarium_1.2.0_amd64.AppImage</code></pre>
+          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.3.0_amd64.AppImage</code>
+<code>./Trilobitarium_1.3.0_amd64.AppImage</code></pre>
           <p>Bei einer FUSE-Fehlermeldung hilft die <a href="https://docs.appimage.org/user-guide/troubleshooting/fuse.html">AppImage-Anleitung für deine Distribution</a> (Englisch).</p>
         </details>
         <details>

@@ -234,6 +234,8 @@ const lookup = document.querySelector(".lookup");
 const query = document.getElementById("query");
 const facts = lookup.querySelector(".facts");
 const missing = lookup.querySelector(".missing");
+const alternatives = lookup.querySelector(".alternatives");
+const choices = alternatives.querySelector("[role=group]");
 const noMatch = missing.textContent;
 // Die Breiten und Namen folgen der Zeitskala der App (Paläozoikum, Ma).
 const ages = document.querySelector(".ages");
@@ -262,6 +264,26 @@ function displayTaxon(entry, message = noMatch) {
   ages.style.setProperty("--end", (younger - youngest) / span * 100 + "%");
 }
 
+function compareTaxa(entries) {
+  facts.hidden = missing.hidden = true;
+  for (const entry of entries) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    const number = document.createElement("span");
+    number.textContent = "PBDB " + entry.id;
+    button.append(entry.name, number);
+    button.addEventListener("click", () => {
+      for (const option of choices.children) {
+        option.setAttribute("aria-pressed", String(option === button));
+      }
+      displayTaxon(entry);
+    });
+    choices.append(button);
+  }
+  alternatives.hidden = false;
+}
+
 async function loadCatalogue() {
   const response = await fetch(lookup.dataset.catalogue);
   if (!response.ok) return;
@@ -270,6 +292,18 @@ async function loadCatalogue() {
   const directory = rows.map(([id, name, older, younger, count, ...aliases]) => ({
     id, name, older, younger, count, labels: [name, ...aliases], terms: [name, ...aliases].map(normalise),
   }));
+  // Auch ohne Untergattung kann derselbe Name zu mehreren PBDB-Einträgen führen.
+  const byName = new Map();
+  for (const entry of directory) {
+    for (const term of entry.terms) {
+      for (const key of [term, term.replace(/ \([a-z-]+\) /, " ")]) {
+        if (!byName.has(key)) byName.set(key, []);
+        const entries = byName.get(key);
+        if (!entries.includes(entry)) entries.push(entry);
+      }
+    }
+  }
+  const qualifier = /[?？/]|\b(?:cf|aff|sp|spp|indet|nr)\b/;
   const examples = lookup.querySelector(".examples");
   const suggestions = document.createElement("datalist");
   suggestions.id = "matches";
@@ -279,29 +313,33 @@ async function loadCatalogue() {
   function search() {
     const value = normalise(query.value) || "phacops rana";
     suggestions.replaceChildren();
-    // Bei mehreren gleichlautenden Namen keine eindeutige Bestimmung vortäuschen.
-    const exact = directory.filter(entry => entry.terms.includes(value));
+    alternatives.hidden = true;
+    choices.replaceChildren();
+    const firstWord = value.split(" ")[0];
+    const uncertain = qualifier.test(value);
+    if (uncertain && (qualifier.test(firstWord) || /^[a-z-]+ \(?[?？]+\)?$/.test(value))) {
+      return displayTaxon(null, t(
+        "Die Gattung ist unsicher. Suche nach einer bekannten Familie oder Ordnung.",
+        "The genus is uncertain. Try a known family or order."
+      ));
+    }
+    const exact = byName.get(uncertain ? firstWord : value) ?? [];
+    if (exact.length > 1) return compareTaxa(exact);
     if (exact.length === 1) return displayTaxon(exact[0]);
-    if (exact.length > 1) return displayTaxon(null, t(
-      "Dieser Name ist mehrdeutig. Bitte gib einen genaueren Namen ein.",
-      "This name is ambiguous. Please enter a more specific name."
-    ));
+    if (uncertain) return displayTaxon(null);
     const matches = directory.filter(entry => entry.terms.some(term => term.startsWith(value))).slice(0, 8);
-    if (!matches.length && value.includes(" ")) {
-      const firstWord = value.split(" ")[0];
-      const genus = directory.find(entry => entry.terms[0] === firstWord);
-      if (genus) {
-        displayTaxon(null, t("Kein Eintrag für diese Art. ", "No record for this species. "));
-        const button = document.createElement("button");
-        button.textContent = t("Gattung anzeigen", "Show genus") + " (" + genus.name + ")";
-        button.addEventListener("click", () => {
-          query.value = genus.name;
-          query.focus();
-          search();
-        });
-        missing.append(button);
-        return;
-      }
+    if (!matches.length && value.includes(" ") && byName.has(firstWord)) {
+      displayTaxon(null, t("Kein Eintrag für diese Art. ", "No record for this species. "));
+      const button = document.createElement("button");
+      const genus = firstWord[0].toUpperCase() + firstWord.slice(1);
+      button.textContent = t("Gattung anzeigen", "Show genus") + " (" + genus + ")";
+      button.addEventListener("click", () => {
+        query.value = genus;
+        query.focus();
+        search();
+      });
+      missing.append(button);
+      return;
     }
     suggestions.replaceChildren(...matches.map(entry => {
       const index = entry.terms.findIndex(term => term.startsWith(value));

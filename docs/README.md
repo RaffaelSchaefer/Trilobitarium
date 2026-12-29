@@ -17,7 +17,9 @@ All six trilobite photographs are © Klaus Schäfer, collection of Klaus Schäfe
 | [*Geesops schlotheimi*](assets/fossils/1586362864.webp) | Gees bei Gerolstein, Deutschland | Detail des Auges, Bildhöhe ca. 8 mm | [1586362864](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586362864) |
 | [*Morocops torkozensis*](assets/fossils/1586443382.webp) | Tadachat bei Assa, Marokko | Durchmesser ca. 31 mm | [1586443382](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586443382) |
 
-Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Sammlung, Fossilansicht, eigene Felder und Etiketteneditor stammen aus 1.2.0, die übrigen Ansichten aus 1.1.0. Nummern, eigene Angaben, Provenienz und Etiketten dienen der Demonstration. TR-0042 zeigt, wie die App den früheren Namen *Phacops rana* dem heutigen Eintrag *Eldredgeops rana* zuordnet. Die Installationspakete enthalten weder diese Demonstrationssammlung noch die Fotos.
+Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Die Ansichten für mehrdeutige Namen und Updates stammen aus 1.3.0. Das Update-Angebot ist mit den Versionshinweisen zu 1.3.0 simuliert. Sammlung, Fossilansicht, eigene Felder und Etiketteneditor stammen aus 1.2.0, die übrigen Ansichten aus 1.1.0. Die Installationspakete enthalten weder die Beispielsammlung noch die Fotos.
+
+TR-0042 zeigt, wie die App den früheren Namen *Phacops rana* dem heutigen Eintrag *Eldredgeops rana* zuordnet. Bei TR-0053 (*Ptychagnostus acidusus*) zeigt die App drei mögliche Zuordnungen und ihre gemeinsame Familie. In der Namenssuche auf der Webseite lassen sich die Fundzeiträume der drei Treffer einzeln aufrufen. Bei *Phacops rana?* zeigt die Suche die Gattung *Phacops*.
 
 ## Datenquellen
 
