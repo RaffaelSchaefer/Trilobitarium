@@ -8,6 +8,7 @@ export const defaultPrefs: Prefs = {
   mapEnabled: true,
   labelsEnabled: true,
   excelEnabled: true,
+  htmlEnabled: true,
   language: "de",
   theme: "light",
   size: 1,
@@ -26,6 +27,7 @@ export function getPrefs(): Prefs {
       ...defaultPrefs,
       ...stored,
       language: readLanguage(stored?.language),
+      size: [0, 1, 2].includes(stored?.size) ? stored.size : defaultPrefs.size,
       factFields: readFields(stored?.factFields),
       columns: readColumns(stored?.columns),
     };

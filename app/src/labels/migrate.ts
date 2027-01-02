@@ -16,11 +16,11 @@ export function migrateDesigns() {
 async function migrate() {
   const entries = legacyKeys.map((key) => localStorage.getItem(key));
   if (!entries.some(Boolean)) return;
-  const { legacyLibrary } = await import("./templates");
+  const { legacyLibrary, storedDraft } = await import("./templates");
   const document = legacyLibrary(entries);
   if (!document) return;
   const saved = await request<boolean>("storeLabelLibrary", {
-    document,
+    document: { ...document, templates: document.templates.map(storedDraft) },
     migrate: true,
   });
   if (saved) {

@@ -9,7 +9,7 @@ use std::io::{Cursor, Write};
 use std::path::{Path, PathBuf};
 use tempfile::NamedTempFile;
 
-fn new_file(path: &Path) -> Result<NamedTempFile> {
+pub(crate) fn new_file(path: &Path) -> Result<NamedTempFile> {
     ensure!(
         !path.exists(),
         "Der Dateiname ist schon vergeben. Bitte einen neuen Namen wählen."
@@ -90,6 +90,7 @@ pub fn restore(db: &mut Connection, path: &Path, folder: &Path) -> Result<PathBu
         mcp::SUGGEST,
         mcp::ACQUISITION,
         mcp::CUSTOM_FIELDS,
+        mcp::HTML_FOLDER,
     ] {
         crate::mark(&folder.join(flag), false)?;
     }
@@ -205,8 +206,8 @@ pub fn export(db: &Connection, path: &Path, ids: &[i64]) -> Result<()> {
     export_in(db, path, ids, Language::default())
 }
 
-pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> Result<()> {
-    let mut columns = vec![
+pub(crate) fn export_columns(lang: Language) -> Vec<(&'static str, u16)> {
+    vec![
         (lang.t("Nummer", "Number"), 28),
         (lang.t("Fotolink", "Photo link"), 45),
         (lang.t("Ordnung", "Order"), 20),
@@ -234,7 +235,11 @@ pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> R
         (lang.t("Wert", "Value"), 21),
         (lang.t("Währung", "Currency"), 13),
         (lang.t("Fotopfade", "Photo paths"), 65),
-    ];
+    ]
+}
+
+pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> Result<()> {
+    let mut columns = export_columns(lang);
     let standard = columns.len();
     let fields = custom_fields::fields(db)?;
     ensure!(
@@ -368,9 +373,9 @@ pub fn export_in(db: &Connection, path: &Path, ids: &[i64], lang: Language) -> R
     })
 }
 
-pub fn image(path: &Path, thumb: bool) -> Result<Vec<u8>> {
+fn decode_photo(path: &Path, for_export: bool) -> Result<image::DynamicImage> {
     use image::{ImageDecoder, ImageFormat, ImageReader};
-    let reader = ImageReader::open(path)
+    let mut reader = ImageReader::open(path)
         .context("Fotodatei nicht gefunden oder nicht lesbar")?
         .with_guessed_format()?;
     if !matches!(
@@ -379,14 +384,60 @@ pub fn image(path: &Path, thumb: bool) -> Result<Vec<u8>> {
     ) {
         bail!("Dieses Fotoformat wird nicht unterstützt.")
     }
+    let mut limits = image::Limits::default();
+    if for_export {
+        let metadata = path.metadata()?;
+        ensure!(metadata.is_file() && metadata.len() <= 128 * 1024 * 1024);
+        limits.max_image_width = Some(16384);
+        limits.max_image_height = Some(16384);
+        limits.max_alloc = Some(256 * 1024 * 1024);
+        reader.limits(limits.clone());
+    }
     let mut decoder = reader.into_decoder()?;
+    if for_export {
+        limits.reserve(decoder.total_bytes())?;
+    }
     let orientation = decoder.orientation()?;
     let mut img = image::DynamicImage::from_decoder(decoder)?;
     img.apply_orientation(orientation);
+    Ok(img)
+}
+
+pub fn image(path: &Path, thumb: bool) -> Result<Vec<u8>> {
+    let img = decode_photo(path, false)?;
     let max = if thumb { 480 } else { 2200 };
     let mut out = Cursor::new(Vec::new());
     img.thumbnail(max, max)
         .to_rgb8()
-        .write_to(&mut out, ImageFormat::Jpeg)?;
+        .write_to(&mut out, image::ImageFormat::Jpeg)?;
     Ok(out.into_inner())
+}
+
+/// Dieselbe JPEG-Kopie für Vorschau und Druck, ohne Metadaten des Originals.
+pub fn label_image(path: &Path) -> Result<Vec<u8>> {
+    export_image(path, 1200, 90)
+}
+
+/// Für Etiketten und HTML immer neu kodieren. Keine Vorschauen, EXIF- oder GPS-Daten übernehmen.
+pub(crate) fn export_image(path: &Path, resolution: u32, quality: u8) -> Result<Vec<u8>> {
+    ensure!((320..=3840).contains(&resolution) && (40..=100).contains(&quality));
+    use image::{codecs::jpeg::JpegEncoder, Pixel, Rgba};
+    let mut img = decode_photo(path, true)?;
+    if img.color().has_alpha() {
+        // Vor dem Verkleinern auf Weiß setzen, damit unsichtbare Farbwerte
+        // transparenter Pixel nicht in die sichtbaren Ränder einfließen.
+        let mut pixels = img.into_rgba8();
+        for pixel in pixels.pixels_mut() {
+            let mut white = Rgba([255; 4]);
+            white.blend(pixel);
+            *pixel = white;
+        }
+        img = pixels.into();
+    }
+    if img.width().max(img.height()) > resolution {
+        img = img.thumbnail(resolution, resolution);
+    }
+    let mut jpeg = Vec::new();
+    JpegEncoder::new_with_quality(&mut jpeg, quality).encode_image(&img.into_rgb8())?;
+    Ok(jpeg)
 }

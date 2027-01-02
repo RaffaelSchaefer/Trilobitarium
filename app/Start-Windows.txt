@@ -1,7 +1,7 @@
 Trilobitarium für Windows (x64)
 
-Beim Wechsel von 1.2.0 bleibt das Datenbankformat gleich. Bei älteren
-Sammlungen legt Version 1.3.0 vor der Umstellung automatisch eine Kopie
+Beim Wechsel von 1.2.0 oder 1.3.0 bleibt das Datenbankformat gleich.
+Bei älteren Sammlungen legt die App vor der Umstellung eine Kopie
 im bisherigen Format an. Du findest sie unter
 %LOCALAPPDATA%\de.trilobitarium.sammlung\Vor-Migration-v….sqlite.
 Version 1.1.0 kann die aktualisierte Sammlung nicht mehr öffnen.
@@ -13,25 +13,26 @@ Version 1.1.0 kann die aktualisierte Sammlung nicht mehr öffnen.
    Windows kann einen unbekannten Herausgeber melden. Der Installer
    ist nicht zertifiziert.
 2. Trilobitarium über das Startmenü öffnen.
-3. „ODS-Tabelle importieren“ wählen und die ODS-Datei öffnen. Die Vorschau
-   zeigt, wie viele Fossilien und Fotos gefunden wurden.
-4. Bei Bedarf „Verschobenen Fotoordner verwenden“ wählen und den neuen
-   Ordner „Fotodatenbank“ oder den gleichnamigen Sammlungsunterordner
-   angeben. Alternativ die Fotoverweise überspringen und später unter
-   „Einstellungen → Fotos“ den Fotoordner auswählen und zuordnen.
-5. „Sammlung importieren“ wählen. Die ODS-Datei bleibt erhalten.
+3. „Tabelle importieren“ wählen und Excel (.xlsx), ODS oder CSV öffnen.
+   Tabellenblatt, Überschriften und Zuordnung der Spalten prüfen.
+   Bei neuen Tabellen genügt eine Nummer oder Art je Fossil.
+4. Hinweise zu den Zeilen prüfen. Bei Fotoverweisen die Pfade der
+   Tabelle verwenden, einen verschobenen Fotoordner auswählen oder
+   die Verweise überspringen. Bei Bedarf die Suche über Dateinamen
+   einschalten. Das geht auch später unter „Einstellungen → Fotos“.
+5. Import bestätigen. Die Originaldatei bleibt unverändert.
 6. Unter „Einstellungen → Daten & Sicherung“ mit „Jetzt sichern“ eine
    Datenbanksicherung erstellen. Fotos bitte separat sichern, die
    Datenbank enthält nur die Pfade zu den Bildern.
 
-Aufbau der ODS-Tabelle
+Aufbau der bisherigen ODS-Tabelle
 
 A–D   Nummer, Fotolink, Ordnung, Unterordnung/Superfamilie
 E–H   Familie, Art, Epoche, Alter
 I–L   Gruppe, Formation, Schicht, Fundort
 M–P   Größe Matrix, Länge Fossil, Besonderheiten, Provenienz
 
-Die Überschrift in Spalte P darf leer bleiben. Die Werte werden als
+Spalte P ist optional. Die Überschrift darf leer bleiben. Die Werte werden als
 Provenienz übernommen. Der Import ist nur bei leerer Sammlung möglich.
 Du findest ihn auch unter „Einstellungen → Daten & Sicherung“.
 
@@ -51,3 +52,14 @@ Unter „Feld hinzufügen → Eigene Felder“ kannst du beispielsweise das Gewi
 einfügen oder Länge, Breite und Höhe zu einer Maßangabe kombinieren.
 „Kabinett-Bernstein.pdf“ zeigt ein Beispiel auf A4. Bei 100 % Druckgröße
 misst das Etikett 40 × 30 mm. „Trilobit.png“ ist das Logo für eigene Etiketten.
+
+Fotos und Ausgabe
+
+Im Etiketteneditor „Fossilfoto“ einblenden. Pro Fossil erscheint das
+erste sichtbare Lieblingsfoto oder das erste sichtbare Bild.
+Bei einem unerwarteten Druckabbruch zuerst die Druckwarteschlange
+prüfen. Alternativ „PDF speichern“ wählen und das PDF mit 100 % drucken.
+
+„Auswahl als HTML“ oder „Treffer als HTML“ erstellt eine lokale
+Galerie. Felder, Fundorte, Fotos und private Angaben vor der Weitergabe
+prüfen. Bei separatem Bildordner beide Teile zusammen verschieben.

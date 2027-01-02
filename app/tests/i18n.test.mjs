@@ -137,3 +137,18 @@ test("the detail view hides photo references without changing imported data", ()
     assert.ok(!Object.values(entries).includes(original.Fotolink));
   }
 });
+
+test("mixed original headings retain duplicate, unknown and unnamed columns without translation collisions", () => {
+  const extra = {
+    Art: "Sao",
+    Species: "Asaphus",
+    "Art (B)": "cf. Sao",
+    Regal: "R12",
+    Q: "Los 23",
+  };
+  setLanguage("en");
+  assert.deepEqual(
+    originalFields({ ...extra, Fotolink: "private", "Photo paths": "ignored" }),
+    extra,
+  );
+});

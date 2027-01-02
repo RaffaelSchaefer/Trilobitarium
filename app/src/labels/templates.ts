@@ -85,6 +85,30 @@ function valid(value: unknown): value is Draft {
         return false;
       seen.add(i.field);
       const b = i.box;
+      // Das dynamische Bild gehört nie ins Design, auch nicht beim Reimport.
+      if (
+        i.field === "photo" &&
+        (i.text !== "" ||
+          (i.fit !== undefined && i.fit !== "contain" && i.fit !== "cover") ||
+          Object.keys(i).some(
+            (key) =>
+              ![
+                "field",
+                "text",
+                "font",
+                "visible",
+                "bold",
+                "align",
+                "size",
+                "color",
+                "box",
+                "fit",
+              ].includes(key),
+          ) ||
+          (b &&
+            Object.keys(b).some((key) => !["x", "y", "w", "h"].includes(key))))
+      )
+        return false;
       return (
         Object.hasOwn(fields, i.field) &&
         typeof i.font === "string" &&
@@ -119,6 +143,18 @@ function valid(value: unknown): value is Draft {
       1 <=
       maxDesignItems
   );
+}
+
+// Bis 1.3 werden unbekannte Felder abgewiesen. Das unbenutzte Standardfeld
+// deshalb erst beim Öffnen ergänzen. Eigene Fotoeinstellungen behalten.
+export function storedDraft<T extends Draft>(draft: T): T {
+  const { design } = draft;
+  const items = design.items.filter(
+    (item) => item.field !== "photo" || item.visible || item.box || item.fit,
+  );
+  return items.length === design.items.length
+    ? draft
+    : { ...draft, design: { ...design, items } };
 }
 
 // Neue Felder in älteren Designs anbieten, ohne das Druckbild zu ändern.

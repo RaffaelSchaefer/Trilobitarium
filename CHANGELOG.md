@@ -1,5 +1,31 @@
 # Änderungen
 
+## 1.4.0 – 2. Januar 2027
+
+### Tabellen aus Excel, ODS und CSV übernehmen <!-- en: Import Excel, ODS and CSV spreadsheets -->
+
+- Beim ersten Start und unter **Einstellungen → Daten & Sicherung** kannst du Tabellenblatt, Überschriften und Spalten wählen. Eine Vorschau zeigt die Fossilien, Fotoverweise und mögliche Probleme vor dem Import in die leere Sammlung.
+- Alte ODS-Tabellen mit unbeschrifteter Provenienz in Spalte P werden weiterhin erkannt. Auch unbekannte Spalten bleiben in den Originaldaten erhalten.
+
+### Das passende Fossilfoto auf jedem Etikett <!-- en: Print each specimen’s own photo on its label -->
+
+- Platziere das Feld **Fossilfoto** einmal in deiner Vorlage. Jedes Etikett zeigt dann den ersten sichtbaren Favoriten des jeweiligen Fossils oder sein erstes sichtbares Foto. Du kannst das Bild in den Rahmen einpassen oder ihn ganz ausfüllen.
+
+### Eine Auswahl als Offline-Galerie speichern <!-- en: Save selected specimens as an offline gallery -->
+
+- Wähle Felder, Fotos und Gestaltung für eine einzelne HTML-Datei oder eine Galerie mit separatem Bildordner. Die Vorschau zeigt fehlende Bilder, Dateigrößen und ausgewählte private Felder.
+- KI-Assistenten können eine Galerie mit öffentlichen Feldern prüfen. Zum Speichern brauchen sie **Lesen und vorschlagen** und einen gesondert freigegebenen Ordner.
+
+### Fehlerbehebungen
+
+- Unter Windows läuft der Etikettendruck in einem eigenen Prozess. Falls der Druckprozess abstürzt, bleibt die Sammlung geöffnet. Prüfe die Druckwarteschlange vor einem erneuten Versuch.
+
+### Installation
+
+Das Datenbankformat bleibt beim Update von 1.2.0 oder 1.3.0 unverändert. Deine bisherige ODS-Vorlage kannst du weiterverwenden.
+
+Für Windows x64 gibt es neben der EXE ein [ZIP mit Installer, Anleitung und Etikettenvorlage](https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.4.0/Trilobitarium-1.4.0-Windows-x64.zip). Entpacke es vor dem Start. Für macOS mit Apple Silicon wähle die DMG, für Linux x86-64 das AppImage. [Hinweise zur Installation](https://github.com/RaffaelSchaefer/Trilobitarium#installation)
+
 ## 1.3.0 – 29. Dezember 2026
 
 ### Mehrdeutige Fossilnamen vergleichen <!-- en: Compare ambiguous fossil names -->

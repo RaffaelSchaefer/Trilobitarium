@@ -39,6 +39,7 @@ import {
   defaultCaption,
   drawLabel,
   presets,
+  usesPhoto,
   type Specimen,
 } from "./design";
 import { loadFonts, type Metrics } from "./fonts";
@@ -53,6 +54,7 @@ import {
   designName,
   importDesign,
   readLibrary,
+  storedDraft,
   type Library,
   nameError,
   unusedName,
@@ -225,11 +227,13 @@ function Studio({
       ),
     [library, fields],
   );
-  const { data: preview } = useLabelRows(
+  const { data: preview, photos } = useLabelRows(
     !printing && !edited && jobReady ? [job.ids[activeIndex]] : null,
     galleryFields,
+    library.some((draft) => usesPhoto(draft.design)),
   );
-  const previewEntry = preview?.[0] && localSpecimen(preview[0], galleryFields);
+  const previewEntry =
+    preview?.[0] && localSpecimen(preview[0], galleryFields, photos?.[0]);
   const thumbnailEntry =
     previewEntry ?? (jobReady ? sample() : localSample(galleryFields));
   const nameIssue =
@@ -250,7 +254,7 @@ function Studio({
       await request("storeLabelLibrary", {
         document: {
           version: 1,
-          templates: list,
+          templates: list.map(storedDraft),
           favorite: preferred,
           unreadable,
         },
@@ -516,7 +520,9 @@ function Studio({
                   </MenuItem>
                   <MenuItem
                     icon={<ArrowExport20Regular />}
-                    onClick={() => exportFile({ version: 1, template: draft })}
+                    onClick={() =>
+                      exportFile({ version: 1, template: storedDraft(draft) })
+                    }
                   >
                     {t("Design exportieren …", "Export design …")}
                   </MenuItem>

@@ -7,7 +7,7 @@ import { planSheet, type Packing } from "./packing.ts";
 import { proposedDesign, type Layout } from "./proposedDesign.ts";
 import { sample } from "./sample.ts";
 import { specimen } from "./specimen.ts";
-import { builtin, type Saved } from "./templates.ts";
+import { builtin, storedDraft, type Saved } from "./templates.ts";
 
 export function defaults(input: string) {
   const preset: Layout["design"]["preset"] = JSON.parse(input);
@@ -38,7 +38,7 @@ export function save(input: string) {
     lang: Language;
   } = JSON.parse(input);
   setLanguage(lang);
-  return JSON.stringify(proposedDesign(layout, names));
+  return JSON.stringify(storedDraft(proposedDesign(layout, names)));
 }
 
 export function plan(input: string) {

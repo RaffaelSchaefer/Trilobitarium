@@ -1,12 +1,17 @@
+mod mapping;
+mod reader;
+
 use crate::catalog::{write, Fields};
 use anyhow::{ensure, Context, Result};
+pub use mapping::Mapping;
+use mapping::{Layout, Record};
 use percent_encoding::percent_decode_str;
-use quick_xml::escape::resolve_xml_entity;
-use quick_xml::events::{BytesStart, Event};
-use quick_xml::XmlVersion;
+pub use reader::CsvOptions;
+use reader::{Row, Source};
 use rusqlite::{params, Connection};
 use serde::Serialize;
-use std::io::{BufRead, BufReader};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 // Spalte P hat in älteren Vorlagen keine Überschrift, enthält aber Provenienzen.
@@ -28,16 +33,6 @@ const HEADER: [&str; 16] = [
     "Besonderheiten",
     "Provenienz",
 ];
-type Row = [String; HEADER.len()];
-
-fn matches_header(row: &Row) -> bool {
-    row.iter().zip(HEADER).all(|(value, expected)| {
-        let value = value.trim();
-        value.to_lowercase() == expected.to_lowercase()
-            || (expected == "Provenienz" && value.is_empty())
-    })
-}
-
 // Laufwerksbuchstaben auch auf macOS erkennen. So kann beim Umzug der alte
 // Fotoordner ersetzt werden, ohne einen fremden Pfad auf dem Gerät zu öffnen.
 #[derive(Clone, PartialEq)]
@@ -53,8 +48,15 @@ struct PhotoLink {
     supported: bool,
 }
 
+#[derive(Clone, Copy)]
+enum PhotoSource {
+    Text,
+    ExcelLink,
+    OdsLink,
+}
+
 impl PhotoLink {
-    fn parse(href: &str) -> Option<Self> {
+    fn parse(href: &str, source: PhotoSource) -> Option<Self> {
         let normalized = href.trim().replace('\\', "/");
         let mut href = normalized.as_str();
         let uri = href
@@ -89,8 +91,9 @@ impl PhotoLink {
         } else {
             PhotoRoot::Relative(0)
         };
-        // Ein # in einem gewöhnlichen absoluten Dateipfad ist Teil des Namens.
-        let encoded = uri || matches!(root, PhotoRoot::Relative(_));
+        // In einem ausgeschriebenen Dateipfad gehören # und % zum Namen.
+        let encoded =
+            uri || (matches!(root, PhotoRoot::Relative(_)) && !matches!(source, PhotoSource::Text));
         if encoded {
             href = href.split('#').next()?;
         }
@@ -117,13 +120,19 @@ impl PhotoLink {
                 }
             }
         }
-        // Verweise auf Dokumente lösen keine Fotofrage aus.
+        // Links auf Dokumente lösen keine Fotofrage aus.
         let supported = match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
             "jpg" | "jpeg" | "png" | "webp" => true,
             "tif" | "tiff" | "cpt" | "bmp" | "gif" | "heic" | "heif" | "avif" | "dng" | "raw"
             | "cr2" | "cr3" | "nef" | "arw" | "psd" | "svg" | "jxl" => false,
             _ => return None,
         };
+        // Bei einem ODS-Hyperlink führt das erste „../“ aus dem Paket.
+        if matches!(source, PhotoSource::OdsLink) {
+            if let PhotoRoot::Relative(up) = &mut root {
+                *up = up.saturating_sub(1);
+            }
+        }
         Some(Self {
             root,
             path,
@@ -131,7 +140,7 @@ impl PhotoLink {
         })
     }
 
-    fn find(&self, ods: &Path, folder: Option<&PhotoFolder>) -> Option<PathBuf> {
+    fn find(&self, table: &Path, folder: Option<&PhotoFolder>) -> Option<PathBuf> {
         let file = if let Some(folder) = folder {
             let mut parts = self.path.components();
             let relative =
@@ -160,8 +169,7 @@ impl PhotoLink {
             file
         } else {
             let base = match &self.root {
-                // Das erste „../“ führt aus dem ODS-Paket in dessen Ordner.
-                PhotoRoot::Relative(up) => ods.ancestors().nth((*up).max(1))?,
+                PhotoRoot::Relative(up) => table.parent()?.ancestors().nth(*up)?,
                 PhotoRoot::Absolute(root) if root.is_absolute() => root.as_path(),
                 PhotoRoot::Absolute(_) => return None,
             };
@@ -187,182 +195,42 @@ impl PhotoFolder {
     }
 }
 
-#[derive(Clone)]
-struct Record {
-    original: Row,
-    links: Vec<PhotoLink>,
-}
-
-impl Record {
-    fn fields(&self) -> Fields {
-        let [code, photo_link, order, suborder, family, species, epoch, age, group, formation, bed, place, matrix_size, fossil_length, notes, provenance] =
-            self.original
-                .each_ref()
-                .map(|value| value.trim().to_owned());
-        Fields {
-            code,
-            photo_link,
-            order,
-            suborder,
-            family,
-            species,
-            epoch,
-            age,
-            group,
-            formation,
-            bed,
-            place,
-            matrix_size,
-            fossil_length,
-            notes,
-            provenance,
-            currency: "EUR".into(),
-            ..Default::default()
-        }
+pub fn cents(s: &str) -> Option<i64> {
+    let s = s.trim().replace(',', ".");
+    let (a, b) = s.split_once('.').unwrap_or((&s, ""));
+    if !a.bytes().chain(b.bytes()).all(|x| x.is_ascii_digit()) || b.len() > 2 {
+        return None;
     }
+    a.parse::<i64>()
+        .ok()?
+        .checked_mul(100)?
+        .checked_add(format!("{b:0<2}").parse::<i64>().ok()?)
+}
 
-    fn original_json(&self) -> Result<String> {
-        let values = HEADER
-            .into_iter()
-            .zip(&self.original)
-            .collect::<std::collections::BTreeMap<_, _>>();
-        Ok(serde_json::to_string(&values)?)
+fn preview_text(text: &str) -> String {
+    let mut preview: String = text.chars().take(160).collect();
+    if preview.len() < text.len() {
+        preview.pop();
+        preview.push('…');
     }
+    preview
 }
 
-fn repeated(element: &BytesStart, attribute: &str) -> Result<usize> {
-    Ok(match element.try_get_attribute(attribute)? {
-        Some(a) => a.value.parse()?,
-        None => 1,
-    })
+fn preview_cells(row: &Row) -> Vec<String> {
+    row.cells.iter().map(|cell| preview_text(cell)).collect()
 }
 
-/// Liest aus dem `content.xml` einer ODS-Datei die gefüllten Zeilen der ersten Tabelle mit
-/// Inhalt, jeweils mit den Zielen ihrer Verweise. Jede Zelle enthält den angezeigten Text,
-/// Absätze sind durch Zeilenumbrüche getrennt.
-// ponytail: erkennt Elemente an den üblichen Präfixen (table:, text:, office:), die LibreOffice,
-// Excel und Google schreiben. Bei frei gewählten Präfixen auf quick_xml::NsReader umstellen.
-fn rows(xml: impl BufRead) -> Result<Vec<Record>> {
-    let mut reader = quick_xml::Reader::from_reader(xml);
-    reader.config_mut().expand_empty_elements = true;
-    let mut bytes = 0usize;
-    let (mut buf, mut skipped, mut rows) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut row, mut column, mut cell) = (Row::default(), 0usize, String::new());
-    let mut links = Vec::new();
-    let mut has_href = false;
-    let (mut row_count, mut cell_count, mut paragraphs, mut in_paragraph) = (1, 1, 0, false);
-    loop {
-        match reader.read_event_into(&mut buf)? {
-            Event::Start(e) => match e.name().0 {
-                "table:table-row" => {
-                    (row, column) = (Row::default(), 0);
-                    links.clear();
-                    row_count = repeated(&e, "table:number-rows-repeated")?;
-                }
-                "table:table-cell" | "table:covered-table-cell" => {
-                    cell.clear();
-                    has_href = false;
-                    paragraphs = 0;
-                    cell_count = repeated(&e, "table:number-columns-repeated")?;
-                }
-                // Ein Kommentar an der Zelle gehört nicht zu ihrem Inhalt.
-                "office:annotation" => {
-                    reader.read_to_end_into(e.name(), &mut skipped)?;
-                }
-                "text:p" => {
-                    if paragraphs > 0 {
-                        cell.push('\n');
-                    }
-                    paragraphs += 1;
-                    in_paragraph = true;
-                }
-                "text:a" if column == 1 => {
-                    if let Some(href) = e.try_get_attribute("xlink:href")? {
-                        has_href = true;
-                        let href = href.normalized_value(XmlVersion::Implicit1_0)?;
-                        if let Some(link) = PhotoLink::parse(&href) {
-                            if !links.contains(&link) {
-                                links.push(link);
-                            }
-                        }
-                    }
-                }
-                "text:s" => {
-                    let count = repeated(&e, "text:c")?;
-                    ensure!(
-                        cell.len().saturating_add(count) <= 1_048_576,
-                        "Ein Tabellenfeld ist zu lang."
-                    );
-                    cell.push_str(&" ".repeat(count));
-                }
-                "text:tab" => cell.push('\t'),
-                "text:line-break" => cell.push('\n'),
-                _ => {}
-            },
-            Event::Text(text) if in_paragraph => cell.push_str(&text),
-            Event::GeneralRef(entity) if in_paragraph => match entity.resolve_char_ref()? {
-                Some(c) => cell.push(c),
-                None => cell.push_str(
-                    resolve_xml_entity(&entity)
-                        .with_context(|| format!("Unbekanntes Zeichen &{};", &*entity))?,
-                ),
-            },
-            Event::End(e) => match e.name().0 {
-                "text:p" => in_paragraph = false,
-                // Leere Wiederholungen am rechten Blattrand benötigen keinen Speicher.
-                "table:table-cell" | "table:covered-table-cell" => {
-                    // Vollständige Pfade kommen auch als Text ohne Hyperlink vor.
-                    // Bei einem Hyperlink zählt nur das Ziel, nicht seine Beschriftung.
-                    if !has_href && column == 1 {
-                        for line in cell.lines() {
-                            if let Some(link) = PhotoLink::parse(line) {
-                                if !links.contains(&link) {
-                                    links.push(link);
-                                }
-                            }
-                        }
-                    }
-                    ensure!(
-                        cell.trim().is_empty() || column.saturating_add(cell_count) <= HEADER.len(),
-                        "Die Tabelle enthält weitere Daten hinter der Spalte Provenienz."
-                    );
-                    for slot in row.iter_mut().skip(column).take(cell_count) {
-                        slot.clone_from(&cell);
-                    }
-                    column = column.saturating_add(cell_count);
-                }
-                "table:table-row"
-                    if !links.is_empty() || row.iter().any(|c| !c.trim().is_empty()) =>
-                {
-                    let size = row.iter().map(String::len).sum::<usize>()
-                        + links
-                            .iter()
-                            .map(|l| l.path.as_os_str().len() + std::mem::size_of::<PhotoLink>())
-                            .sum::<usize>()
-                        + std::mem::size_of::<Record>();
-                    bytes = bytes.saturating_add(size.saturating_mul(row_count));
-                    ensure!(bytes <= 256 * 1024 * 1024, "Die Tabelle ist zu groß.");
-                    let filled = Record {
-                        original: std::mem::take(&mut row),
-                        links: std::mem::take(&mut links),
-                    };
-                    rows.resize(rows.len() + row_count, filled);
-                }
-                "table:table" if !rows.is_empty() => break,
-                _ => {}
-            },
-            Event::Eof => break,
-            _ => {}
-        }
-        buf.clear();
-    }
-    Ok(rows)
-}
-
-/// Die geprüften Daten bleiben bis zum Import im Speicher. Eine spätere Änderung
-/// der ODS-Datei kann den bestätigten Umfang nicht mehr verändern.
+/// Nur der geprüfte Stand darf geschrieben werden. Weder ein Blattwechsel
+/// noch die Korrektur der CSV-Einstellungen öffnet die Datei ein zweites Mal.
 pub struct Table {
     path: PathBuf,
+    source: Source,
+    sheet: usize,
+    csv: Option<CsvOptions>,
+    rows: std::sync::Arc<[Row]>,
+    header: usize,
+    start: usize,
+    layout: Layout,
     records: Vec<Record>,
 }
 
@@ -382,30 +250,193 @@ pub struct Imported {
     pub unsupported: usize,
 }
 
+/// Der bisherige Kommandozeilenimport bleibt auf das bekannte Format begrenzt.
+/// Fremde Tabellen benötigen eine ausdrückliche Zuordnung im Assistenten.
 pub fn read(path: &Path) -> Result<Table> {
-    let path = std::path::absolute(path)?;
-    let expected = "Erwartet wird die .ods Tabelle der Sammlung";
-    let file = std::fs::File::open(&path).context("Die ODS-Datei konnte nicht geöffnet werden.")?;
-    let mut archive = zip::ZipArchive::new(file).context(expected)?;
-    let content = archive.by_name("content.xml").context(expected)?;
+    let mut table = Table::open(path)?;
     ensure!(
-        content.size() <= 256 * 1024 * 1024,
-        "Die Tabelle ist zu groß."
+        table.ods()
+            && table.layout.legacy
+            && table.layout.names.len() <= HEADER.len()
+            && table
+                .layout
+                .names
+                .iter()
+                .zip(HEADER)
+                .all(|(name, expected)| name == expected),
+        "Bitte die Spalten im Import-Assistenten zuordnen."
     );
-    let content = BufReader::new(content);
-    let mut table = rows(content).context(expected)?.into_iter();
-    ensure!(
-        table
-            .next()
-            .is_some_and(|header| matches_header(&header.original)),
-        "Die Spalten passen nicht zu Trilobitarium. Erwartet werden Nummer, Fotolink, Ordnung, Unterordnung/Superfamilie, Familie, Art, Epoche, Alter, Gruppe, Formation, Schicht, Fundort, Größe Matrix, Länge Fossil, Besonderheiten und optional Provenienz."
-    );
-    let records: Vec<Record> = table.collect();
+    let (records, _) = table
+        .layout
+        .suggested
+        .apply(table.data(), &table.layout, table.ods())?;
     ensure!(!records.is_empty(), "Die Datei enthält keine Fossilien.");
-    Ok(Table { path, records })
+    table.records = records;
+    Ok(table)
 }
 
 impl Table {
+    pub(crate) fn open(path: &Path) -> Result<Self> {
+        let path = std::path::absolute(path)?;
+        let mut source = Source::open(&path)?;
+        let csv = source.csv();
+        for sheet in 0..source.sheets().len() {
+            let rows = source.rows(sheet, csv.clone())?;
+            if let Some(first) = rows.first() {
+                let header = first.number;
+                let layout = Layout::new(&rows)?;
+                return Ok(Self {
+                    path,
+                    source,
+                    sheet,
+                    csv,
+                    rows,
+                    header,
+                    start: 0,
+                    layout,
+                    records: Vec::new(),
+                });
+            }
+        }
+        anyhow::bail!("Die Datei enthält keine Fossilien.")
+    }
+
+    fn ods(&self) -> bool {
+        self.path
+            .extension()
+            .is_some_and(|s| s.eq_ignore_ascii_case("ods"))
+    }
+
+    fn data(&self) -> &[Row] {
+        self.rows.get(self.start + 1..).unwrap_or_default()
+    }
+
+    pub(crate) fn configure(
+        &mut self,
+        sheet: usize,
+        header: Option<usize>,
+        csv: Option<CsvOptions>,
+    ) -> Result<Value> {
+        self.records.clear();
+        let changed = sheet != self.sheet || csv != self.csv;
+        let new_rows = changed
+            .then(|| self.source.rows(sheet, csv.clone()))
+            .transpose()?;
+        let rows = new_rows.as_ref().unwrap_or(&self.rows);
+        let header = header.unwrap_or_else(|| rows.first().map_or(1, |r| r.number));
+        let start = rows
+            .binary_search_by_key(&header, |r| r.number)
+            .unwrap_or(rows.len());
+        self.layout = Layout::new(&rows[start..])?;
+        if let Some(new_rows) = new_rows {
+            self.rows = new_rows;
+            self.sheet = sheet;
+            self.csv = csv;
+        }
+        self.header = header;
+        self.start = start;
+        Ok(self.info())
+    }
+
+    pub(crate) fn info(&self) -> Value {
+        let data = self.data();
+        let suggested = &self.layout.suggested;
+        // Auch Verweise hinter der Vorschau zählen. Ihre Ziele bleiben im Import.
+        let mut has_links = vec![false; suggested.columns.len()];
+        for (index, target) in data.iter().flat_map(|row| &row.links) {
+            if !target.trim().is_empty() {
+                has_links[*index] = true;
+            }
+        }
+        let columns = suggested
+            .columns
+            .iter()
+            .map(|column| {
+                let i = column.index;
+                let sample = data
+                    .iter()
+                    .take(50)
+                    .filter_map(|row| row.cells.get(i))
+                    .find(|s| !s.trim().is_empty())
+                    .map_or("", String::as_str);
+                json!({
+                    "name": self.layout.names[i],
+                    "letter": mapping::letter(i),
+                    "target": column.target,
+                    "hasLinks": has_links[i],
+                    "sample": preview_text(sample)
+                })
+            })
+            .collect::<Vec<_>>();
+        let preview = data
+            .iter()
+            .take(4)
+            .map(|row| json!({"number":row.number,"cells":preview_cells(row)}))
+            .collect::<Vec<_>>();
+        json!({
+            "name": self.path.file_name().unwrap_or_default().to_string_lossy(),
+            "sheets": self.source.sheets(), "sheet": self.sheet, "csv":self.csv,
+            "header": self.header, "last": self.rows.last().map_or(0, |r|r.number),
+            "columns":columns,"preview":preview,"count":data.len(),
+            "currency":suggested.currency, "legacy":self.layout.legacy
+        })
+    }
+
+    /// Der Index zählt auch Zeilen ohne Art und Nummer. Hinweise beziehen
+    /// sich auf die Zeilennummer im Blatt, einschließlich leerer Zeilen.
+    pub(crate) fn sample(
+        &self,
+        mapping: Mapping,
+        index: Option<usize>,
+        row: Option<usize>,
+        lang: crate::Language,
+    ) -> Result<Value> {
+        let data = self.data();
+        let invalid = lang.t("Bitte eine Datenzeile auswählen.", "Choose a data row.");
+        let index = match (index, row) {
+            (Some(i), None) => Some(i),
+            (None, Some(n)) => data.binary_search_by_key(&n, |r| r.number).ok(),
+            _ => None,
+        }
+        .context(invalid)?;
+        let row = data.get(index).context(invalid)?;
+        let (records, warnings) =
+            mapping.apply(std::slice::from_ref(row), &self.layout, self.ods())?;
+        let record = records.first();
+        Ok(json!({
+            "number": row.number,
+            "index": index,
+            "cells": preview_cells(row),
+            "fields": record.map(|r| &r.fields),
+            "links": record.map_or(0, |r| r.links.len()),
+            "invalid": !warnings.invalid.is_empty(),
+            "acquisition": !warnings.acquisition.is_empty()
+        }))
+    }
+
+    pub(crate) fn check(&mut self, mapping: Mapping) -> Result<Value> {
+        self.records.clear();
+        let (records, warnings) = mapping.apply(self.data(), &self.layout, self.ods())?;
+        self.records = records;
+        let data = self.data();
+        let rows = self
+            .records
+            .iter()
+            .take(8)
+            .map(|r| {
+                json!({
+                    "number":data[r.index].number, "fields":r.fields
+                })
+            })
+            .collect::<Vec<_>>();
+        let mut review = json!(warnings);
+        review["rows"] = json!(rows);
+        review["links"] = json!(self.links());
+        review["specimens"] = json!(self.specimens());
+        review["legacy"] = json!(self.layout.legacy);
+        Ok(review)
+    }
+
     pub fn specimens(&self) -> usize {
         self.records.len()
     }
@@ -419,6 +450,7 @@ impl Table {
         folder: Option<&Path>,
         mut found: impl FnMut(usize, PathBuf),
     ) -> Result<PhotoStats> {
+        ensure!(!self.records.is_empty(), "Bitte die Tabelle zuerst prüfen.");
         let folder = folder.map(PhotoFolder::new).transpose()?;
         let mut stats = PhotoStats::default();
         for (row, record) in self.records.iter().enumerate() {
@@ -456,6 +488,7 @@ impl Table {
         folder: Option<&Path>,
         index_selected: bool,
     ) -> Result<Imported> {
+        ensure!(!self.records.is_empty(), "Bitte die Tabelle zuerst prüfen.");
         let links = self.links();
         let mut files = Vec::new();
         // Laufwerke und Bilder können seit der Vorschau verschwunden sein.
@@ -476,17 +509,26 @@ impl Table {
             "Ein Erstimport ist nur in eine leere Sammlung möglich."
         );
         let mut ids = Vec::with_capacity(self.specimens());
-        for r in &self.records {
+        let data = self.data();
+        for record in &self.records {
+            let row = &data[record.index];
+            let original: BTreeMap<_, _> = self
+                .layout
+                .keys
+                .iter()
+                .enumerate()
+                .map(|(i, key)| (key, row.cells.get(i).map_or("", String::as_str)))
+                .collect();
             let id = write(
                 &tx,
                 None,
-                &r.fields(),
-                !r.links.is_empty(),
-                Some(r.original_json()?),
+                &record.fields,
+                !record.links.is_empty(),
+                Some(serde_json::to_string(&original)?),
             )?;
             // Die Beschriftung kann fehlen oder aus mehreren zusammengelaufenen
             // Dateinamen bestehen. Für einen späteren Index reichen die Zielnamen.
-            let targets: Vec<_> = r
+            let targets: Vec<_> = record
                 .links
                 .iter()
                 .filter(|link| link.supported)

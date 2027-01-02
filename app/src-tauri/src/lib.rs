@@ -4,6 +4,7 @@ mod countries;
 mod custom_fields;
 mod feedback;
 pub mod files;
+mod html_export;
 pub mod import;
 pub mod index;
 pub mod label_data;
@@ -13,11 +14,13 @@ pub mod mcp;
 mod mcp_custom;
 mod mcp_labels;
 mod mcp_localities;
+mod mcp_render;
 mod proposals;
 pub mod suggestions;
 pub mod trash;
 
 use anyhow::{ensure, Context, Result};
+use rmcp::schemars;
 use rusqlite::Connection;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -28,7 +31,9 @@ use std::{
 };
 
 /// Nur für den aktuellen Aufruf. Pfade der Datenbank und Eingaben bleiben sprachunabhängig.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, Deserialize, serde::Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
 pub enum Language {
     #[default]
     De,
@@ -68,6 +73,7 @@ pub struct Store {
     import_folder: Option<PathBuf>,
     /// Fotos, die der letzte Lauf des Fotoindex keinem Fossil zuordnen konnte.
     unassigned: Vec<index::Unassigned>,
+    html: Option<html_export::Export>,
 }
 
 #[derive(Deserialize)]
@@ -195,6 +201,9 @@ pub enum Request {
         acquisition: Option<bool>,
         custom_fields: Option<bool>,
     },
+    McpHtmlFolder {
+        clear: bool,
+    },
     /// Offene Vorschläge des Assistenten, nur ihre Namen.
     ProposalNames,
     Proposals,
@@ -210,6 +219,19 @@ pub enum Request {
     IndexPhotos,
     SaveUnassigned,
     ChooseTable,
+    ConfigureTable {
+        sheet: usize,
+        header: Option<usize>,
+        csv: Option<import::CsvOptions>,
+    },
+    SampleTable {
+        mapping: import::Mapping,
+        index: Option<usize>,
+        row: Option<usize>,
+    },
+    CheckTable {
+        mapping: import::Mapping,
+    },
     ChooseImportFolder,
     PreviewImport {
         folder: Option<PathBuf>,
@@ -226,6 +248,7 @@ pub enum Request {
     DismissImport,
     Backup,
     Restore,
+    HtmlExport(html_export::Action),
     Export {
         ids: Vec<i64>,
     },
@@ -279,20 +302,38 @@ impl Store {
             table: None,
             import_folder: None,
             unassigned: Vec::new(),
+            html: None,
         })
     }
     pub fn photo_path(&self, id: i64) -> Result<PathBuf> {
         catalog::photo_path(&self.db, id)
     }
+    /// Für den lokalen Etikettendruck gilt die Reihenfolge der Galerie, aber
+    /// niemals deren gerätebezogene Einstellung zum Anzeigen versteckter Fotos.
+    pub fn label_photo_path(&self, specimen_id: i64) -> Result<Option<PathBuf>> {
+        use rusqlite::OptionalExtension;
+        let path = self
+            .db
+            .query_row(
+                "SELECT path FROM active_photo WHERE specimen_id=? AND hidden=0
+                 ORDER BY favorite DESC,id LIMIT 1",
+                [specimen_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?;
+        Ok(path.map(PathBuf::from))
+    }
     /// Übernimmt die native Dateiauswahl. Der Webview erhält nur die Zusammenfassung.
     pub fn select_table(&mut self, path: &Path) -> Result<Value> {
-        self.table = None;
-        let table = import::read(path)?;
-        let info = json!({
-            "name": path.file_name().unwrap_or_default().to_string_lossy(),
-            "specimens": table.specimens(),
-            "links": table.links()
-        });
+        ensure!(
+            !self
+                .db
+                .prepare("SELECT 1 FROM active_specimen")?
+                .exists([])?,
+            "Ein Erstimport ist nur in eine leere Sammlung möglich."
+        );
+        let table = import::Table::open(path)?;
+        let info = table.info();
         self.table = Some(table);
         Ok(info)
     }
@@ -308,6 +349,7 @@ impl Store {
         };
         let safety = files::restore(&mut self.db, &path, &self.folder)?;
         self.unassigned.clear();
+        self.html = None;
         self.picked.clear();
         self.import_folder = None;
         self.table = None;
@@ -337,9 +379,7 @@ impl Store {
                     "Bitte den Fotoordner erneut auswählen."
                 );
             }
-            self.table
-                .as_ref()
-                .context("Bitte eine .ods Tabelle auswählen.")
+            self.table.as_ref().context("Bitte eine Tabelle auswählen.")
         };
         Ok(match req {
             Meta => {
@@ -352,6 +392,7 @@ impl Store {
                     "access": mcp::Access::of(&self.folder),
                     "acquisition": self.folder.join(mcp::ACQUISITION).is_file(),
                     "customFields": self.folder.join(mcp::CUSTOM_FIELDS).is_file(),
+                    "htmlExportFolder": mcp::html_folder(&self.folder),
                     "command": mcp::command(),
                 });
                 meta
@@ -359,6 +400,7 @@ impl Store {
             Find { filter } => json!(catalog::find(db, filter)?),
             FilterValues { field, term } => json!(catalog::filter_values(db, field, &term)?),
             Rows { ids } => json!(catalog::rows(db, ids)?),
+            HtmlExport(action) => action.execute(db, &mut self.html, lang)?,
             LabelRows { ids } => label_data::rows(db, &ids)?,
             LabelRowsWithFields { ids, field_ids } => {
                 label_data::rows_with_fields(db, &ids, &field_ids)?
@@ -498,6 +540,12 @@ impl Store {
             } => {
                 use mcp::Access;
                 let _grant = mcp::lock_grant(&self.folder)?;
+                let previous = Access::of(&self.folder);
+                // Beim Einschalten gibt es noch keine Sperrdatei. Eine verwaiste
+                // Freigabe muss deshalb vor dem ersten möglichen Aufruf weg sein.
+                if previous != Access::Suggest && access.is_some() {
+                    mark(&self.folder.join(mcp::HTML_FOLDER), false)?;
+                }
                 let [enabled, suggest, shared, custom] = [
                     mcp::ENABLED,
                     mcp::SUGGEST,
@@ -518,6 +566,11 @@ impl Store {
                     if let Some(allowed) = custom_fields {
                         mark(&custom, allowed)?;
                     }
+                    if previous == Access::Suggest
+                        && access.is_some_and(|next| next != Access::Suggest)
+                    {
+                        mark(&self.folder.join(mcp::HTML_FOLDER), false)?;
+                    }
                     Ok(())
                 };
                 let changed: Result<()> = change();
@@ -529,6 +582,20 @@ impl Store {
                     }
                 }
                 changed?;
+                Value::Null
+            }
+            McpHtmlFolder { clear } => {
+                if clear {
+                    mcp::set_html_folder(&self.folder, None)?;
+                } else if let Some(path) = dialog()
+                    .set_title(lang.t(
+                        "Ordner für HTML-Exporte freigeben",
+                        "Allow folder for HTML exports",
+                    ))
+                    .pick_folder()
+                {
+                    mcp::set_html_folder(&self.folder, Some(&path))?;
+                }
                 Value::Null
             }
             ProposalNames => json!(proposals::waiting(&self.folder)?),
@@ -575,13 +642,32 @@ impl Store {
             }
             ChooseTable => {
                 let Some(path) = dialog()
-                    .add_filter(lang.t("Sammlung", "Collection"), &["ods"])
+                    .add_filter(lang.t("Sammlung", "Collection"), &["xlsx", "ods", "csv"])
                     .pick_file()
                 else {
                     return Ok(Value::Null);
                 };
                 self.select_table(&path)?
             }
+            ConfigureTable { sheet, header, csv } => self
+                .table
+                .as_mut()
+                .context("Bitte eine Tabelle auswählen.")?
+                .configure(sheet, header, csv)?,
+            SampleTable {
+                mapping,
+                index,
+                row,
+            } => self
+                .table
+                .as_ref()
+                .context("Bitte eine Tabelle auswählen.")?
+                .sample(mapping, index, row, lang)?,
+            CheckTable { mapping } => self
+                .table
+                .as_mut()
+                .context("Bitte eine Tabelle auswählen.")?
+                .check(mapping)?,
             ChooseImportFolder => {
                 let Some(path) = dialog().pick_folder() else {
                     return Ok(Value::Null);
@@ -623,7 +709,7 @@ impl Store {
                 result["folderError"] = json!(failed);
                 self.table = None;
                 let _ = fs::remove_file(pending);
-                // Das Umleiten der ODS-Verweise erlaubt keinen zusätzlichen Ordnerscan.
+                // Das Umleiten der Fotoverweise erlaubt keinen zusätzlichen Ordnerscan.
                 self.unassigned.clear();
                 if let Some(path) = index_folder {
                     match index::index(db, path) {

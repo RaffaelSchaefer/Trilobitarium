@@ -22,6 +22,7 @@ import {
   arrange,
   drawLabel,
   qrLinkIssue,
+  usesPhoto,
   type Item,
   type Design,
 } from "./design";
@@ -106,12 +107,17 @@ export default function LabelEditor({
   }, [changed, mark]);
   const selectedFields = usedFields([design], fields);
   const missing = missingFields(design, fields);
-  const { data, error: loadError } = useLabelRows(
+  const {
+    data,
+    error: loadError,
+    photos,
+  } = useLabelRows(
     ids?.length ? [ids[row]] : null,
     selectedFields,
+    usesPhoto(design),
   );
   const entry = ids?.length
-    ? data?.[0] && localSpecimen(data[0], selectedFields)
+    ? data?.[0] && localSpecimen(data[0], selectedFields, photos?.[0])
     : localSample(selectedFields);
   const valid =
     sheet.width > 0 &&
@@ -533,6 +539,7 @@ export default function LabelEditor({
         </div>
         <Inspector
           {...edit}
+          properties={properties}
           sheet={sheet}
           box={box}
           entry={entry}

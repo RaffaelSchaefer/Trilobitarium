@@ -27,8 +27,10 @@ export function labelQuery(ids: number[], fields?: LabelFields) {
 export function localSpecimen(
   row: LocalLabelRow,
   fields?: LabelFields,
+  photo?: Specimen["photo"],
 ): Specimen {
   const entry = specimen(row);
+  if (photo !== undefined) entry.photo = photo;
   if (fields?.size && row.customValues)
     entry.custom = labelValues(fields, row.customValues);
   return entry;

@@ -172,9 +172,12 @@ test("optional features default to enabled and older device preferences are pres
     "mapEnabled",
     "labelsEnabled",
     "excelEnabled",
+    "htmlEnabled",
   ])
     assert.equal(fresh[key], true);
   assert.equal(fresh.language, "de");
+  saved = JSON.stringify({ size: 1.15, htmlEnabled: false });
+  assert.deepEqual(getPrefs(), { ...fresh, htmlEnabled: false });
   saved = JSON.stringify({ language: "en", size: 2 });
   assert.deepEqual(getPrefs(), { ...fresh, language: "en", size: 2 });
   saved = JSON.stringify({ language: "unknown", theme: "dark" });

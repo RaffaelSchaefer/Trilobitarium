@@ -11,6 +11,8 @@ app/src-tauri/gen/
 
 releases/
 *.csv
+!/docs/assets/Trilobiten.csv
+!/docs/assets/Trilobites.csv
 
 # Private collections, exports, photo folders and signing material
 *.ods

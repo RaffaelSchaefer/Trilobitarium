@@ -31,6 +31,7 @@ test("the full tour keeps the tools and adapts to existing photos", () => {
       "search",
       "add",
       "excel",
+      "html",
       "labels",
       "Fotos",
       "Fundstellenkarte",
@@ -49,6 +50,7 @@ test("hidden controls leave no tour targets in the collection or the sidebar", (
     galleryEnabled: false,
     mapEnabled: false,
     excelEnabled: false,
+    htmlEnabled: false,
     labelsEnabled: false,
   };
   const targets = (visible = {}) =>
@@ -61,6 +63,7 @@ test("hidden controls leave no tour targets in the collection or the sidebar", (
     galleryEnabled: ["Fotos"],
     mapEnabled: ["Fundstellenkarte"],
     excelEnabled: ["excel"],
+    htmlEnabled: ["html"],
     labelsEnabled: ["labels", "Etiketten"],
   })) {
     assert.deepEqual(targets({ [key]: true }), [

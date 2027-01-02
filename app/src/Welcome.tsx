@@ -57,10 +57,10 @@ export default function Welcome({ language, changeLanguage, finish }: Props) {
     {
       id: "import",
       icon: <DocumentTable24Regular />,
-      title: t("ODS-Tabelle importieren", "Import ODS spreadsheet"),
+      title: t("Tabelle importieren", "Import spreadsheet"),
       hint: t(
-        "Übernimm deine Fossilien und verknüpfe vorhandene Fotos.",
-        "Import your fossil records and link existing photos.",
+        "Übernimm deine Fossilien aus Excel, ODS oder CSV.",
+        "Bring in your fossils from Excel, ODS or CSV.",
       ),
     },
     {

@@ -32,6 +32,23 @@ export { specimenFields };
 export type SpecimenField = keyof typeof specimenFields;
 
 export function originalFields(original: Record<string, string>) {
+  // Bei freien Überschriften könnten "Art" und "Species" bei der Übersetzung
+  // kollidieren. Dann die tatsächlichen Spaltennamen einschließlich Zusätzen zeigen.
+  const entries = Object.entries(original);
+  if (
+    entries.some(
+      ([key]) => !Object.values(fossilFields).some(([de]) => de === key),
+    )
+  ) {
+    return Object.fromEntries(
+      entries.filter(
+        ([key]) =>
+          !/^(?:Fotolink|Fotoverweis|Fotopfade|Photo link|Photo paths|Photo reference)(?: \([A-Z]+\))*$/i.test(
+            key,
+          ),
+      ),
+    );
+  }
   return Object.fromEntries(
     Object.values(specimenFields).map(([de, en]) => [t(de, en), original[de]]),
   );

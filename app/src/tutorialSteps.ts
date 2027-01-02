@@ -71,6 +71,15 @@ export function tutorialSteps(
         "“Results to Excel” saves the current list. Use the checkboxes to select specimens, then choose “Selection to Excel” to export just those entries.",
       ),
     });
+  if (prefs.htmlEnabled)
+    steps.push({
+      target: "html",
+      title: t("Eine Galerie weitergeben", "Share a gallery"),
+      text: t(
+        "Mit „Treffer als HTML“ speicherst du eine Galerie für den Browser. Markiere einzelne Fossilien für „Auswahl als HTML“. Prüfe Fotos, Fundorte und private Angaben vor der Weitergabe.",
+        "Use “Results to HTML” to save an offline gallery. Select individual specimens for “Selection to HTML”. Check photos, localities and personal details before sharing.",
+      ),
+    });
   if (prefs.labelsEnabled)
     steps.push({
       target: "labels",

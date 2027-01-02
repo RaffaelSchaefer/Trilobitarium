@@ -2,7 +2,7 @@
 
 # Trilobitarium
 
-Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du kannst eine vorhandene ODS-Tabelle einlesen, Fotos zuordnen, Fundorte auf der Karte ansehen und Etiketten für deine Sammlungsdosen drucken. Die Oberfläche gibt es auf Deutsch und Englisch.
+Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du kannst Tabellen einlesen, Fotos zuordnen, Fundorte auf der Karte ansehen, Etiketten drucken und eine Auswahl als Webgalerie weitergeben. Die Oberfläche gibt es auf Deutsch und Englisch.
 
 [**Projektseite und App-Tour**](https://raffaelschaefer.github.io/Trilobitarium/) · [English website](https://raffaelschaefer.github.io/Trilobitarium/en/) · [Aktuelle Version herunterladen](https://raffaelschaefer.github.io/Trilobitarium/#download) · [Windows-Kurzanleitung](app/Start-Windows.txt) · [Änderungen](CHANGELOG.md)
 
@@ -10,7 +10,9 @@ Mit Trilobitarium verwaltest du eine Fossiliensammlung auf deinem Computer. Du k
 
 ## Installation
 
-**Update von 1.1.0 oder älter** – Version 1.3.0 legt vor der Umstellung automatisch eine [Sicherung im bisherigen Format](#daten-und-sicherungen) an. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen. Beim Wechsel von 1.2.0 bleibt das Datenbankformat gleich.
+**Neu in 1.4.0** – [Tabellen aus Excel, ODS und CSV übernehmen](#erste-schritte), jedes Etikett mit dem passenden Fossilfoto drucken und eine Auswahl als [Offline-Galerie](https://raffaelschaefer.github.io/Trilobitarium/gallery.html) weitergeben. Das [bisherige ODS-Format](#ods-format) wird weiterhin erkannt.
+
+**Update auf 1.4.0** – Sammlungen aus 1.2.0 und 1.3.0 verwenden bereits das aktuelle Datenbankformat. Bei älteren Sammlungen legt die App vor der Umstellung automatisch eine [Sicherung im bisherigen Format](#daten-und-sicherungen) an. Version 1.1.0 kann die aktualisierte Datenbank nicht mehr öffnen.
 
 Alle Pakete findest du auch direkt im [aktuellen GitHub-Release](https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest). Das Windows-Komplettpaket (ZIP) enthält den Installer, die Kurzanleitung, das Logo und die Vorlage „Kabinett · Bernstein“ mit Druckmuster. Entpacke die ZIP-Datei vor der Installation.
 
@@ -28,14 +30,17 @@ Trilobitarium basiert auf [Crystal Journey](https://github.com/RaffaelSchaefer/m
 
 ## Erste Schritte
 
-1. Wähle **ODS-Tabelle importieren** oder **Erstes Fossil anlegen**. Beim Anlegen genügt die Nummer oder die Art. Ein Rundgang zeigt die wichtigsten Funktionen.
-2. Prüfe vor dem Import die Anzahl der Fossilien und die gefundenen Fotos. Falls der Fotoordner umgezogen ist, wähle **Verschobenen Fotoordner verwenden**. Du kannst die Bilder auch später zuordnen.
-3. Klicke auf **Sammlung importieren**. Die ODS-Datei bleibt unverändert. Später findest du den Import unter **Einstellungen → Daten & Sicherung**, solange die Sammlung leer ist.
-4. Erstelle mit **Jetzt sichern** eine Sicherung und bewahre die Fotos separat auf.
+1. Wähle **Tabelle importieren** oder **Erstes Fossil anlegen**. Beim Anlegen genügt die Nummer oder die Art. Ein Rundgang zeigt die wichtigsten Funktionen.
+2. Öffne eine Excel-Datei (.xlsx), eine OpenDocument-Tabelle (.ods) oder eine CSV-Datei. Wähle Tabellenblatt und Kopfzeile. Bei CSV kannst du die erkannte Zeichenkodierung und das Trennzeichen korrigieren.
+3. Prüfe die vorgeschlagenen Felder. Du kannst beispielsweise Ort und Land in dieser Reihenfolge zum Fundort verbinden. Für neue Tabellen benötigt jedes Fossil eine Art oder Nummer. Die Währung gehört zum Feld **Wert**. Der **Kauf-/Tauschpreis** bleibt Freitext.
+4. Prüfe die Zeilen, insbesondere doppelte Nummern, fehlende Angaben und ungültige Beträge. Wähle, wie die App mit Fotoverweisen umgehen soll. Erst mit deiner Bestätigung werden die geprüften Zeilen gemeinsam eingelesen. Die Datei bleibt unverändert.
+5. Erstelle unter **Einstellungen → Daten & Sicherung** mit **Jetzt sichern** eine Sicherung und bewahre die Fotos separat auf. Hier findest du auch den Import, solange die Sammlung leer ist.
+
+Die [Beispieltabelle](docs/assets/Trilobiten.csv) enthält die vier Fossilien der [Beispielgalerie](docs/gallery.html) ohne Bilddateien. In der [Spaltenzuordnung](docs/screenshots/de/import-mapping.webp) kannst du vor dem Speichern zwischen den einzelnen Fossilien wechseln. Weitere Spalten bleiben als lokale Originaldaten erhalten. Prüfe die Vorschläge auch bei einem erneuten Import eines Excel-Exports. Die vollständige Sammlung mit eigenen Felddefinitionen, Fotopfaden und Designs stellst du über eine SQLite-Sicherung wieder her.
 
 ## ODS-Format
 
-Die erste ausgefüllte Zeile des ersten befüllten Tabellenblatts enthält die deutschen Überschriften in dieser Reihenfolge. Die Überschrift in P darf leer bleiben. Die Werte darunter werden als **Provenienz** eingelesen.
+Das bisherige Format wird weiterhin erkannt. Die erste ausgefüllte Zeile des ersten befüllten Tabellenblatts enthält die deutschen Überschriften in dieser Reihenfolge. Spalte P ist optional. Ist P vorhanden, darf ihre Überschrift leer bleiben. Die Werte darunter werden als **Provenienz** eingelesen.
 
 | Spalten | Überschriften von links nach rechts |
 | --- | --- |
@@ -49,12 +54,22 @@ Eine Zeile entspricht einem Fossil. Nummern, Maße, Altersangaben und Provenienz
 
 ## Fotos zuordnen
 
-- Der Import liest die lokalen Hyperlinks aus **Fotolink**. Mehrere Bilder pro Fossil und ein gemeinsames Bild für mehrere Fossilien sind möglich.
+- Ordne nur die Spalten mit lokalen Bildpfaden oder Fotolinks als Fotos zu. Links in Notizen oder in der Provenienz verknüpfen keine Bilder. Mehrere Fotos pro Fossil und ein gemeinsames Foto für mehrere Fossilien sind möglich.
+- Wähle **Pfade aus der Tabelle verwenden**, **Verschobenen Fotoordner verwenden** oder **Fotoverweise überspringen**. Die zusätzliche Suche über Dateinamen aktivierst du bei Bedarf separat.
 - Bei verschobenen Verzeichnissen kannst du den neuen Ordner `Fotodatenbank` oder den gleichnamigen Unterordner deiner Sammlung wählen.
 - Bei geänderter Ordnerstruktur wähle unter **Einstellungen → Fotos** den neuen Fotoordner. Die automatische Zuordnung durchsucht auch Unterordner nach JPG, PNG und WebP. Sie prüft zuerst die hinterlegten Dateinamen und den Fotolink, dann die Nummer am Dateianfang. So passt `TR-42 Elrathia.jpg` zur Nummer `TR-42`.
 - Bei mehrfach vergebenen Nummern helfen weitere Angaben wie Art, Familie und Fundort. Offene Zuordnungen kannst du als Excel-Liste speichern. Einzelfotos lassen sich direkt am Fossil auswählen.
 
 Die App speichert Verknüpfungen zu deinen Dateien. Bei einem neuen Suchlauf kann sie Verknüpfungen zu inzwischen fehlenden Dateien entfernen. Schließe externe Fotolaufwerke daher vor dem Suchlauf an.
+
+## Sammlung als HTML-Galerie weitergeben
+
+Markiere einzelne Fossilien und wähle **Auswahl als HTML**. Ohne Markierung exportiert **Treffer als HTML** die aktuelle Trefferliste in ihrer Reihenfolge. Das HTML-Modul lässt sich unabhängig von Excel und Etiketten ein- und ausschalten.
+
+1. Wähle Titel, Beschreibung und [sichtbare Felder](docs/screenshots/de/export-fields.webp). Die Bestimmung aus deiner Sammlung bleibt auch bei Fragezeichen, `cf.` und `aff.` erhalten. Prüfe Fundorte, Freitexte und Bildinhalte vor der Weitergabe. Besonderheiten, Provenienz, Erwerb, Werte, Koordinaten und eigene Felder sind zunächst abgewählt.
+2. Wähle das erste Foto, Favoriten, alle sichtbaren Bilder oder keine Fotos. Stelle Größe und Qualität ein. Die App verwendet Bildkopien ohne EXIF-Daten. Ausgeblendete Fotos, lokale Fotopfade und die Originalzeilen der Tabelle bleiben ausgeschlossen.
+3. Wähle das Standarddesign, eigenes CSS oder eine einfache HTML-Tabelle. Prüfe in der [Vorschau](docs/screenshots/de/export-review.webp) die Dateigrößen, fehlende Bilder und bewusst ausgewählte private Angaben.
+4. Speichere eine einzelne HTML-Datei mit Fotos oder eine HTML-Datei mit separatem Bildordner. Verschiebe beim zweiten Format beides zusammen. Bestehende Dateien bleiben erhalten. Die Galerie funktioniert offline im Browser. Die App lädt nichts hoch.
 
 ## Mit der Sammlung arbeiten
 
@@ -98,6 +113,10 @@ Bei aktivierter Fundstellenkarte zeigt die Übersicht dezente Höhenlinien aus d
 
 Wähle Fossilien aus, passe das Dosenformat an und ordne die gewünschten Felder an. Der Designer kann unter anderem Epoche, Formation und Provenienz aus der Sammlung übernehmen. Für helle Etiketten gibt es den [orangefarbenen Trilobiten mit transparentem Hintergrund](docs/Trilobit.png). Prüfe vor dem Druck die Vorschau und drucke die PDF in Originalgröße.
 
+Blende im [Designer](docs/screenshots/de/label-photo.webp) **Fossilfoto** ein und richte den Rahmen aus. **Einpassen** zeigt das ganze Foto, **Ausfüllen** beschneidet es auf die Rahmenform. Auf jedem Etikett erscheint der erste sichtbare Favorit, sonst das erste sichtbare Foto. Fehlt ein Foto, bleibt der Platz leer. Die Druckprüfung meldet unlesbare Dateien. Die JSON-Vorlage speichert die Einstellungen des Feldes ohne Fossilfotos und Fotopfade.
+
+Unter Windows läuft der Druck in einem eigenen Prozess. Sollte er unerwartet enden, prüfe zuerst die Druckwarteschlange, um doppelte Ausdrucke zu vermeiden. Über **PDF speichern** kannst du den Bogen auch bei 100 % Druckgröße aus einem PDF-Programm drucken.
+
 Unter **Feld hinzufügen → Eigene Felder** stehen alle eigenen Felder der Sammlung, auch ausgeblendete Spalten. Wähle etwa **Gewicht** und lege in den Eigenschaften fest, ob Feldname und Einheit mitgedruckt werden. Bei fehlendem Gewicht bleibt die Zeile leer. Ein eingetragener Wert von `0 g` bleibt sichtbar.
 
 Für drei Maße in einer Zeile wählst du **Länge** und ergänzt über **Mit Feld kombinieren** zuerst **Breite**, dann **Höhe**. Mit dem Trennzeichen **×** und ausgeschalteten Feldnamen erscheint die gemeinsame Einheit einmal am Ende, etwa `18 × 14 × 10 mm`. Fehlt die Breite, ergibt sich `18 × 10 mm`. Schalte die Feldnamen ein, wenn erkennbar sein soll, welche Maße vorliegen.
@@ -140,6 +159,12 @@ Unter **Einstellungen → Experimente** kannst du einen externen Assistenten üb
 
 Der Anbieter erhält die abgefragten Daten. **Erwerb und Wert einbeziehen** gibt auch die Provenienz frei. **Eigene Felder einbeziehen** ist unabhängig davon und anfangs ausgeschaltet. Diese Freigabe umfasst Namen, Typen, Einheiten und Werte aller eigenen Felder, auch ausgeblendete und später angelegte Felder. Prüfe vorher, ob du beispielsweise Aufbewahrungsorte teilen möchtest. Ohne Freigabe bleiben die eigenen Angaben auch bei Suche und Trefferzahlen privat. Fotolinks, lokale Pfade, Importzeilen und Papierkorb bleiben gesperrt.
 
+#### Galerien über MCP
+
+Mit **Nur lesen** kann ein Assistent über `preview_html_export` eine Galerie für 1 bis 100 verschiedene Fossilien prüfen. Diese Vorschau schreibt keine Dateien. Für `export_html` brauchst du **Lesen und vorschlagen** und zusätzlich unter **Ordner für HTML-Exporte** eine Freigabe. Bis zum Widerruf kann der Assistent dort ohne erneute Rückfrage Galerien mit sichtbaren Fotos anlegen. Jeder Export erhält einen neuen Unterordner. Der Assistent erhält nur relative Pfade.
+
+Für die Galerie über MCP sind ausschließlich öffentliche Felder zugelassen. Zusätzliche Leserechte für Erwerb, Wert oder eigene Felder ändern daran nichts. Prüfe insbesondere Fundortangaben und sichtbare Fotos. Wähle **Freigabe aufheben**, um weitere Exporte zu verhindern. Die Freigabe erlischt auch beim Wechsel zu **Nur lesen**, beim Abschalten des Zugriffs und bei einer Wiederherstellung. Bereits gespeicherte Dateien bleiben erhalten.
+
 #### Fundorte mit dem Assistenten ergänzen
 
 1. „Zeig mir alle Fundorte ohne GPS-Koordinaten.“ Der Assistent nutzt `search_localities({"coordinates":"missing"})`. Mit `"present"` findet er gespeicherte Positionen. Mit `query` sucht er im Namen, mit `limit` und `offset` blättert er durch die Treffer. Gebietsmarkierungen auf der Karte gelten nicht als gespeicherte Position.
@@ -177,7 +202,7 @@ Für die Paläobiologie enthält die App einen Datenstand unter CC0. Mit `node s
 
 Für einen lokalen Build im Verzeichnis `app` je nach Betriebssystem `npm run tauri build -- --bundles nsis`, `npm run tauri build -- --bundles app` oder `npm run tauri build -- --bundles appimage` ausführen. Die Ausgabe liegt in `src-tauri/target/release/bundle/`.
 
-Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.3.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
+Der [GitHub-Workflow](.github/workflows/app.yml) prüft Änderungen und baut bei einem zur App-Version passenden Tag wie `v1.4.0` die drei Plattformpakete und das Windows-Komplettpaket. Für signierte Updates benötigt er `TAURI_SIGNING_PRIVATE_KEY` und `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` als Repository-Secrets. Private Schlüssel, Sammlungen und persönliche Fotos gehören nicht ins Repository.
 
 Für die Update-Vorschau liest der Workflow den Abschnitt der jeweiligen Version im [Changelog](CHANGELOG.md). Verwende pro Funktion eine Überschrift wie `### Fossilnamen vergleichen <!-- en: Compare fossil names -->`. Unter `### Fehlerbehebungen` zählt jeder mit `- ` beginnende, nicht eingerückte Eintrag als ein behobener Fehler. Die Vorschau wird direkt in `latest.json` mitgeliefert.
 

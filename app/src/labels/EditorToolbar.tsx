@@ -47,7 +47,7 @@ function Help() {
           <dt>{t("Vorschau", "Preview")}</dt>
           <dd>
             {t(
-              "Bei leerem Druckauftrag siehst du eine Beispielstufe. Beim Drucken passt sich das Design an die Größe jeder Dose an.",
+              "Bei leerem Druckauftrag siehst du ein Beispielfossil. Beim Drucken passt sich das Design an die Größe jeder Dose an.",
               "If the print job is empty, the preview shows a sample specimen. When printed, the design adapts to each box size.",
             )}
           </dd>
