@@ -376,7 +376,7 @@
 
     <section class="wrap walkthrough" id="import" aria-labelledby="import-title">
       <h2 id="import-title">Von der Tabelle zur Sammlung.</h2>
-      <p>Übernimm deine Excel-, ODS- oder CSV-Datei in eine leere Sammlung. Mit der Beispieltabelle kannst du die vier Trilobiten aus der Galerie selbst importieren.</p>
+      <p id="import-guide">Übernimm deine Excel-, ODS- oder CSV-Datei in eine leere Sammlung. Mit der Beispieltabelle kannst du die vier Trilobiten aus der Galerie selbst importieren.</p>
       <fieldset class="steps">
         <legend class="sr-only">Importschritt auswählen</legend>
         <div class="step">
@@ -440,15 +440,15 @@
         <div class="benefit">
           <svg aria-hidden="true"><use href="#backup"/></svg>
           <div>
-            <h3>Lokal arbeiten und sichern</h3>
-            <p>Du brauchst kein Konto. Vor einem Wechsel des Datenbankformats erstellt Trilobitarium automatisch eine <a href="#backup-info">Sicherung</a>. Deine Fotos sicherst du separat.</p>
+            <h3 id="offline">Lokal arbeiten und sichern</h3>
+            <p>Sammlung, <a href="#backup-info">Sicherungen</a> und Etikettendruck funktionieren offline und ohne Konto. Für die Hintergrundkarte, externe Quellen und Updates brauchst du Internet.</p>
           </div>
         </div>
         <div class="benefit">
           <svg aria-hidden="true"><use href="#settings"/></svg>
           <div>
-            <h3>Die Ansicht anpassen</h3>
-            <p>Zeige neben Art und Fundort auch Aufbewahrungsort und Gewicht an. Wähle Deutsch oder Englisch und eine helle oder dunkle Oberfläche.</p>
+            <h3 id="custom-fields">Die Ansicht anpassen</h3>
+            <p>Unter „Einstellungen → <a href="screenshots/de/custom-fields.webp?v=1.2.0">Eigene Felder</a>“ kannst du Gewicht oder Aufbewahrungsort ergänzen. Wähle Deutsch oder Englisch und eine helle oder dunkle Oberfläche.</p>
           </div>
         </div>
         <div class="benefit">
@@ -507,57 +507,20 @@
       </div>
       <div>
         <details id="fossils">
-          <summary>Kann ich auch andere Fossilien erfassen?</summary>
-          <p>Ja. Für den ersten Eintrag reicht eine Nummer oder die Art. Du kannst zum Beispiel auch Ammoniten erfassen. Der automatische Abgleich mit der Paleobiology Database umfasst Trilobita und Agnostida.</p>
-        </details>
-        <details id="ages-info">
-          <summary>Woher stammen die Altersangaben?</summary>
-          <p>Die Zeitskala zeigt die äußeren Altersgrenzen der dokumentierten Funde einer Art oder Gruppe. Dein einzelnes Exemplar kann aus einem viel engeren Zeitraum stammen. Seine Altersangabe trägst du selbst ein. Die App ändert weder deine Bestimmung noch den Namen auf dem Etikett.</p>
+          <summary>Welche Fossilien kann ich erfassen?</summary>
+          <p>Du kannst jedes Fossil erfassen. Eine Nummer oder ein Artname genügt. Für Trilobita und Agnostida gleicht die App Namen automatisch mit der Paleobiology Database ab.</p>
         </details>
         <details id="zuordnung">
-          <summary>Was passiert bei mehreren Treffern oder einer unsicheren Bestimmung?</summary>
-          <p>Für <i>Ptychagnostus acidusus</i> gibt es drei mögliche Zuordnungen. Unter „Paläobiologie“ siehst du zuerst die gemeinsame Familie Ptychagnostidae. Wähle einen Treffer aus, um seinen Stammbaum und seinen Fundzeitraum anzusehen. Die Vorschau ändert deinen Eintrag nicht.</p>
-          <p>Steht auf dem Etikett <i>Phacops rana?</i> oder <i>Phacops cf. rana</i>, zeigt die App nur Daten zur Gattung <i>Phacops</i>. Ist auch die Gattung unsicher, kann sie auf eine eingetragene Familie oder Ordnung zurückgreifen.</p>
+          <summary>Was tun bei mehreren Treffern?</summary>
+          <p>Vergleiche unter „Paläobiologie“ die Stammbäume und Fundzeiträume der Treffer. Deine Bestimmung bleibt erhalten.</p>
+          <p id="ages-info">Die Zeitskala zeigt den Zeitraum der bekannten Funde einer Art oder Gruppe. Das Alter deines Fossils trägst du selbst ein.</p>
           <a class="field-preview" href="screenshots/de/ambiguity.webp" aria-label="Die drei möglichen Zuordnungen vergrößern">
             <img src="screenshots/de/ambiguity.webp" width="2560" height="1600" loading="lazy" alt="Paläobiologie mit drei Treffern für Ptychagnostus acidusus und der gemeinsamen Familie Ptychagnostidae">
           </a>
         </details>
-        <details id="import-guide">
-          <summary>Wie übernehme ich eine bestehende Tabelle?</summary>
-          <p>Wähle bei leerer Sammlung „Tabelle importieren“ auf dem Startbildschirm oder unter „Einstellungen → Daten &amp; Sicherung“. Öffne eine Excel-Datei (.xlsx), eine ODS- oder eine CSV-Datei. Jedes Fossil braucht eine Nummer oder eine Art.</p>
-          <p>Beim <a href="#import">Zuordnen der Spalten</a> kannst du zum Beispiel Ort und Land zu einem Fundort verbinden. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">bisherige ODS-Vorlage</a> erkennt die App weiterhin. Spalte P für die Provenienz ist optional. Die Originaldatei bleibt unverändert.</p>
-          <a class="field-preview" href="screenshots/de/welcome.webp" aria-label="Willkommensbildschirm vergrößern">
-            <img src="screenshots/de/welcome.webp" width="2560" height="1600" loading="lazy" alt="„Tabelle importieren“ beim ersten Start von Trilobitarium">
-          </a>
-        </details>
-        <details id="custom-fields">
-          <summary>Wie ergänze ich Gewicht oder Aufbewahrungsort?</summary>
-          <p>Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach einem Tabellenimport. Die bisherigen Maße bleiben erhalten.</p>
-          <p>Blende den Aufbewahrungsort als Spalte ein oder filtere nach Gewicht. Im Etiketteneditor kannst du unter „Feld hinzufügen → Eigene Felder“ auch mehrere Maße in einer Zeile kombinieren, etwa 18 × 14 × 10 mm.</p>
-          <p>Sicherungen und Excel-Exporte enthalten auch ausgeblendete Felder. Für KI-Assistenten bleiben eigene Felder gesperrt, bis du sie gesondert freigibst.</p>
-          <a class="field-preview" href="screenshots/de/custom-fields.webp?v=1.2.0" aria-label="Ansicht „Eigene Felder“ vergrößern">
-            <img src="screenshots/de/custom-fields.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Einstellungen mit Feldvorlagen und den vier eigenen Feldern Aufbewahrungsort, Gewicht, Erwerbsdatum und Präparation">
-          </a>
-        </details>
-        <details id="photo-folder">
-          <summary>Meine Fotos sind umgezogen. Was kann ich tun?</summary>
-          <p>Wähle beim Import „Verschobenen Fotoordner verwenden“. Später kannst du unter „Einstellungen → Fotos“ einen neuen Ordner auswählen und die Zuordnung wiederholen. Schließe vorher externe Fotolaufwerke an.</p>
-        </details>
-        <details id="label-templates">
-          <summary>Wie verwende ich die Etikettenvorlagen?</summary>
-          <p>Öffne eine JSON-Vorlage unter „Etiketten → Designs → Importieren“. Wähle das Design anschließend im Druckauftrag.</p>
-          <p>Öffne „Maße und Gewicht“ über „Bearbeiten“. Ordne über „Feld zuordnen“ Gewicht und Erwerbsdatum zu. Wähle für die Maßzeile nacheinander Länge, Breite und Höhe. Bis zur Zuordnung bleiben diese Angaben leer.</p>
-          <p>„Kabinett · Bernstein“ druckt die Provenienz mit. Du kannst sie im Designer ausblenden. Bei vielen Angaben ist die Schrift auf 40 × 30 oder 55 × 37 mm besser lesbar. Drucke mit 100 %.</p>
-        </details>
-        <details id="windows-print">
-          <summary>Was mache ich, wenn der Druck unter Windows abbricht?</summary>
-          <p>Trilobitarium öffnet den Druckdialog in einem eigenen Prozess. Wenn er unerwartet endet, prüfe zuerst die Druckwarteschlange. Der Auftrag könnte schon beim Drucker sein.</p>
-          <p>Fehlt der Auftrag, wähle „PDF speichern“ und drucke die Datei in Originalgröße (100 %). So bleiben die Maße der Etiketten erhalten.</p>
-        </details>
         <details id="photo-guide">
-          <summary>Wie kommt das richtige Foto aufs Etikett?</summary>
-          <p>Blende „Fossilfoto“ im Designer ein. Verschiebe und skaliere den Rahmen. Mit „Einpassen“ bleibt das ganze Foto sichtbar, mit „Ausfüllen“ schneidet die App die Ränder passend zu.</p>
-          <p>Die App verwendet den ersten sichtbaren Favoriten, sonst das erste sichtbare Foto. Ohne sichtbares Bild bleibt der Platz frei. Die JSON-Vorlage speichert die Position und die Darstellung des Feldes. Deine Fossilfotos und ihre Pfade bleiben in der Sammlung.</p>
+          <summary>Welches Foto kommt aufs Etikett?</summary>
+          <p>Blende „Fossilfoto“ im Etiketteneditor ein. Die App druckt den ersten sichtbaren Favoriten, sonst das erste sichtbare Foto. Ist kein Foto sichtbar, bleibt das Feld leer.</p>
           <div class="guide-views">
             <figure>
               <a class="screen" href="screenshots/de/label-photo.webp" aria-label="Foto im Etiketteneditor – Ansicht vergrößern" data-title="Foto im Etiketteneditor">
@@ -576,9 +539,8 @@
           </div>
         </details>
         <details id="export-guide">
-          <summary>Was ist in der HTML-Galerie sichtbar?</summary>
-          <p>Wähle „Auswahl als HTML“ oder „Treffer als HTML“. Private Angaben und eigene Felder sind anfangs abgewählt. Ausgeblendete Fotos bleiben ausgeschlossen. Prüfe auch Fundorte, Freitexte und Bildinhalte vor der Weitergabe.</p>
-          <p>Die <a href="gallery.html">Beispielgalerie</a> enthält alle Bilder in einer Datei. Bei der Variante mit Bildordner verschiebst du HTML-Datei und Ordner zusammen. Trilobitarium lädt die Galerie nirgendwo hoch.</p>
+          <summary>Was zeigt die Webgalerie?</summary>
+          <p>Du wählst die Felder und Fotos aus. Private Angaben und eigene Felder sind anfangs abgewählt. Ausgeblendete Fotos bleiben privat. Prüfe vor dem Teilen auch Fundorte, Freitexte und Bilder.</p>
           <div class="guide-views">
             <figure>
               <a class="screen" href="screenshots/de/selection.webp" aria-label="Auswahl – Ansicht vergrößern" data-title="Auswahl">
@@ -603,44 +565,23 @@
             </figure>
           </div>
         </details>
-        <details id="offline">
-          <summary>Funktioniert Trilobitarium ohne Internet?</summary>
-          <p>Ja. Sammlung, Fotos, Paläobiologie, Höhenlinien und Etikettendruck funktionieren offline. Für die Hintergrundkarte, externe Quellen und Updates brauchst du eine Verbindung.</p>
+        <details id="backup-info">
+          <summary id="update-120">Wie sichere ich meine Sammlung?</summary>
+          <p>Wähle „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Die Sicherung enthält deine Einträge und Fotopfade. Sichere die Bilddateien separat.</p>
+          <p>Mit „Wiederherstellen“ ersetzt du die aktuelle Sammlung durch die Sicherung. Die App legt vorher eine Kopie an.</p>
         </details>
         <details id="ai-access">
-          <summary>Wer kann meine Sammlung mit KI durchsuchen?</summary>
-          <p id="ki">Erst wenn du unter „Einstellungen → Experimente“ den MCP-Zugang einschaltest, kann ein verbundener Assistent Einträge lesen. Erwerbsdaten, Wert und Provenienz gibst du gesondert frei. Du entscheidest in der App, welche Vorschläge du übernimmst.</p>
-          <p>Der Assistent kann Fundorte ohne Koordinaten finden. Unter „KI-Vorschläge → Fundorte“ prüfst du vorgeschlagene Koordinaten oder einen Atlas-Link einmal für alle verknüpften Fossilien. Eigene Felder gibst du separat frei.</p>
-          <p>Ein Assistent kann eine Galerie mit öffentlichen Feldern vorab prüfen. Zum Speichern braucht er „Lesen und vorschlagen“ und einen separat freigegebenen Ordner. Dort kann er bis zum Widerruf weitere Galerien mit sichtbaren Fotos ohne Rückfrage anlegen.</p>
+          <summary>Welche Daten sieht ein KI-Assistent?</summary>
+          <p id="ki">Der Zugriff ist standardmäßig aus. Aktivierst du ihn unter „Einstellungen → Experimente“, erhält der Anbieter die abgefragten Daten. Erwerb, Wert und Provenienz sowie eigene Felder gibst du gesondert frei.</p>
+          <p>Mit „Lesen und vorschlagen“ kann der Assistent Galerien mit sichtbaren Fotos in einem freigegebenen Ordner speichern. Bis zum Widerruf darf er das ohne weitere Rückfrage.</p>
         </details>
-        <details id="crystal-journey">
-          <summary>Kann ich Crystal Journey parallel verwenden?</summary>
-          <p>Ja. <a href="https://raffaelschaefer.github.io/mineralDB/">Crystal Journey</a> für Mineralien und Trilobitarium für Fossilien verwenden jeweils eigene Datenbanken, Einstellungen und Updates.</p>
-        </details>
-        <details id="backup-info">
-          <summary id="update-120">Wie sichere ich meine Sammlung und stelle sie wieder her?</summary>
-          <p>Wähle „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Bewahre die SQLite-Datei separat auf. Sie enthält deine Einträge, Fundorte, Etikettenvorlagen und die Pfade zu den Fotos. Sichere die Bilddateien zusätzlich.</p>
-          <p>Vor einem Wechsel des Datenbankformats legt die App im Datenordner eine Kopie im bisherigen Format an. Beim Update von 1.2.0 oder 1.3.0 auf 1.4.0 bleibt das Format gleich. Daher entsteht keine zusätzliche Kopie.</p>
-          <p>Beim Wiederherstellen prüft die App zuerst eine Kopie der Sicherung und passt sie bei Bedarf an. Erst dann sichert und ersetzt sie die aktuelle Sammlung. Alle KI-Freigaben sind anschließend ausgeschaltet.</p>
-        </details>
-        <details id="updates">
-          <summary>Wie bekomme ich Updates?</summary>
-          <p>Trilobitarium sucht beim Start nach einer neuen Version. Ein orangefarbener Hinweis zeigt dir verfügbare Updates an. Du entscheidest, wann du das Update installierst.</p>
-          <p>Bewege die Maus auf „Update“ über den Einstellungen oder gehe mit der Tabulatortaste dorthin. Wenn Versionshinweise vorliegen, siehst du die wichtigsten Neuerungen und die Zahl der Fehlerbehebungen. Ein Klick öffnet den Hinweis erneut. Alle Änderungen stehen im <a href="https://github.com/RaffaelSchaefer/Trilobitarium/blob/main/CHANGELOG.md">Änderungsprotokoll</a>.</p>
-          <a class="field-preview" href="screenshots/de/update.webp?v=1.4.0" aria-label="Beispiel für die Update-Vorschau vergrößern">
-            <img src="screenshots/de/update.webp?v=1.4.0" width="2560" height="1600" loading="lazy" alt="Update auf 1.4.0 mit Tabellenimport, Fotoetiketten, Offline-Galerie und einer Fehlerbehebung">
-          </a>
-        </details>
-        <details id="linux-guide">
-          <summary>Wie starte ich das AppImage im Linux-Terminal?</summary>
-          <p id="linux-start">Öffne ein Terminal im Ordner mit dem heruntergeladenen AppImage. Führe diese beiden Befehle nacheinander aus.</p>
+        <details id="installation-help">
+          <summary>Was hilft bei Startproblemen?</summary>
+          <p>Öffne nur Dateien aus den <a href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">offiziellen GitHub-Releases</a>. Bei Warnungen unter Windows oder macOS helfen die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#installation">Installationshinweise</a>.</p>
+          <p id="linux-start">Öffne unter <strong id="linux-guide">Linux</strong> ein Terminal im Ordner mit dem AppImage und führe beide Befehle nacheinander aus.</p>
           <pre id="linux-commands"><code>chmod +x Trilobitarium_1.4.0_amd64.AppImage</code>
 <code>./Trilobitarium_1.4.0_amd64.AppImage</code></pre>
           <p>Bei einer FUSE-Fehlermeldung hilft die <a href="https://docs.appimage.org/user-guide/troubleshooting/fuse.html">AppImage-Anleitung für deine Distribution</a> (Englisch).</p>
-        </details>
-        <details id="installation-help">
-          <summary>Was tun, wenn die Installation blockiert wird?</summary>
-          <p>Prüfe zuerst, ob die Datei aus den <a href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">offiziellen GitHub-Releases</a> stammt. Öffne sie nur, wenn du der Quelle vertraust. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#installation">Installationshinweise</a> erklären die Meldungen unter Windows und macOS.</p>
         </details>
       </div>
     </section>
