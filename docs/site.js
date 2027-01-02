@@ -11,9 +11,11 @@ document.addEventListener("click", (event) => {
   if (menu.getAttribute("aria-expanded") === "true" && !menu.contains(event.target)) setMenu(false);
 });
 header.addEventListener("focusout", (event) => {
-  if (!header.contains(event.relatedTarget)) setMenu(false);
+  // Bei einem Klick ohne Fokusziel entscheidet erst der click-Handler.
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
 });
-header.addEventListener("keydown", (event) => {
+// WebKit fokussiert den Menüknopf bei einem Mausklick nicht automatisch.
+document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
     setMenu(false);
     menu.focus();
@@ -26,26 +28,38 @@ const t = (de, en) => language === "en" ? en : de;
 // Bei einem Sprachwechsel bleiben Abschnitt und ausgewählte App-Ansicht erhalten.
 const screens = [...document.querySelectorAll(".screen")];
 const switchLanguage = document.querySelector(".languages a:not([aria-current])");
-function updateLanguageLink() {
+function updateLanguageLink(group) {
   const target = new URL(switchLanguage.href);
   target.hash = location.hash;
-  const selected = document.querySelector(".view input:checked");
-  if (document.getElementById(location.hash.slice(1))?.matches(".tour, .view input") ||
-      ((!location.hash || location.hash === "#start") && !selected.defaultChecked)) {
-    target.hash = selected.id;
+  const section = document.getElementById(location.hash.slice(1));
+  const selected = group || section?.closest(".tour, .steps") || (section?.matches(".walkthrough") && section.querySelector(".steps"));
+  if (selected) {
+    target.hash = selected.querySelector("input:checked").id;
+  } else if (!location.hash || location.hash === "#start") {
+    const view = document.querySelector(".view input:checked");
+    if (!view.defaultChecked) target.hash = view.id;
   }
   switchLanguage.href = target;
 }
 function selectView() {
   const target = document.getElementById(location.hash.slice(1));
-  if (target?.matches(".view input")) target.checked = true;
+  if (target?.matches(".view input, .step input")) target.checked = true;
   const answer = target?.closest("details");
   if (answer) answer.open = true;
   updateLanguageLink();
 }
 selectView();
 addEventListener("hashchange", selectView);
-document.querySelector(".tour").addEventListener("change", updateLanguageLink);
+for (const group of document.querySelectorAll(".tour, .steps")) {
+  group.addEventListener("change", () => updateLanguageLink(group));
+}
+// Auch eine direkt aufgeklappte Frage in der anderen Sprache wieder öffnen.
+for (const answer of document.querySelectorAll(".faq details[id]")) {
+  answer.addEventListener("toggle", () => {
+    if (answer.open) switchLanguage.hash = answer.id;
+    else if (switchLanguage.hash === "#" + answer.id) switchLanguage.hash = "fragen";
+  });
+}
 
 // Bildnummern verlinken die Originaleinträge im Mineralienatlas.
 const fossils = [
@@ -91,11 +105,16 @@ function setTitle(name, position, total) {
 function displayScreen(link) {
   active = link;
   setZoom(false);
-  const input = link.closest(".view").querySelector("input");
-  setTitle(input.nextElementSibling.textContent, screens.indexOf(link) + 1, screens.length);
-  copy.textContent = link.querySelector(".tour-copy").textContent;
+  const group = screenGroup(link);
+  const item = link.closest(".view, .step, figure");
+  const name = link.dataset.title || item.querySelector(".step strong, .view > label").textContent;
+  setTitle(name, group.indexOf(link) + 1, group.length);
+  copy.textContent = item.querySelector(".tour-copy").textContent;
   enlarged.alt = link.querySelector("img").alt;
   enlarged.src = link.href;
+}
+function screenGroup(link) {
+  return [...link.closest(".tour, .steps, .guide-views").querySelectorAll(".screen")];
 }
 function displayPhoto() {
   active = gallery;
@@ -115,8 +134,9 @@ function stepImage(delta) {
     displayPhoto();
     return;
   }
-  const index = (screens.indexOf(active) + delta + screens.length) % screens.length;
-  displayScreen(screens[index]);
+  const group = screenGroup(active);
+  const index = (group.indexOf(active) + delta + group.length) % group.length;
+  displayScreen(group[index]);
 }
 zoom.addEventListener("click", () => setZoom(!enlarged.classList.contains("original")));
 viewer.querySelector(".prev").addEventListener("click", () => stepImage(-1));
@@ -131,9 +151,12 @@ viewer.addEventListener("keydown", (event) => {
 viewer.addEventListener("close", () => {
   setZoom(false);
   if (active !== gallery && !trigger.matches("[data-screen]")) {
-    active.closest(".view").querySelector("input").checked = true;
+    const group = active.closest(".tour, .steps");
+    if (group) {
+      active.closest(".view, .step").querySelector("input").checked = true;
+      updateLanguageLink(group);
+    }
     if (trigger !== tourLink) active.focus({ preventScroll: true });
-    updateLanguageLink();
   }
 });
 viewer.querySelector(".close").addEventListener("click", () => viewer.close());

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trilobitarium – Deine Fossiliensammlung für Windows, macOS und Linux</title>
-  <meta name="description" content="Erfasse Fossilien, ordne Fotos zu und erkunde den Stammbaum deiner Trilobiten. Kostenlose Desktop-App mit Fundstellenkarte und Etikettendruck auf Deutsch und Englisch.">
+  <meta name="description" content="Verwalte deine Fossilien auf dem eigenen Rechner. Importiere Excel, ODS und CSV, drucke Etiketten mit Fotos und teile deine Funde als Offline-Galerie.">
   <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://raffaelschaefer.github.io/Trilobitarium/">
   <link rel="alternate" hreflang="de" href="https://raffaelschaefer.github.io/Trilobitarium/">
@@ -15,13 +15,13 @@
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Trilobitarium – Deine Fossiliensammlung für Windows, macOS und Linux">
-  <meta property="og:description" content="Erfasse Fossilien, ordne Fotos zu und erkunde den Stammbaum deiner Trilobiten. Kostenlose Desktop-App mit Fundstellenkarte und Etikettendruck auf Deutsch und Englisch.">
+  <meta property="og:description" content="Verwalte deine Fossilien auf dem eigenen Rechner. Importiere Excel, ODS und CSV, drucke Etiketten mit Fotos und teile deine Funde als Offline-Galerie.">
   <meta property="og:image" content="https://raffaelschaefer.github.io/Trilobitarium/screenshots/de/details.webp?v=1.2.0">
   <meta property="og:image:alt" content="Trilobitarium mit einem Foto von Eldredgeops rana von Klaus Schäfer">
   <link rel="icon" href="assets/trilobitarium.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="assets/manrope.woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=4">
-  <script defer src="site.js?v=3"></script>
+  <link rel="stylesheet" href="site.css?v=1.4.0">
+  <script defer src="site.js?v=1.4.0"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -90,6 +90,8 @@
     </button>
     <nav id="nav" aria-label="Hauptnavigation">
       <a href="#funktionen">Funktionen</a>
+      <a href="#html-export">Galerie</a>
+      <a href="#import">Import</a>
       <a href="#download">Download</a>
       <a href="#fragen">FAQ</a>
       <a class="source" href="https://github.com/RaffaelSchaefer/Trilobitarium"><svg aria-hidden="true"><use href="#github"/></svg>GitHub<svg aria-hidden="true"><use href="#external"/></svg></a>
@@ -303,6 +305,7 @@
         <h2 id="label-title">Ein Etikett für jede Dose.</h2>
         <p>Probiere fünf Vorlagen für <i>Phacops rana</i> aus. „Maße und Gewicht“ zeigt, wie Länge, Breite und Höhe in eine Zeile passen.</p>
         <p>Welche Größe passt in deine Dose? Drucke den A4-Musterbogen mit allen 15 Varianten in Originalgröße aus.</p>
+        <p>Platziere das Feld <a href="#photo-guide">Fossilfoto</a> einmal in der Vorlage. Beim Drucken bekommt jedes Fossil sein eigenes Bild.</p>
         <div class="lab-links">
           <a class="excerpt link" data-screen="labels" href="screenshots/de/labels.webp?v=1.2.0"><svg aria-hidden="true"><use href="#expand"/></svg>Etiketteneditor</a>
           <a class="excerpt link" data-screen="print" href="screenshots/de/print.webp"><svg aria-hidden="true"><use href="#expand"/></svg>Druckvorschau</a>
@@ -341,14 +344,97 @@
       </div>
     </section>
 
+    <section class="wrap catalogue web-export" id="html-export" aria-labelledby="gallery-title">
+      <div class="feature-copy">
+        <span class="release-note">Neu in 1.4.0</span>
+        <h2 id="gallery-title">Deine Fossilien als Webgalerie.</h2>
+        <p>Wähle einzelne Fossilien oder alle Suchtreffer aus. Im <a href="#export-guide">HTML-Export</a> bestimmst du, welche Angaben und Fotos andere sehen.</p>
+        <p>Speichere alles in einer HTML-Datei oder lege die Bilder in einem eigenen Ordner daneben ab. Beides lässt sich offline im Browser öffnen.</p>
+        <a class="button primary sheet" href="gallery.html">Beispielgalerie öffnen<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="link gallery-download" href="gallery.html" download="Trilobiten.html"><svg aria-hidden="true"><use href="#download-icon"/></svg>HTML-Datei mit Fotos laden</a>
+      </div>
+      <a class="gallery-preview" href="gallery.html">
+        <span class="sr-only">Beispielgalerie mit vier Trilobiten öffnen. Fotos © Klaus Schäfer</span>
+        <figure>
+          <img src="assets/fossils/1586100477.webp" loading="lazy" alt="">
+          <figcaption><i>Phacops rana</i> <span>TR-0042</span></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/fossils/1586510252.webp" loading="lazy" alt="">
+          <figcaption><i>Asaphus (Neoasaphus) kowalewskii</i> <span>TR-0043</span></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/fossils/1762274303.webp" loading="lazy" alt="">
+          <figcaption><i>Sao hirsuta</i> <span>TR-0044</span></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/fossils/1586511286.webp" class="portrait" loading="lazy" alt="">
+          <figcaption><i>Conocoryphe sulzeri</i> <span>TR-0045</span></figcaption>
+        </figure>
+      </a>
+    </section>
+
+    <section class="wrap walkthrough" id="import" aria-labelledby="import-title">
+      <h2 id="import-title">Von der Tabelle zur Sammlung.</h2>
+      <p>Übernimm deine Excel-, ODS- oder CSV-Datei in eine leere Sammlung. Mit der Beispieltabelle kannst du die vier Trilobiten aus der Galerie selbst importieren.</p>
+      <fieldset class="steps">
+        <legend class="sr-only">Importschritt auswählen</legend>
+        <div class="step">
+          <input class="sr-only" type="radio" name="import-step" id="import-file" checked>
+          <label for="import-file">
+            <span aria-hidden="true">1</span>
+            <strong>Tabelle auswählen</strong>
+            <span class="tour-copy">Wähle „Tabelle importieren“ beim ersten Start oder in den Einstellungen. Prüfe Blatt und Kopfzeile in der Vorschau.</span>
+          </label>
+          <div class="step-preview">
+            <a class="screen" href="screenshots/de/import-file.webp" aria-label="Tabelle auswählen – Ansicht vergrößern">
+              <img src="screenshots/de/import-file.webp" width="2560" height="1600" loading="lazy" alt="Vier Trilobiten aus einer CSV-Datei mit Semikolon als Trennzeichen">
+              <svg aria-hidden="true"><use href="#expand"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="step">
+          <input class="sr-only" type="radio" name="import-step" id="import-mapping">
+          <label for="import-mapping">
+            <span aria-hidden="true">2</span>
+            <strong>Spalten zuordnen</strong>
+            <span class="tour-copy">Gib jedem Fossil eine Art oder Nummer. Verbinde zum Beispiel Ort und Land zu einem Fundort.</span>
+          </label>
+          <div class="step-preview">
+            <a class="screen" href="screenshots/de/import-mapping.webp" aria-label="Spalten zuordnen – Ansicht vergrößern">
+              <img src="screenshots/de/import-mapping.webp" width="2560" height="1600" loading="lazy" alt="Ort und Land ergeben für TR-0042 den Fundort Penn Dixie Fossil Park, Hamburg, New York, USA">
+              <svg aria-hidden="true"><use href="#expand"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="step">
+          <input class="sr-only" type="radio" name="import-step" id="import-review">
+          <label for="import-review">
+            <span aria-hidden="true">3</span>
+            <strong>Import prüfen</strong>
+            <span class="tour-copy">Prüfe die Zeilen und mögliche Warnungen. Fotos kannst du bei Bedarf verknüpfen. Erst mit deiner Bestätigung wird die Sammlung angelegt.</span>
+          </label>
+          <div class="step-preview">
+            <a class="screen" href="screenshots/de/import-review.webp" aria-label="Import prüfen – Ansicht vergrößern">
+              <img src="screenshots/de/import-review.webp" width="2560" height="1600" loading="lazy" alt="Vier von vier Zeilen sind bereit für den Import">
+              <svg aria-hidden="true"><use href="#expand"/></svg>
+            </a>
+          </div>
+        </div>
+      </fieldset>
+      <a class="button secondary sheet sample" href="assets/Trilobiten.csv" download>
+        <svg aria-hidden="true"><use href="#download-icon"/></svg>Beispieltabelle laden (CSV)
+      </a>
+    </section>
+
     <section class="wrap local" aria-labelledby="local-title">
       <h2 id="local-title">Deine Sammlung bleibt bei dir.</h2>
       <div class="benefits">
         <div class="benefit">
           <svg aria-hidden="true"><use href="#transfer"/></svg>
           <div>
-            <h3>Von der Tabelle zur Sammlung</h3>
-            <p>Lies deine ODS-Tabelle mit 16 Spalten ein. Prüfe vor dem Import, wie viele Fotos Trilobitarium gefunden hat. Einzelne Stücke oder die ganze Liste kannst du als Excel-Datei weitergeben.</p>
+            <h3>Tabellen austauschen</h3>
+            <p>Beim <a href="#import">Import</a> kannst du Spalten zuordnen und Fotoverweise prüfen. Einzelne Stücke oder die ganze Sammlung kannst du als Excel-Datei weitergeben.</p>
           </div>
         </div>
         <div class="benefit">
@@ -381,30 +467,30 @@
         <h2 id="download-title">Trilobitarium herunterladen</h2>
         <p>Kostenlos für Windows, macOS und Linux. Die App und der geführte Rundgang sind auf Deutsch und Englisch verfügbar.</p>
         <a class="link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">
-          <span id="release" class="version">Version 1.3.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
+          <span id="release" class="version">Version 1.4.0</span> auf GitHub <svg aria-hidden="true"><use href="#external"/></svg>
         </a>
       </div>
       <div class="wrap installers">
         <div class="installer">
           <svg aria-hidden="true"><use href="#windows"/></svg>
-          <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">21,7 MB</span></p></div>
-          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_x64-setup.exe">
+          <div><h3>Windows</h3><p>x64 <span>EXE</span> <span id="windows-size">22,1 MB</span></p></div>
+          <a class="button primary" id="windows-link" aria-label="Trilobitarium für Windows herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.4.0/Trilobitarium_1.4.0_x64-setup.exe">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
-          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium-1.3.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
+          <p>Öffne die EXE-Datei und folge dem Installationsassistenten. Der Installer ist unsigniert, daher kann Windows SmartScreen eine Warnung anzeigen. <a id="zip-link" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.4.0/Trilobitarium-1.4.0-Windows-x64.zip">ZIP mit Anleitung und Vorlage</a></p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#apple"/></svg>
-          <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">25,6 MB</span></p></div>
-          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_aarch64.dmg">
+          <div><h3>macOS</h3><p>Apple Silicon <span>DMG</span> <span id="mac-size">26,2 MB</span></p></div>
+          <a class="button primary" id="mac-link" aria-label="Trilobitarium für macOS herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.4.0/Trilobitarium_1.4.0_aarch64.dmg">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Öffne die DMG-Datei und ziehe die App in „Programme“. Die App ist nicht von Apple notarisiert. macOS kann den ersten Start blockieren.</p>
         </div>
         <div class="installer">
           <svg aria-hidden="true"><use href="#linux"/></svg>
-          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">105,6 MB</span></p></div>
-          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.3.0/Trilobitarium_1.3.0_amd64.AppImage">
+          <div><h3>Linux</h3><p>x86_64 <span>AppImage</span> <span id="linux-size">106,2 MB</span></p></div>
+          <a class="button primary" id="linux-link" aria-label="Trilobitarium für Linux als AppImage herunterladen" href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/download/v1.4.0/Trilobitarium_1.4.0_amd64.AppImage">
             <svg aria-hidden="true"><use href="#download-icon"/></svg>Herunterladen
           </a>
           <p>Markiere das AppImage in den Dateieigenschaften als ausführbar. Starte es per Doppelklick oder <a href="#linux-start">im Terminal</a>.</p>
@@ -420,11 +506,11 @@
         </a>
       </div>
       <div>
-        <details>
+        <details id="fossils">
           <summary>Kann ich auch andere Fossilien erfassen?</summary>
           <p>Ja. Für den ersten Eintrag reicht eine Nummer oder die Art. Du kannst zum Beispiel auch Ammoniten erfassen. Der automatische Abgleich mit der Paleobiology Database umfasst Trilobita und Agnostida.</p>
         </details>
-        <details>
+        <details id="ages-info">
           <summary>Woher stammen die Altersangaben?</summary>
           <p>Die Zeitskala zeigt die äußeren Altersgrenzen der dokumentierten Funde einer Art oder Gruppe. Dein einzelnes Exemplar kann aus einem viel engeren Zeitraum stammen. Seine Altersangabe trägst du selbst ein. Die App ändert weder deine Bestimmung noch den Namen auf dem Etikett.</p>
         </details>
@@ -436,64 +522,123 @@
             <img src="screenshots/de/ambiguity.webp" width="2560" height="1600" loading="lazy" alt="Paläobiologie mit drei Treffern für Ptychagnostus acidusus und der gemeinsamen Familie Ptychagnostidae">
           </a>
         </details>
-        <details>
+        <details id="import-guide">
           <summary>Wie übernehme ich eine bestehende Tabelle?</summary>
-          <p>Wähle bei leerer Sammlung „ODS-Tabelle importieren“. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">16 Spalten</a> müssen in der vorgegebenen Reihenfolge stehen. Die Überschrift für die Provenienz in Spalte P darf leer bleiben. Die Originaldatei bleibt unverändert.</p>
+          <p>Wähle bei leerer Sammlung „Tabelle importieren“ auf dem Startbildschirm oder unter „Einstellungen → Daten &amp; Sicherung“. Öffne eine Excel-Datei (.xlsx), eine ODS- oder eine CSV-Datei. Jedes Fossil braucht eine Nummer oder eine Art.</p>
+          <p>Beim <a href="#import">Zuordnen der Spalten</a> kannst du zum Beispiel Ort und Land zu einem Fundort verbinden. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#ods-format">bisherige ODS-Vorlage</a> erkennt die App weiterhin. Spalte P für die Provenienz ist optional. Die Originaldatei bleibt unverändert.</p>
+          <a class="field-preview" href="screenshots/de/welcome.webp" aria-label="Willkommensbildschirm vergrößern">
+            <img src="screenshots/de/welcome.webp" width="2560" height="1600" loading="lazy" alt="„Tabelle importieren“ beim ersten Start von Trilobitarium">
+          </a>
         </details>
         <details id="custom-fields">
           <summary>Wie ergänze ich Gewicht oder Aufbewahrungsort?</summary>
-          <p>Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach dem ODS-Import. Die bisherigen Maße bleiben erhalten.</p>
+          <p>Unter „Einstellungen → Eigene Felder“ wählst du eine Vorlage oder legst ein Feld für Text, mehrzeiligen Text, Zahlen oder ein Datum an. Öffne ein Fossil und wähle „Bearbeiten“. Das geht auch nach einem Tabellenimport. Die bisherigen Maße bleiben erhalten.</p>
           <p>Blende den Aufbewahrungsort als Spalte ein oder filtere nach Gewicht. Im Etiketteneditor kannst du unter „Feld hinzufügen → Eigene Felder“ auch mehrere Maße in einer Zeile kombinieren, etwa 18 × 14 × 10 mm.</p>
           <p>Sicherungen und Excel-Exporte enthalten auch ausgeblendete Felder. Für KI-Assistenten bleiben eigene Felder gesperrt, bis du sie gesondert freigibst.</p>
           <a class="field-preview" href="screenshots/de/custom-fields.webp?v=1.2.0" aria-label="Ansicht „Eigene Felder“ vergrößern">
             <img src="screenshots/de/custom-fields.webp?v=1.2.0" width="2560" height="1600" loading="lazy" alt="Einstellungen mit Feldvorlagen und den vier eigenen Feldern Aufbewahrungsort, Gewicht, Erwerbsdatum und Präparation">
           </a>
         </details>
-        <details>
+        <details id="photo-folder">
           <summary>Meine Fotos sind umgezogen. Was kann ich tun?</summary>
           <p>Wähle beim Import „Verschobenen Fotoordner verwenden“. Später kannst du unter „Einstellungen → Fotos“ einen neuen Ordner auswählen und die Zuordnung wiederholen. Schließe vorher externe Fotolaufwerke an.</p>
         </details>
-        <details>
+        <details id="label-templates">
           <summary>Wie verwende ich die Etikettenvorlagen?</summary>
           <p>Öffne eine JSON-Vorlage unter „Etiketten → Designs → Importieren“. Wähle das Design anschließend im Druckauftrag.</p>
           <p>Öffne „Maße und Gewicht“ über „Bearbeiten“. Ordne über „Feld zuordnen“ Gewicht und Erwerbsdatum zu. Wähle für die Maßzeile nacheinander Länge, Breite und Höhe. Bis zur Zuordnung bleiben diese Angaben leer.</p>
           <p>„Kabinett · Bernstein“ druckt die Provenienz mit. Du kannst sie im Designer ausblenden. Bei vielen Angaben ist die Schrift auf 40 × 30 oder 55 × 37 mm besser lesbar. Drucke mit 100 %.</p>
         </details>
-        <details>
+        <details id="windows-print">
+          <summary>Was mache ich, wenn der Druck unter Windows abbricht?</summary>
+          <p>Trilobitarium öffnet den Druckdialog in einem eigenen Prozess. Wenn er unerwartet endet, prüfe zuerst die Druckwarteschlange. Der Auftrag könnte schon beim Drucker sein.</p>
+          <p>Fehlt der Auftrag, wähle „PDF speichern“ und drucke die Datei in Originalgröße (100 %). So bleiben die Maße der Etiketten erhalten.</p>
+        </details>
+        <details id="photo-guide">
+          <summary>Wie kommt das richtige Foto aufs Etikett?</summary>
+          <p>Blende „Fossilfoto“ im Designer ein. Verschiebe und skaliere den Rahmen. Mit „Einpassen“ bleibt das ganze Foto sichtbar, mit „Ausfüllen“ schneidet die App die Ränder passend zu.</p>
+          <p>Die App verwendet den ersten sichtbaren Favoriten, sonst das erste sichtbare Foto. Ohne sichtbares Bild bleibt der Platz frei. Die JSON-Vorlage speichert die Position und die Darstellung des Feldes. Deine Fossilfotos und ihre Pfade bleiben in der Sammlung.</p>
+          <div class="guide-views">
+            <figure>
+              <a class="screen" href="screenshots/de/label-photo.webp" aria-label="Foto im Etiketteneditor – Ansicht vergrößern" data-title="Foto im Etiketteneditor">
+                <img src="screenshots/de/label-photo.webp" width="2560" height="1600" loading="lazy" alt="Das Foto von TR-0042 passt rechts neben den Fundort.">
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <figcaption class="tour-copy">Das Foto von TR-0042 passt rechts neben den Fundort.</figcaption>
+            </figure>
+            <figure>
+              <a class="screen" href="screenshots/de/label-sheet.webp" aria-label="Druckbogen – Ansicht vergrößern" data-title="Druckbogen">
+                <img src="screenshots/de/label-sheet.webp" width="2560" height="1600" loading="lazy" alt="Vier Etiketten mit den Fotos der vier Trilobiten.">
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <figcaption class="tour-copy">Vier Etiketten mit den Fotos der vier Trilobiten.</figcaption>
+            </figure>
+          </div>
+        </details>
+        <details id="export-guide">
+          <summary>Was ist in der HTML-Galerie sichtbar?</summary>
+          <p>Wähle „Auswahl als HTML“ oder „Treffer als HTML“. Private Angaben und eigene Felder sind anfangs abgewählt. Ausgeblendete Fotos bleiben ausgeschlossen. Prüfe auch Fundorte, Freitexte und Bildinhalte vor der Weitergabe.</p>
+          <p>Die <a href="gallery.html">Beispielgalerie</a> enthält alle Bilder in einer Datei. Bei der Variante mit Bildordner verschiebst du HTML-Datei und Ordner zusammen. Trilobitarium lädt die Galerie nirgendwo hoch.</p>
+          <div class="guide-views">
+            <figure>
+              <a class="screen" href="screenshots/de/selection.webp" aria-label="Auswahl – Ansicht vergrößern" data-title="Auswahl">
+                <img src="screenshots/de/selection.webp" width="2560" height="1600" loading="lazy" alt="Vier Fossilien in der Sammlung markiert.">
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <figcaption class="tour-copy">Vier Fossilien in der Sammlung markiert.</figcaption>
+            </figure>
+            <figure>
+              <a class="screen" href="screenshots/de/export-fields.webp" aria-label="Feldauswahl – Ansicht vergrößern" data-title="Feldauswahl">
+                <img src="screenshots/de/export-fields.webp" width="2560" height="1600" loading="lazy" alt="Angaben für die Galerie auswählen.">
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <figcaption class="tour-copy">Angaben für die Galerie auswählen.</figcaption>
+            </figure>
+            <figure>
+              <a class="screen" href="screenshots/de/export-review.webp" aria-label="Galerievorschau – Ansicht vergrößern" data-title="Galerievorschau">
+                <img src="screenshots/de/export-review.webp" width="2560" height="1600" loading="lazy" alt="Fotos und Dateigröße vor dem Speichern prüfen.">
+                <svg aria-hidden="true"><use href="#expand"/></svg>
+              </a>
+              <figcaption class="tour-copy">Fotos und Dateigröße vor dem Speichern prüfen.</figcaption>
+            </figure>
+          </div>
+        </details>
+        <details id="offline">
           <summary>Funktioniert Trilobitarium ohne Internet?</summary>
           <p>Ja. Sammlung, Fotos, Paläobiologie, Höhenlinien und Etikettendruck funktionieren offline. Für die Hintergrundkarte, externe Quellen und Updates brauchst du eine Verbindung.</p>
         </details>
-        <details>
+        <details id="ai-access">
           <summary>Wer kann meine Sammlung mit KI durchsuchen?</summary>
           <p id="ki">Erst wenn du unter „Einstellungen → Experimente“ den MCP-Zugang einschaltest, kann ein verbundener Assistent Einträge lesen. Erwerbsdaten, Wert und Provenienz gibst du gesondert frei. Du entscheidest in der App, welche Vorschläge du übernimmst.</p>
           <p>Der Assistent kann Fundorte ohne Koordinaten finden. Unter „KI-Vorschläge → Fundorte“ prüfst du vorgeschlagene Koordinaten oder einen Atlas-Link einmal für alle verknüpften Fossilien. Eigene Felder gibst du separat frei.</p>
+          <p>Ein Assistent kann eine Galerie mit öffentlichen Feldern vorab prüfen. Zum Speichern braucht er „Lesen und vorschlagen“ und einen separat freigegebenen Ordner. Dort kann er bis zum Widerruf weitere Galerien mit sichtbaren Fotos ohne Rückfrage anlegen.</p>
         </details>
-        <details>
+        <details id="crystal-journey">
           <summary>Kann ich Crystal Journey parallel verwenden?</summary>
           <p>Ja. <a href="https://raffaelschaefer.github.io/mineralDB/">Crystal Journey</a> für Mineralien und Trilobitarium für Fossilien verwenden jeweils eigene Datenbanken, Einstellungen und Updates.</p>
         </details>
         <details id="backup-info">
           <summary id="update-120">Wie sichere ich meine Sammlung und stelle sie wieder her?</summary>
           <p>Wähle „Einstellungen → Daten &amp; Sicherung → Jetzt sichern“. Bewahre die SQLite-Datei separat auf. Sie enthält deine Einträge, Fundorte, Etikettenvorlagen und die Pfade zu den Fotos. Sichere die Bilddateien zusätzlich.</p>
-          <p>Ab Version 1.3.0 legt die App vor einem Wechsel des Datenbankformats im Datenordner eine Kopie im bisherigen Format an. Beim Wechsel von 1.2.0 auf 1.3.0 bleibt das Format gleich, daher entsteht keine zusätzliche Kopie.</p>
+          <p>Vor einem Wechsel des Datenbankformats legt die App im Datenordner eine Kopie im bisherigen Format an. Beim Update von 1.2.0 oder 1.3.0 auf 1.4.0 bleibt das Format gleich. Daher entsteht keine zusätzliche Kopie.</p>
           <p>Beim Wiederherstellen prüft die App zuerst eine Kopie der Sicherung und passt sie bei Bedarf an. Erst dann sichert und ersetzt sie die aktuelle Sammlung. Alle KI-Freigaben sind anschließend ausgeschaltet.</p>
         </details>
         <details id="updates">
           <summary>Wie bekomme ich Updates?</summary>
-          <p>Trilobitarium sucht beim Start nach einer neuen Version. Ab 1.3.0 erscheint dafür ein orangefarbener Hinweis. Du entscheidest, wann du das Update installierst.</p>
+          <p>Trilobitarium sucht beim Start nach einer neuen Version. Ein orangefarbener Hinweis zeigt dir verfügbare Updates an. Du entscheidest, wann du das Update installierst.</p>
           <p>Bewege die Maus auf „Update“ über den Einstellungen oder gehe mit der Tabulatortaste dorthin. Wenn Versionshinweise vorliegen, siehst du die wichtigsten Neuerungen und die Zahl der Fehlerbehebungen. Ein Klick öffnet den Hinweis erneut. Alle Änderungen stehen im <a href="https://github.com/RaffaelSchaefer/Trilobitarium/blob/main/CHANGELOG.md">Änderungsprotokoll</a>.</p>
-          <a class="field-preview" href="screenshots/de/update.webp" aria-label="Beispiel für die Update-Vorschau vergrößern">
-            <img src="screenshots/de/update.webp" width="2560" height="1600" loading="lazy" alt="Beispiel mit orangefarbenem Update-Hinweis und Vorschau auf drei Neuerungen und eine Fehlerbehebung">
+          <a class="field-preview" href="screenshots/de/update.webp?v=1.4.0" aria-label="Beispiel für die Update-Vorschau vergrößern">
+            <img src="screenshots/de/update.webp?v=1.4.0" width="2560" height="1600" loading="lazy" alt="Update auf 1.4.0 mit Tabellenimport, Fotoetiketten, Offline-Galerie und einer Fehlerbehebung">
           </a>
         </details>
-        <details>
+        <details id="linux-guide">
           <summary>Wie starte ich das AppImage im Linux-Terminal?</summary>
           <p id="linux-start">Öffne ein Terminal im Ordner mit dem heruntergeladenen AppImage. Führe diese beiden Befehle nacheinander aus.</p>
-          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.3.0_amd64.AppImage</code>
-<code>./Trilobitarium_1.3.0_amd64.AppImage</code></pre>
+          <pre id="linux-commands"><code>chmod +x Trilobitarium_1.4.0_amd64.AppImage</code>
+<code>./Trilobitarium_1.4.0_amd64.AppImage</code></pre>
           <p>Bei einer FUSE-Fehlermeldung hilft die <a href="https://docs.appimage.org/user-guide/troubleshooting/fuse.html">AppImage-Anleitung für deine Distribution</a> (Englisch).</p>
         </details>
-        <details>
+        <details id="installation-help">
           <summary>Was tun, wenn die Installation blockiert wird?</summary>
           <p>Prüfe zuerst, ob die Datei aus den <a href="https://github.com/RaffaelSchaefer/Trilobitarium/releases/latest">offiziellen GitHub-Releases</a> stammt. Öffne sie nur, wenn du der Quelle vertraust. Die <a href="https://github.com/RaffaelSchaefer/Trilobitarium#installation">Installationshinweise</a> erklären die Meldungen unter Windows und macOS.</p>
         </details>

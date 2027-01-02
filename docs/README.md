@@ -17,9 +17,17 @@ All six trilobite photographs are © Klaus Schäfer, collection of Klaus Schäfe
 | [*Geesops schlotheimi*](assets/fossils/1586362864.webp) | Gees bei Gerolstein, Deutschland | Detail des Auges, Bildhöhe ca. 8 mm | [1586362864](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586362864) |
 | [*Morocops torkozensis*](assets/fossils/1586443382.webp) | Tadachat bei Assa, Marokko | Durchmesser ca. 31 mm | [1586443382](https://www.mineralienatlas.de/lexikon/index.php/Bildanzeige?pict=1586443382) |
 
-Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Die Ansichten für mehrdeutige Namen und Updates stammen aus 1.3.0. Das Update-Angebot ist mit den Versionshinweisen zu 1.3.0 simuliert. Sammlung, Fossilansicht, eigene Felder und Etiketteneditor stammen aus 1.2.0, die übrigen Ansichten aus 1.1.0. Die Installationspakete enthalten weder die Beispielsammlung noch die Fotos.
+Die [deutschen](screenshots/de/) und [englischen](screenshots/en/) Screenshots zeigen Trilobitarium mit Beispieldaten. Die Ansicht für mehrdeutige Namen stammt aus 1.3.0. In der App-Tour stammen Sammlung, Fossilansicht und Etiketteneditor aus 1.2.0, die übrigen Ansichten aus 1.1.0. Die eigenen Felder in den FAQ zeigen ebenfalls 1.2.0. Die Installationspakete enthalten weder die Beispielsammlung noch die Fotos.
 
 TR-0042 zeigt, wie die App den früheren Namen *Phacops rana* dem heutigen Eintrag *Eldredgeops rana* zuordnet. Bei TR-0053 (*Ptychagnostus acidusus*) zeigt die App drei mögliche Zuordnungen und ihre gemeinsame Familie. In der Namenssuche auf der Webseite lassen sich die Fundzeiträume der drei Treffer einzeln aufrufen. Bei *Phacops rana?* zeigt die Suche die Gattung *Phacops*.
+
+## Tabellenimport, Fotoetiketten und Webgalerie in 1.4.0
+
+Die Beispiele [Trilobiten.csv](assets/Trilobiten.csv) und [Trilobites.csv](assets/Trilobites.csv) enthalten dieselben vier Fossilien mit erfundenen Sammlungsnummern TR-0042 bis TR-0045. Die CSV-Dateien verwenden UTF-8 und Semikolon. Die Spalten für Ort und Land werden beim Import zum Fundort verbunden. Die Fotos sind separat zugeordnet, in der Reihenfolge der ersten vier Bildnachweise oben.
+
+Die [deutsche](gallery.html) und die [englische Beispielgalerie](en/gallery.html) enthalten die Fotos und den Bildnachweis jeweils in einer HTML-Datei. Beide lassen sich nach dem Herunterladen offline öffnen. Die Ansichten `welcome`, `import-file`, `import-mapping`, `import-review`, `selection`, `export-fields`, `export-review`, `label-photo` und `label-sheet` zeigen die neuen Funktionen mit diesen Beispielen. Die Aufnahmen stammen aus der App-Oberfläche mit einer isolierten Testsammlung und simulierten Systemdialogen. Das Update-Angebot in `update` ist mit den Versionshinweisen zu 1.4.0 simuliert. Die WebP-Dateien sind 2560 × 1600 Pixel groß.
+
+Die drei Importschritte, die Fotoetiketten und die HTML-Anleitung haben jeweils eine eigene Bildfolge. Nach Änderungen an `site.js` oder `site.css` die Versionsparameter in beiden Sprachfassungen anheben. Beim Sprachwechsel sollen der ausgewählte Importschritt und die geöffnete Anleitung erhalten bleiben.
 
 ## Datenquellen
 
